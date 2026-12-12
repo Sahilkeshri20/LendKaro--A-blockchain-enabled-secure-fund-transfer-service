@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Login — LendKaro</title>
+
+
+  <link rel="stylesheet" href="css/global.css" />
+  <link rel="stylesheet" href="css/login.css" />
+</head>
+
+<body>
+  <main class="login-layout">
+    <!-- LEFT COLUMN: Brand Logo + Login Form -->
+    <section class="auth-panel">
+      <header class="auth-header">
+        <a href="index.html" class="logo">Lend<span>Karo</span></a>
+      </header>
+
+      <div class="auth-box">
+        <h1 class="auth-title">Welcome Back</h1>
+        <p class="auth-subtitle">Enter your credentials to access your account</p>
+
+        <!-- Role Switcher  -->
+        <div class="role-switch" role="tablist" aria-label="Select account role">
+          <button type="button" class="role-btn active" data-role="borrower">Borrower</button>
+          <button type="button" class="role-btn" data-role="lender">Lender</button>
+        </div>
+
+        <!-- Login Form -->
+        <form id="loginForm" class="auth-form">
+          <div class="form-group">
+            <label for="email" class="form-label">Email*</label>
+            <input type="email" id="email" class="form-input" placeholder="Enter your email" required />
+          </div>
+
+          <div class="form-group">
+            <label for="password" class="form-label">Password*</label>
+            <input type="password" id="password" class="form-input" placeholder="Enter your password" required />
+          </div>
+
+
+          <button type="submit" class="btn btn-primary full-btn">Login</button>
+        </form>
+
+        <!-- Divider -->
+        <div class="auth-divider">
+          <span>Or continue with</span>
+        </div>
+
+        <!-- MetaMask Connect Button  -->
+        <button type="button" id="metamaskBtn" class="btn btn-secondary full-btn">
+          Connect MetaMask Wallet
+        </button>
+
+        <!-- Register Link -->
+        <p class="auth-footer">
+          New to LendKaro? <a href="register.html" class="register-link">Register</a>
+        </p>
+      </div>
+    </section>
+
+    <!-- RIGHT COLUMN: Future Static Banner / Slideshow Container -->
+    <aside class="promo-panel" aria-label="Featured highlights">
+      <div class="promo-slot" id="promoSlot">
+        <!--
+          Kal/parso yahan seedha static image ya slideshow slides paste kar dena:
+          1) Static Ad: <img src="assets/banner.png" alt="LendKaro Escrow" />
+          2) Slideshow: <div class="slide active">...</div> + dots/arrows
+        -->
+      </div>
+    </aside>
+  </main>
+
+  <script src="js/login.js"></script>
+</body>
+
+</html>

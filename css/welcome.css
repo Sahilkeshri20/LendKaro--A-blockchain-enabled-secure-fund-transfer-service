@@ -1,0 +1,69 @@
+/* Navbar Right Pill  */
+.sepolia-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 14px;
+  background-color: var(--bg-page);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-muted);
+}
+
+/* Hero Wrapper */
+.hero {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 24px;
+  padding-top: 96px;
+  padding-bottom: 80px;
+}
+
+/* Main Heading */
+.hero-title {
+  font-size: 56px;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -1px;
+  color: var(--text-main);
+}
+
+.hero-title .highlight {
+  color: var(--primary);
+}
+
+/* Subtitle */
+.hero-subtitle {
+  max-width: 640px;
+  font-size: 18px;
+  line-height: 1.6;
+  color: var(--text-muted);
+}
+
+/* Button  */
+.hero-btn {
+  height: 52px;
+  padding: 0 36px;
+  font-size: 16px;
+  margin-top: 8px;
+  border-radius: 10px;
+  box-shadow: 0 8px 20px rgba(0, 208, 156, 0.25);
+}
+
+/* overflow handling */
+@media (max-width: 768px) {
+  .hero {
+    padding-top: 64px;
+  }
+
+  .hero-title {
+    font-size: 36px;
+  }
+
+  .hero-subtitle {
+    font-size: 16px;
+  }
+}
