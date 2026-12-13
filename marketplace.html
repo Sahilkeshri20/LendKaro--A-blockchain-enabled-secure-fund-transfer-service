@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Marketplace — LendKaro</title>
+
+  <link rel="stylesheet" href="css/global.css" />
+  <link rel="stylesheet" href="css/marketplace.css" />
+</head>
+
+<body>
+  <!-- Shared Sticky Navbar -->
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a href="index.html" class="logo">Lend<span>Karo</span></a>
+
+      <nav class="nav-links" aria-label="Main navigation">
+        <a href="dashboard.html">Dashboard</a>
+        <a href="marketplace.html" class="active">Marketplace</a>
+        <a href="transactions.html">Transactions</a>
+        <a href="support.html">Support</a>
+      </nav>
+
+      <div class="nav-actions">
+        <div class="wallet-pill" id="navWalletPill">
+          <span class="status-dot"></span>
+          <span id="navWalletAddress">0x71C...89A</span>
+        </div>
+
+
+        <!-- Notification Bell + Popover -->
+        <div class="nav-dropdown-wrap">
+          <button type="button" class="icon-btn" id="notificationBtn" aria-label="Notifications" aria-expanded="false"
+            aria-controls="notifPopover">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+              stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+              <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+            </svg>
+            <span class="t-badge" id="notifBadge" data-open="true">
+              <span class="t-badge-dot" id="notifCount">3</span>
+            </span>
+          </button>
+
+         
+          <div class="notif-popover hidden" id="notifPopover" role="region" aria-label="Notifications">
+            <!-- Header -->
+            <div class="notif-head">
+              <h2 class="notif-title">Notifications</h2>
+            </div>
+
+            <!-- 3 Filter Tabs -->
+            <div class="notif-tabs" role="tablist" aria-label="Notification filters">
+              <button type="button" class="notif-tab active" data-tab="all" role="tab" aria-selected="true">
+                <span>All</span>
+                <span class="notif-tab-count">3</span>
+              </button>
+
+              <button type="button" class="notif-tab" data-tab="important" role="tab" aria-selected="false">
+                <span>Important</span>
+                <span class="notif-tab-count">2</span>
+              </button>
+
+              <button type="button" class="notif-tab" data-tab="offers" role="tab" aria-selected="false">
+                <span>Offers</span>
+                <span class="notif-tab-count">1</span>
+              </button>
+            </div>
+
+            <!-- Notification Cards -->
+            <div class="notif-feed" id="notifFeed">
+              <!-- Card 1: Unread + Actionable (Important) -->
+              <article class="notif-card unread" data-category="important">
+                <div class="notif-card-top">
+                  <div class="notif-icon mint" aria-hidden="true">✓</div>
+                  <p class="notif-text">
+                    <strong>0x92A...41F</strong> accepted your borrow request on <strong>#MK-108</strong>
+                  </p>
+                  <div class="notif-meta">
+                    <span class="notif-source">Escrow</span>
+                    <span class="notif-time">15m ago</span>
+                  </div>
+                </div>
+                <div class="notif-actions">
+                  <button type="button" class="btn btn-secondary">Decline</button>
+                  <button type="button" class="btn btn-primary">Confirm Lock</button>
+                </div>
+              </article>
+
+              <!-- Card 2: Urgent Repayment Alert (Important) -->
+              <article class="notif-card" data-category="important">
+                <div class="notif-card-top">
+                  <div class="notif-icon amber" aria-hidden="true">!</div>
+                  <p class="notif-text">
+                    Upcoming repayment reminder for <strong>Loan #LK-104</strong>
+                  </p>
+                  <div class="notif-meta">
+                    <span class="notif-source">Repayment</span>
+                    <span class="notif-time">2h ago</span>
+                  </div>
+                </div>
+                <div class="notif-subbox">
+                  <span class="notif-subbox-strong">0.25 ETH • Sepolia Escrow</span>
+                  <span class="notif-due-pill">Due in 2d</span>
+                </div>
+              </article>
+
+              <!-- Card 3: Trust Score Perk (Offers) -->
+              <article class="notif-card" data-category="offers">
+                <div class="notif-card-top">
+                  <div class="notif-icon mint" aria-hidden="true">%</div>
+                  <p class="notif-text">
+                    <strong>Trust Score Perk:</strong> Lower 120% collateral unlocked
+                  </p>
+                  <div class="notif-meta">
+                    <span class="notif-source">Offers</span>
+                    <span class="notif-time">1d ago</span>
+                  </div>
+                </div>
+                <a href="marketplace.html" class="notif-subbox">
+                  <span>Browse 6.8% APR verified offers</span>
+                  <span class="notif-arrow">›</span>
+                </a>
+              </article>
+
+              <!-- Clear All Empty State -->
+              <div class="notif-empty hidden" id="notifEmptyState">
+                All caught up! No new notifications.
+              </div>
+            </div>
+
+            <!-- Footer -->
+            <div class="notif-foot">
+              <button type="button" class="notif-foot-btn primary" id="markAllReadBtn">Mark all as read</button>
+              <button type="button" class="notif-foot-btn muted" id="clearAllNotifBtn">Clear all</button>
+            </div>
+          </div>
+        </div>
+       <!-- Profile Avatar + Dropdown -->
+<div class="nav-dropdown-wrap">
+  <button
+    type="button"
+    class="avatar-circle avatar-btn"
+    id="profileBtn"
+    title="Aarav Sharma"
+    aria-label="Account menu"
+    aria-expanded="false"
+    aria-controls="profileDropdown"
+  >
+    AS
+  </button>
+
+  
+  <div class="profile-dropdown hidden" id="profileDropdown" role="menu">
+    <div class="profile-dd-head">
+      <div class="profile-dd-name-row">
+        <span class="profile-dd-name">Aarav Sharma</span>
+        <span class="profile-role-pill">Borrower</span>
+      </div>
+      <p class="profile-dd-email">aarav@email.com</p>
+    </div>
+
+    <div class="profile-dd-menu">
+      <a href="profile.html" class="profile-dd-item" role="menuitem">
+        <span class="profile-dd-item-left">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+            <circle cx="12" cy="7" r="4"></circle>
+          </svg>
+          <span>My Profile</span>
+        </span>
+      </a>
+
+      <button type="button" class="profile-dd-item is-disabled" disabled role="menuitem">
+        <span class="profile-dd-item-left">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+          <span>Dark Mode</span>
+        </span>
+        <span class="soon-pill">Soon</span>
+      </button>
+
+      <a href="support.html" class="profile-dd-item" role="menuitem">
+        <span class="profile-dd-item-left">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="10"></circle>
+            <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path>
+            <line x1="12" y1="17" x2="12.01" y2="17"></line>
+          </svg>
+          <span>Help &amp; Support</span>
+        </span>
+      </a>
+    </div>
+
+    <div class="profile-dd-foot">
+      <button type="button" class="profile-dd-logout" id="navLogoutBtn" role="menuitem">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+          <polyline points="16 17 21 12 16 7"></polyline>
+          <line x1="21" y1="12" x2="9" y2="12"></line>
+        </svg>
+        <span>Log Out</span>
+      </button>
+    </div>
+  </div>
+</div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container mp-page">
+    <!-- Top Page Header Row -->
+    <div class="page-header">
+      <div>
+        <h1 class="page-title">Loan Marketplace</h1>
+        <p class="page-subtitle">Compare verified lender offers or list your own on Sepolia</p>
+      </div>
+
+      <button type="button" id="createOfferBtn" class="btn btn-primary create-offer-btn">
+        + Create Loan Offer
+      </button>
+    </div>
+
+    <!-- -Column Layout: 300px Sticky Filters + Fluid Offers Grid -->
+    <div class="mp-layout">
+      <!--  LEFT SIDEBAR: FILTERS  -->
+      <aside class="card filters-sidebar" aria-label="Filter loan offers">
+        <div class="filters-head">
+          <h2 class="filters-title">Filters</h2>
+          <button type="button" id="resetFiltersBtn" class="reset-btn">Reset</button>
+        </div>
+
+        <!-- Quick Match Inputs -->
+        <div class="quick-match-box">
+          <span class="quick-match-label">QUICK MATCH</span>
+          <div class="quick-match-inputs">
+            <input type="number" id="quickAmount" class="quick-input" placeholder="Amount (ETH)" step="0.1" min="0" />
+            <input type="number" id="quickDays" class="quick-input" placeholder="Days (e.g. 30)" min="1" />
+          </div>
+          <span class="quick-match-hint">Auto-filters matching offers</span>
+        </div>
+
+        <hr class="filter-divider" />
+
+        <!-- Filter Group 1: Loan Amount -->
+        <div class="filter-group">
+          <h3 class="filter-label">Loan Amount</h3>
+          <div class="chip-grid cols-3" data-filter-group="amount">
+            <button type="button" class="filter-chip" data-value="lt-0.5">&lt;0.5 ETH</button>
+            <button type="button" class="filter-chip active" data-value="0.5-2">0.5–2 ETH</button>
+            <button type="button" class="filter-chip" data-value="gt-2">2+ ETH</button>
+          </div>
+        </div>
+
+        <!-- Filter Group 2: Max Interest -->
+        <div class="filter-group">
+          <h3 class="filter-label">Max Interest</h3>
+          <div class="chip-grid cols-3" data-filter-group="interest">
+            <button type="button" class="filter-chip" data-value="lte-6">≤ 6%</button>
+            <button type="button" class="filter-chip active" data-value="6-10">6% – 10%</button>
+            <button type="button" class="filter-chip" data-value="gt-10">10%+</button>
+          </div>
+        </div>
+
+        <!-- Filter Group 3: Duration -->
+        <div class="filter-group">
+          <h3 class="filter-label">Duration</h3>
+          <div class="chip-grid cols-4" data-filter-group="duration">
+            <button type="button" class="filter-chip" data-value="15">15D</button>
+            <button type="button" class="filter-chip active" data-value="30">30D</button>
+            <button type="button" class="filter-chip" data-value="60">60D</button>
+            <button type="button" class="filter-chip" data-value="90">90D+</button>
+          </div>
+        </div>
+
+        <!-- Filter Group 4: Collateral Required -->
+        <div class="filter-group">
+          <h3 class="filter-label">Collateral Required</h3>
+          <div class="chip-grid cols-3" data-filter-group="collateral">
+            <button type="button" class="filter-chip" data-value="all">All</button>
+            <button type="button" class="filter-chip active" data-value="125">125%</button>
+            <button type="button" class="filter-chip" data-value="150">150%</button>
+          </div>
+        </div>
+
+        <hr class="filter-divider" />
+
+        <!-- Toggle Switches  -->
+        <div class="toggle-list">
+          <label class="toggle-row">
+            <span class="toggle-text">Only Eligible Offers</span>
+            <span class="toggle-switch">
+              <input type="checkbox" id="eligibleOnlyToggle" checked />
+              <span class="toggle-slider"></span>
+            </span>
+          </label>
+
+          <label class="toggle-row">
+            <span class="toggle-text">My Listed Offers</span>
+            <span class="toggle-switch">
+              <input type="checkbox" id="myOffersToggle" />
+              <span class="toggle-slider"></span>
+            </span>
+          </label>
+        </div>
+
+        <p class="trust-footnote">Matches your Trust Score (82/100)</p>
+      </aside>
+
+      <!--  RIGHT CONTENT: TOOLBAR + OFFER CARDS  -->
+      <section class="mp-content">
+        <!-- Summary & Sort Bar -->
+        <div class="card mp-toolbar">
+          <p class="market-stats" id="marketStats">
+            <strong>14 Active Offers</strong>
+            <span class="stats-dot">•</span>
+            Avg. APR: 8.2%
+            <span class="stats-dot">•</span>
+            Avg. Tenure: 30D
+          </p>
+
+          <div class="sort-wrapper">
+            <label for="sortOffers" class="sr-only">Sort offers</label>
+            <select id="sortOffers" class="sort-select">
+              <option value="apr-asc">Sort: Lowest APR</option>
+              <option value="apr-desc">Sort: Highest APR</option>
+              <option value="amount-desc">Sort: Highest Amount</option>
+              <option value="duration-asc">Sort: Shortest Tenure</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- 2-Column Offer Cards Grid (baad mein JS/ethers.js se dynamically populate hoga) -->
+        <div class="offers-grid" id="offersGrid">
+          <!-- Offer Card 1 -->
+          <article class="card offer-card">
+            <div class="offer-top">
+              <span class="lender-addr">Lender: 0x92A...41F</span>
+              <span class="badge-green eligible-pill">Eligible ✓</span>
+            </div>
+
+            <div class="offer-main">
+              <h2 class="offer-amount">0.50 – 2.00 ETH</h2>
+              <p class="offer-sub">Min. Trust Score: 70/100 • Instant Escrow</p>
+            </div>
+
+            <div class="offer-metrics">
+              <div class="metric-item">
+                <span class="metric-label">INTEREST</span>
+                <span class="metric-val">7.5% APR</span>
+              </div>
+              <div class="metric-item">
+                <span class="metric-label">DURATION</span>
+                <span class="metric-val">30 Days</span>
+              </div>
+              <div class="metric-item">
+                <span class="metric-label">COLLATERAL</span>
+                <span class="metric-val">125% ETH</span>
+              </div>
+            </div>
+
+            <div class="offer-meta">
+              <span class="offer-id">Offer #MK-108</span>
+              <span class="verified-text">Sepolia Verified</span>
+            </div>
+
+            <div class="offer-actions">
+              <button type="button" class="btn btn-secondary terms-btn">View Terms</button>
+              <button type="button" class="btn btn-primary apply-btn">Apply / Borrow</button>
+            </div>
+          </article>
+
+          <!-- Offer Card 2 -->
+          <article class="card offer-card">
+            <div class="offer-top">
+              <span class="lender-addr">Lender: 0x48B...9E2</span>
+              <span class="badge-green eligible-pill">Eligible ✓</span>
+            </div>
+
+            <div class="offer-main">
+              <h2 class="offer-amount">0.25 – 1.50 ETH</h2>
+              <p class="offer-sub">Min. Trust Score: 75/100 • Instant Escrow</p>
+            </div>
+
+            <div class="offer-metrics">
+              <div class="metric-item">
+                <span class="metric-label">INTEREST</span>
+                <span class="metric-val">8.0% APR</span>
+              </div>
+              <div class="metric-item">
+                <span class="metric-label">DURATION</span>
+                <span class="metric-val">30 Days</span>
+              </div>
+              <div class="metric-item">
+                <span class="metric-label">COLLATERAL</span>
+                <span class="metric-val">125% ETH</span>
+              </div>
+            </div>
+
+            <div class="offer-meta">
+              <span class="offer-id">Offer #MK-109</span>
+              <span class="verified-text">Sepolia Verified</span>
+            </div>
+
+            <div class="offer-actions">
+              <button type="button" class="btn btn-secondary terms-btn">View Terms</button>
+              <button type="button" class="btn btn-primary apply-btn">Apply / Borrow</button>
+            </div>
+          </article>
+
+          <!-- Offer Card 3 -->
+          <article class="card offer-card">
+            <div class="offer-top">
+              <span class="lender-addr">Lender: 0xC14...7A0</span>
+              <span class="badge-green eligible-pill">Eligible ✓</span>
+            </div>
+
+            <div class="offer-main">
+              <h2 class="offer-amount">1.00 – 3.00 ETH</h2>
+              <p class="offer-sub">Min. Trust Score: 80/100 • Instant Escrow</p>
+            </div>
+
+            <div class="offer-metrics">
+              <div class="metric-item">
+                <span class="metric-label">INTEREST</span>
+                <span class="metric-val">6.8% APR</span>
+              </div>
+              <div class="metric-item">
+                <span class="metric-label">DURATION</span>
+                <span class="metric-val">60 Days</span>
+              </div>
+              <div class="metric-item">
+                <span class="metric-label">COLLATERAL</span>
+                <span class="metric-val">150% ETH</span>
+              </div>
+            </div>
+
+            <div class="offer-meta">
+              <span class="offer-id">Offer #MK-110</span>
+              <span class="verified-text">Sepolia Verified</span>
+            </div>
+
+            <div class="offer-actions">
+              <button type="button" class="btn btn-secondary terms-btn">View Terms</button>
+              <button type="button" class="btn btn-primary apply-btn">Apply / Borrow</button>
+            </div>
+          </article>
+
+          <!-- Offer Card 4 -->
+          <article class="card offer-card">
+            <div class="offer-top">
+              <span class="lender-addr">Lender: 0x6F1...2D8</span>
+              <span class="badge-green eligible-pill">Eligible ✓</span>
+            </div>
+
+            <div class="offer-main">
+              <h2 class="offer-amount">0.10 – 0.80 ETH</h2>
+              <p class="offer-sub">Min. Trust Score: 65/100 • Instant Escrow</p>
+            </div>
+
+            <div class="offer-metrics">
+              <div class="metric-item">
+                <span class="metric-label">INTEREST</span>
+                <span class="metric-val">9.2% APR</span>
+              </div>
+              <div class="metric-item">
+                <span class="metric-label">DURATION</span>
+                <span class="metric-val">15 Days</span>
+              </div>
+              <div class="metric-item">
+                <span class="metric-label">COLLATERAL</span>
+                <span class="metric-val">125% ETH</span>
+              </div>
+            </div>
+
+            <div class="offer-meta">
+              <span class="offer-id">Offer #MK-111</span>
+              <span class="verified-text">Sepolia Verified</span>
+            </div>
+
+            <div class="offer-actions">
+              <button type="button" class="btn btn-secondary terms-btn">View Terms</button>
+              <button type="button" class="btn btn-primary apply-btn">Apply / Borrow</button>
+            </div>
+          </article>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script src="js/marketplace.js"></script>
+</body>
+
+</html>

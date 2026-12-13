@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Support &amp; Help — LendKaro</title>
+
+  <link rel="stylesheet" href="css/global.css" />
+  <link rel="stylesheet" href="css/support.css" />
+</head>
+<body>
+  <!-- Shared Sticky Navbar -->
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a href="index.html" class="logo">Lend<span>Karo</span></a>
+
+      <nav class="nav-links" aria-label="Main navigation">
+        <a href="dashboard.html">Dashboard</a>
+        <a href="marketplace.html">Marketplace</a>
+        <a href="transactions.html">Transactions</a>
+        <a href="support.html" class="active">Support</a>
+      </nav>
+
+      <div class="nav-actions">
+        <div class="wallet-pill" id="navWalletPill">
+          <span class="status-dot"></span>
+          <span id="navWalletAddress">0x71C...89A</span>
+        </div>
+
+       <!-- Notification Bell + Popover -->
+<div class="nav-dropdown-wrap">
+  <button
+    type="button"
+    class="icon-btn"
+    id="notificationBtn"
+    aria-label="Notifications"
+    aria-expanded="false"
+    aria-controls="notifPopover"
+  >
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+      <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+    </svg>
+    <span class="t-badge" id="notifBadge" data-open="true">
+      <span class="t-badge-dot" id="notifCount">3</span>
+    </span>
+  </button>
+
+  <div class="notif-popover hidden" id="notifPopover" role="region" aria-label="Notifications">
+    <!-- Header -->
+    <div class="notif-head">
+      <h2 class="notif-title">Notifications</h2>
+    </div>
+
+    <!-- 3 Filter Tabs -->
+    <div class="notif-tabs" role="tablist" aria-label="Notification filters">
+      <button type="button" class="notif-tab active" data-tab="all" role="tab" aria-selected="true">
+        <span>All</span>
+        <span class="notif-tab-count">3</span>
+      </button>
+
+      <button type="button" class="notif-tab" data-tab="important" role="tab" aria-selected="false">
+        <span>Important</span>
+        <span class="notif-tab-count">2</span>
+      </button>
+
+      <button type="button" class="notif-tab" data-tab="offers" role="tab" aria-selected="false">
+        <span>Offers</span>
+        <span class="notif-tab-count">1</span>
+      </button>
+    </div>
+
+    <!-- Notification Cards -->
+    <div class="notif-feed" id="notifFeed">
+      <!-- Card 1: Unread + Actionable (Important) -->
+      <article class="notif-card unread" data-category="important">
+        <div class="notif-card-top">
+          <div class="notif-icon mint" aria-hidden="true">✓</div>
+          <p class="notif-text">
+            <strong>0x92A...41F</strong> accepted your borrow request on <strong>#MK-108</strong>
+          </p>
+          <div class="notif-meta">
+            <span class="notif-source">Escrow</span>
+            <span class="notif-time">15m ago</span>
+          </div>
+        </div>
+        <div class="notif-actions">
+          <button type="button" class="btn btn-secondary">Decline</button>
+          <button type="button" class="btn btn-primary">Confirm Lock</button>
+        </div>
+      </article>
+
+      <!-- Card 2: Urgent Repayment Alert (Important) -->
+      <article class="notif-card" data-category="important">
+        <div class="notif-card-top">
+          <div class="notif-icon amber" aria-hidden="true">!</div>
+          <p class="notif-text">
+            Upcoming repayment reminder for <strong>Loan #LK-104</strong>
+          </p>
+          <div class="notif-meta">
+            <span class="notif-source">Repayment</span>
+            <span class="notif-time">2h ago</span>
+          </div>
+        </div>
+        <div class="notif-subbox">
+          <span class="notif-subbox-strong">0.25 ETH • Sepolia Escrow</span>
+          <span class="notif-due-pill">Due in 2d</span>
+        </div>
+      </article>
+
+      <!-- Card 3: Trust Score Perk (Offers) -->
+      <article class="notif-card" data-category="offers">
+        <div class="notif-card-top">
+          <div class="notif-icon mint" aria-hidden="true">%</div>
+          <p class="notif-text">
+            <strong>Trust Score Perk:</strong> Lower 120% collateral unlocked
+          </p>
+          <div class="notif-meta">
+            <span class="notif-source">Offers</span>
+            <span class="notif-time">1d ago</span>
+          </div>
+        </div>
+        <a href="marketplace.html" class="notif-subbox">
+          <span>Browse 6.8% APR verified offers</span>
+          <span class="notif-arrow">›</span>
+        </a>
+      </article>
+
+      <!-- Clear All Empty State -->
+      <div class="notif-empty hidden" id="notifEmptyState">
+        All caught up! No new notifications.
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <div class="notif-foot">
+      <button type="button" class="notif-foot-btn primary" id="markAllReadBtn">Mark all as read</button>
+      <button type="button" class="notif-foot-btn muted" id="clearAllNotifBtn">Clear all</button>
+    </div>
+  </div>
+</div>
+<!-- Profile Avatar + Dropdown -->
+        <div class="nav-dropdown-wrap">
+          <button type="button" class="avatar-circle avatar-btn" id="profileBtn" title="Aarav Sharma" aria-label="Account menu" aria-expanded="false" aria-controls="profileDropdown">AS</button>
+          <div class="profile-dropdown hidden" id="profileDropdown" role="menu">
+            <div class="profile-dd-head">
+              <div class="profile-dd-name-row">
+                <span class="profile-dd-name">Aarav Sharma</span>
+                <span class="profile-role-pill">Borrower</span>
+              </div>
+              <p class="profile-dd-email">aarav@email.com</p>
+            </div>
+            <div class="profile-dd-menu">
+              <a href="profile.html" class="profile-dd-item" role="menuitem"><span>My Profile</span></a>
+              <button type="button" class="profile-dd-item is-disabled" disabled role="menuitem"><span>Dark Mode</span><span class="soon-pill">Soon</span></button>
+              <a href="support.html" class="profile-dd-item" role="menuitem"><span>Help &amp; Support</span></a>
+            </div>
+            <div class="profile-dd-foot">
+              <button type="button" class="profile-dd-logout" id="navLogoutBtn" role="menuitem"><span>Log Out</span></button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container support-page">
+    <!-- Top Page Header Row -->
+    <div class="page-header">
+      <div>
+        <h1 class="page-title">Support &amp; Help</h1>
+        <p class="page-subtitle">Track your queries, connect with our team, or get quick answers</p>
+      </div>
+
+      <button type="button" id="raiseQueryBtn" class="btn btn-primary raise-btn">
+        + Raise New Query
+      </button>
+    </div>
+
+    <!-- MY SUPPORT QUERIES TABLE  -->
+    <section class="card queries-card">
+      <div class="section-head">
+        <h2 class="card-title">My Support Queries</h2>
+      </div>
+
+      <div class="table-wrapper">
+        <table class="queries-table">
+          <thead>
+            <tr>
+              <th>TICKET ID</th>
+              <th>SUBJECT</th>
+              <th>CATEGORY</th>
+              <th>DATE</th>
+              <th class="align-right">STATUS</th>
+            </tr>
+          </thead>
+          <tbody id="supportTicketsBody">
+            <tr class="empty-row">
+              <td colspan="5">No support queries raised yet. Click "+ Raise New Query" if you need help.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!--  CONTACT & OFFICE + ADVERTISEMENT SLOT  -->
+    <section class="support-split">
+      <!-- Left Card: Contact & Office -->
+      <div class="card contact-card">
+        <h2 class="card-title">Contact &amp; Office</h2>
+
+        <div class="contact-channels">
+          <div class="channel-box">
+            <h3 class="channel-title">General Support</h3>
+            <a href="tel:+9118001204500" class="channel-phone">+91 1800-120-4500</a>
+            <a href="mailto:support@lendkaro.com" class="channel-email">support@lendkaro.com</a>
+            <span class="channel-hours">Mon–Sat, 9 AM – 7 PM IST</span>
+          </div>
+
+          <div class="channel-box">
+            <h3 class="channel-title">Security &amp; Grievance</h3>
+            <a href="tel:+918045689200" class="channel-phone">+91 80-4568-9200</a>
+            <a href="mailto:grievance@lendkaro.com" class="channel-email">grievance@lendkaro.com</a>
+            <span class="channel-hours">24×7 Wallet &amp; Dispute Desk</span>
+          </div>
+        </div>
+
+        <div class="office-block">
+          <h3 class

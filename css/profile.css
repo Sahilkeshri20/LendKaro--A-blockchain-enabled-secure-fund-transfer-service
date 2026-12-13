@@ -1,0 +1,517 @@
+/* 
+   Profile Page Layout (LendKaro)
+ */
+
+.profile-main {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 32px 24px 64px;
+}
+
+.profile-page-head {
+  margin-bottom: 24px;
+}
+
+.profile-page-title {
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--text-main, #1E293B);
+  letter-spacing: -0.01em;
+}
+
+.profile-page-sub {
+  margin-top: 4px;
+  font-size: 13px;
+  color: var(--text-muted, #64748B);
+}
+
+/* 2-Column Main Grid */
+.profile-grid {
+  display: grid;
+  grid-template-columns: 340px 1fr;
+  gap: 24px;
+  align-items: start;
+}
+
+.profile-col-left,
+.profile-col-right {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+/* Shared Card Box */
+.p-card {
+  background-color: var(--bg-card, #FFFFFF);
+  border: 1px solid var(--border, #E2E8F0);
+  border-radius: 14px;
+  padding: 22px;
+}
+
+.p-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.p-card-title {
+  font-size: 15.5px;
+  font-weight: 600;
+  color: var(--text-main, #1E293B);
+}
+
+.p-head-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.p-link-green {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--primary-hover, #00B386);
+  text-decoration: none;
+}
+
+.p-link-green:hover {
+  text-decoration: underline;
+}
+
+.p-link-muted {
+  background: none;
+  border: none;
+  padding: 0;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--text-muted, #64748B);
+  cursor: pointer;
+}
+
+.p-link-muted:hover {
+  color: var(--text-main, #1E293B);
+}
+
+/* 
+   Left Column: Identity Card
+ */
+
+.identity-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.avatar-lg {
+  width: 84px;
+  height: 84px;
+  border-radius: 50%;
+  background-color: var(--primary, #00D09C);
+  color: #FFFFFF;
+  font-size: 28px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 8px 20px rgba(0, 208, 156, 0.24);
+}
+
+.identity-name {
+  margin-top: 14px;
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--text-main, #1E293B);
+}
+
+.identity-role-badge {
+  margin-top: 6px;
+  padding: 3px 10px;
+  border-radius: var(--radius-pill, 999px);
+  background-color: var(--primary-soft, #ECFDF5);
+  border: 1px solid var(--primary-border, #A7F3D0);
+  color: var(--primary-hover, #00B386);
+  font-size: 11.5px;
+  font-weight: 600;
+}
+
+/* Trust Score Progress Box */
+.trust-box {
+  width: 100%;
+  margin-top: 20px;
+  padding: 14px;
+  background-color: var(--bg-page, #F8FAFC);
+  border: 1px solid var(--border, #E2E8F0);
+  border-radius: 10px;
+  text-align: left;
+}
+
+.trust-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 12.5px;
+}
+
+.trust-label {
+  color: var(--text-muted, #64748B);
+  font-weight: 500;
+}
+
+.trust-val {
+  color: var(--text-main, #1E293B);
+  font-weight: 700;
+}
+
+.trust-bar-track {
+  margin-top: 9px;
+  width: 100%;
+  height: 7px;
+  border-radius: 999px;
+  background-color: var(--border, #E2E8F0);
+  overflow: hidden;
+}
+
+.trust-bar-fill {
+  height: 100%;
+  width: 82%;
+  border-radius: 999px;
+  background-color: var(--primary, #00D09C);
+}
+
+.trust-hint {
+  margin-top: 7px;
+  font-size: 11px;
+  color: var(--text-muted, #64748B);
+}
+
+/* Wallet Address Copy Strip */
+.wallet-copy-box {
+  width: 100%;
+  margin-top: 12px;
+  padding: 10px 12px;
+  background-color: var(--bg-card, #FFFFFF);
+  border: 1px solid var(--border, #E2E8F0);
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.wallet-copy-left {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--text-main, #1E293B);
+}
+
+.copy-icon-btn {
+  padding: 4px 8px;
+  border-radius: 6px;
+  border: 1px solid var(--border, #E2E8F0);
+  background-color: var(--bg-page, #F8FAFC);
+  color: var(--text-secondary, #475569);
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 0.15s ease, color 0.15s ease;
+}
+
+.copy-icon-btn:hover {
+  border-color: var(--primary, #00D09C);
+  color: var(--primary-hover, #00B386);
+}
+
+/* Danger Outline Logout Button */
+.btn-logout-outline {
+  width: 100%;
+  height: 38px;
+  margin-top: 18px;
+  border-radius: 9px;
+  border: 1px solid #FECACA;
+  background-color: #FFFFFF;
+  color: #EF4444;
+  font-size: 13px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.btn-logout-outline:hover {
+  background-color: #FEF2F2;
+  border-color: #FCA5A5;
+}
+
+/* 
+   Left Column: Account Verification Card
+ */
+
+.verify-item {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px 0;
+}
+
+.verify-item:first-of-type {
+  padding-top: 0;
+}
+
+.verify-item:last-of-type {
+  padding-bottom: 0;
+}
+
+.verify-item + .verify-item {
+  border-top: 1px solid var(--bg-subtle, #F1F5F9);
+}
+
+.verify-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.verify-label {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--text-main, #1E293B);
+}
+
+.verify-sub {
+  margin-top: 2px;
+  font-size: 12px;
+  color: var(--text-muted, #64748B);
+}
+
+.status-pill {
+  padding: 3px 9px;
+  border-radius: var(--radius-pill, 999px);
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.status-pill.amber {
+  background-color: #FEF3C7;
+  color: #B45309;
+}
+
+.status-pill.mint {
+  background-color: var(--primary-soft, #ECFDF5);
+  color: var(--primary-hover, #00B386);
+}
+
+.status-pill.gray {
+  background-color: var(--bg-subtle, #F1F5F9);
+  color: var(--text-muted, #64748B);
+}
+
+.verify-btn {
+  height: 32px;
+  width: 100%;
+  font-size: 12px;
+}
+
+/* 
+   Right Column: Personal Details (2x2 Grid)
+ */
+
+.details-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 18px 24px;
+}
+
+.detail-field {
+  padding: 12px 14px;
+  background-color: var(--bg-page, #F8FAFC);
+  border: 1px solid var(--bg-subtle, #F1F5F9);
+  border-radius: 10px;
+}
+
+.detail-label {
+  display: block;
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text-muted, #64748B);
+}
+
+.detail-value-row {
+  margin-top: 5px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.detail-value {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-main, #1E293B);
+}
+
+.btn-sm {
+  height: 34px;
+  padding: 0 14px;
+  font-size: 12.5px;
+}
+
+/* 
+   Right Column: Balance & Next Due (2 Cards)
+*/
+
+.summary-row {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 20px;
+}
+
+.stat-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: 148px;
+}
+
+.stat-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.stat-label {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-muted, #64748B);
+}
+
+.stat-big {
+  margin: 12px 0 14px;
+  font-size: 26px;
+  font-weight: 700;
+  color: var(--text-main, #1E293B);
+  letter-spacing: -0.02em;
+}
+
+.stat-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-top: 12px;
+  border-top: 1px solid var(--bg-subtle, #F1F5F9);
+  font-size: 12px;
+  color: var(--text-muted, #64748B);
+}
+
+.stat-foot strong {
+  color: var(--text-main, #1E293B);
+  font-weight: 600;
+}
+
+.net-chip {
+  padding: 2px 8px;
+  border-radius: 6px;
+  background-color: var(--bg-page, #F8FAFC);
+  border: 1px solid var(--border, #E2E8F0);
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-secondary, #475569);
+}
+
+.btn-xs {
+  height: 30px;
+  padding: 0 13px;
+  font-size: 12px;
+}
+
+/* 
+   Right Column: Offers Availed Table
+ */
+
+.offers-table-wrap {
+  overflow-x: auto;
+  border: 1px solid var(--border, #E2E8F0);
+  border-radius: 10px;
+}
+
+.offers-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: 13px;
+}
+
+.offers-table thead {
+  background-color: var(--bg-page, #F8FAFC);
+  border-bottom: 1px solid var(--border, #E2E8F0);
+}
+
+.offers-table th {
+  padding: 11px 16px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text-muted, #64748B);
+  white-space: nowrap;
+}
+
+.offers-table td {
+  padding: 14px 16px;
+  color: var(--text-secondary, #475569);
+  border-bottom: 1px solid var(--bg-subtle, #F1F5F9);
+  white-space: nowrap;
+}
+
+.offers-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.offers-table tbody tr:hover {
+  background-color: var(--bg-page, #F8FAFC);
+}
+
+.offer-id {
+  font-weight: 600;
+  color: var(--text-main, #1E293B);
+}
+
+.offer-amt {
+  font-weight: 600;
+  color: var(--text-main, #1E293B);
+}
+
+/* 
+   Responsive Breakpoints
+ */
+
+@media (max-width: 1024px) {
+  .profile-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  .details-grid,
+  .summary-row {
+    grid-template-columns: 1fr;
+  }
+
+  .p-card-head {
+    flex-wrap: wrap;
+  }
+}

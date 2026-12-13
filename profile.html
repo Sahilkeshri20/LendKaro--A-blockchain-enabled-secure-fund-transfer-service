@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>My Profile — LendKaro</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/global.css" />
+  <link rel="stylesheet" href="css/profile.css" />
+</head>
+<body>
+  <!-- TOP NAVBAR -->
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a href="index.html" class="logo">Lend<span>Karo</span></a>
+
+      <nav class="nav-links" aria-label="Main navigation">
+        <a href="dashboard.html">Dashboard</a>
+        <a href="marketplace.html">Marketplace</a>
+        <a href="transactions.html">Transactions</a>
+        <a href="support.html">Support</a>
+      </nav>
+
+      <div class="nav-actions">
+        <!-- Connected Wallet Pill -->
+        <div class="wallet-pill" id="navWalletPill">
+          <span class="status-dot"></span>
+          <span id="navWalletAddress">0x71C...89A</span>
+        </div>
+
+        <!-- Notification Bell + Popover -->
+        <div class="nav-dropdown-wrap">
+          <button
+            type="button"
+            class="icon-btn"
+            id="notificationBtn"
+            aria-label="Notifications"
+            aria-expanded="false"
+            aria-controls="notifPopover"
+          >
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+              <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+            </svg>
+            <span class="t-badge" id="notifBadge" data-open="true">
+              <span class="t-badge-dot" id="notifCount">3</span>
+            </span>
+          </button>
+
+          <div class="notif-popover hidden" id="notifPopover" role="region" aria-label="Notifications">
+            <div class="notif-head">
+              <h2 class="notif-title">Notifications</h2>
+            </div>
+
+            <div class="notif-tabs" role="tablist" aria-label="Notification filters">
+              <button type="button" class="notif-tab active" data-tab="all" role="tab" aria-selected="true">
+                <span>All</span>
+                <span class="notif-tab-count">3</span>
+              </button>
+              <button type="button" class="notif-tab" data-tab="important" role="tab" aria-selected="false">
+                <span>Important</span>
+                <span class="notif-tab-count">2</span>
+              </button>
+              <button type="button" class="notif-tab" data-tab="offers" role="tab" aria-selected="false">
+                <span>Offers</span>
+                <span class="notif-tab-count">1</span>
+              </button>
+            </div>
+
+            <div class="notif-feed" id="notifFeed">
+              <article class="notif-card unread" data-category="important">
+                <div class="notif-card-top">
+                  <div class="notif-icon mint" aria-hidden="true">✓</div>
+                  <p class="notif-text">
+                    <strong>0x92A...41F</strong> accepted your borrow request on <strong>#MK-108</strong>
+                  </p>
+                  <div class="notif-meta">
+                    <span class="notif-source">Escrow</span>
+                    <span class="notif-time">15m ago</span>
+                  </div>
+                </div>
+                <div class="notif-actions">
+                  <button type="button" class="btn btn-secondary">Decline</button>
+                  <button type="button" class="btn btn-primary">Confirm Lock</button>
+                </div>
+              </article>
+
+              <article class="notif-card" data-category="important">
+                <div class="notif-card-top">
+                  <div class="notif-icon amber" aria-hidden="true">!</div>
+                  <p class="notif-text">
+                    Upcoming repayment reminder for <strong>Loan #LK-104</strong>
+                  </p>
+                  <div class="notif-meta">
+                    <span class="notif-source">Repayment</span>
+                    <span class="notif-time">2h ago</span>
+                  </div>
+                </div>
+                <div class="notif-subbox">
+                  <span class="notif-subbox-strong">0.25 ETH • Sepolia Escrow</span>
+                  <span class="notif-due-pill">Due in 2d</span>
+                </div>
+              </article>
+
+              <article class="notif-card" data-category="offers">
+                <div class="notif-card-top">
+                  <div class="notif-icon mint" aria-hidden="true">%</div>
+                  <p class="notif-text">
+                    <strong>Trust Score Perk:</strong> Lower 120% collateral unlocked
+                  </p>
+                  <div class="notif-meta">
+                    <span class="notif-source">Offers</span>
+                    <span class="notif-time">1d ago</span>
+                  </div>
+                </div>
+                <a href="marketplace.html" class="notif-subbox">
+                  <span>Browse 6.8% APR verified offers</span>
+                  <span class="notif-arrow">›</span>
+                </a>
+              </article>
+
+              <div class="notif-empty hidden" id="notifEmptyState">
+                All caught up! No new notifications.
+              </div>
+            </div>
+
+            <div class="notif-foot">
+              <button type="button" class="notif-foot-btn primary" id="markAllReadBtn">Mark all as read</button>
+              <button type="button" class="notif-foot-btn muted" id="clearAllNotifBtn">Clear all</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Profile Avatar + Dropdown (is-open ring shows active profile page) -->
+        <div class="nav-dropdown-wrap">
+          <button
+            type="button"
+            class="avatar-circle avatar-btn is-open"
+            id="profileBtn"
+            title="Aarav Sharma"
+            aria-label="Account menu"
+            aria-expanded="false"
+            aria-controls="profileDropdown"
+          >
+            AS
+          </button>
+
+          <div class="profile-dropdown hidden" id="profileDropdown" role="menu">
+            <div class="profile-dd-head">
+              <div class="profile-dd-name-row">
+                <span class="profile-dd-name">Aarav Sharma</span>
+                <span class="profile-role-pill">Borrower</span>
+              </div>
+              <p class="profile-dd-email">aarav@email.com</p>
+            </div>
+
+            <div class="profile-dd-menu">
+              <a href="profile.html" class="profile-dd-item" role="menuitem">
+                <span class="profile-dd-item-left">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                    <circle cx="12" cy="7" r="4"></circle>
+                  </svg>
+                  <span>My Profile</span>
+                </span>
+              </a>
+
+              <button type="button" class="profile-dd-item is-disabled" disabled role="menuitem">
+                <span class="profile-dd-item-left">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                  </svg>
+                  <span>Dark Mode</span>
+                </span>
+                <span class="soon-pill">Soon</span>
+              </button>
+
+              <a href="support.html" class="profile-dd-item" role="menuitem">
+                <span class="profile-dd-item-left">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="12" cy="12" r="10"></circle>
+                    <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path>
+                    <line x1="12" y1="17" x2="12.01" y2="17"></line>
+                  </svg>
+                  <span>Help &amp; Support</span>
+                </span>
+              </a>
+            </div>
+
+            <div class="profile-dd-foot">
+              <button type="button" class="profile-dd-logout" id="navLogoutBtn" role="menuitem">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+                  <polyline points="16 17 21 12 16 7"></polyline>
+                  <line x1="21" y1="12" x2="9" y2="12"></line>
+                </svg>
+                <span>Log Out</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN PROFILE CONTENT -->
+  <main class="profile-main">
+    <div class="profile-page-head">
+      <h1 class="profile-page-title">My Profile</h1>
+      <p class="profile-page-sub">Manage your personal details, account verification, wallet balance, and availed loan offers</p>
+    </div>
+
+    <div class="profile-grid">
+      <!-- LEFT COLUMN: Identity (AS) + Verification -->
+      <aside class="profile-col-left">
+        <!-- 1. Identity Card -->
+        <section class="p-card identity-card" aria-label="User Identity">
+          <div class="avatar-lg" id="profileAvatarInitials">AS</div>
+          <h2 class="identity-name" id="profileDisplayName">Aarav Sharma</h2>
+          <span class="identity-role-badge" id="profileRoleBadge">Verified Borrower</span>
+
+          <!-- Trust Score -->
+          <div class="trust-box">
+            <div class="trust-row">
+              <span class="trust-label">Trust Score</span>
+              <span class="trust-val">82 / 100</span>
+            </div>
+            <div class="trust-bar-track" role="progressbar" aria-valuenow="82" aria-valuemin="0" aria-valuemax="100">
+              <div class="trust-bar-fill"></div>
+            </div>
+            <p class="trust-hint">Eligible for 120% collateral &amp; instant Sepolia escrow</p>
+          </div>
+
+          <!-- Connected MetaMask Wallet -->
+          <div class="wallet-copy-box">
+            <span class="wallet-copy-left">
+              <span class="status-dot"></span>
+              <span id="profileWalletShort">0x71C...89A</span>
+            </span>
+            <button type="button" class="copy-icon-btn" id="copyWalletBtn">Copy</button>
+          </div>
+
+          <!-- Log Out -->
+          <button type="button" class="btn-logout-outline" id="pageLogoutBtn">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+              <polyline points="16 17 21 12 16 7"></polyline>
+              <line x1="21" y1="12" x2="9" y2="12"></line>
+            </svg>
+            <span>Log Out</span>
+          </button>
+        </section>
+
+        <!-- 2. Account Verification Card -->
+        <section class="p-card" aria-label="Account Verification">
+          <div class="p-card-head">
+            <h2 class="p-card-title">Account Verification</h2>
+          </div>
+
+          <!-- Email Verification -->
+          <div class="verify-item">
+            <div class="verify-top">
+              <div>
+                <p class="verify-label">Email Address</p>
+                <p class="verify-sub">aarav@email.com</p>
+              </div>
+              <span class="status-pill amber" id="emailVerifyBadge">Unverified</span>
+            </div>
+            <button type="button" class="btn btn-primary verify-btn" id="verifyEmailBtn">
+              Verify Email
+            </button>
+          </div>
+
+          <!-- KYC Document -->
+          <div class="verify-item">
+            <div class="verify-top">
+              <div>
+                <p class="verify-label">Government ID (KYC)</p>
+                <p class="verify-sub">aadhaar_card.pdf</p>
+              </div>
+              <span class="status-pill mint">Verified ✓</span>
+            </div>
+          </div>
+        </section>
+      </aside>
+
+      <!-- RIGHT COLUMN: Details + Balance/Next Due + Availed Offers -->
+      <div class="profile-col-right">
+        <!-- 1. Personal Details -->
+        <section class="p-card" aria-label="Personal Details">
+          <div class="p-card-head">
+            <h2 class="p-card-title">Personal Details</h2>
+            <div class="p-head-actions">
+              <button type="button" class="p-link-muted" id="changePasswordBtn">Change Password</button>
+              <button type="button" class="btn btn-secondary btn-sm" id="editProfileBtn">Edit Profile</button>
+            </div>
+          </div>
+
+          <div class="details-grid">
+            <div class="detail-field">
+              <span class="detail-label">Full Name</span>
+              <div class="detail-value-row">
+                <span class="detail-value">Aarav Sharma</span>
+              </div>
+            </div>
+
+            <div class="detail-field">
+              <span class="detail-label">Email Address</span>
+              <div class="detail-value-row">
+                <span class="detail-value">aarav@email.com</span>
+              </div>
+            </div>
+
+            <div class="detail-field">
+              <span class="detail-label">Date of Birth</span>
+              <div class="detail-value-row">
+                <span class="detail-value">15 / 08 / 2004</span>
+              </div>
+            </div>
+
+            <div class="detail-field">
+              <span class="detail-label">Account Role</span>
+              <div class="detail-value-row">
+                <span class="detail-value">Borrower</span>
+                <button type="button" class="p-link-green" style="background:none;border:none;cursor:pointer;" id="switchRoleBtn">Switch to Lender</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 2. Balance & Next Repayment Due -->
+        <section class="summary-row" aria-label="Wallet and Dues Summary">
+          <!-- User Balance -->
+          <article class="p-card stat-card">
+            <div class="stat-top">
+              <span class="stat-label">Wallet Balance</span>
+              <a href="transactions.html" class="p-link-green">View Ledger →</a>
+            </div>
+            <p class="stat-big">2.45 ETH</p>
+            <div class="stat-foot">
+              <span>Locked Collateral: <strong>0.60 ETH</strong></span>
+              <span class="net-chip">Sepolia</span>
+            </div>
+          </article>
+
+          <!-- Next Due -->
+          <article class="p-card stat-card">
+            <div class="stat-top">
+              <span class="stat-label">Next Repayment Due</span>
+              <span class="status-pill amber">Due in 2d</span>
+            </div>
+            <p class="stat-big">0.25 ETH</p>
+            <div class="stat-foot">
+              <span>Loan <strong>#LK-104</strong> • 2 Jan 2027</span>
+              <button type="button" class="btn btn-primary btn-xs" id="repayNowBtn">Repay Now</button>
+            </div>
+          </article>
+        </section>
+
+        <!-- 3. Offers Availed -->
+        <section class="p-card" aria-label="Offers Availed">
+          <div class="p-card-head">
+            <h2 class="p-card-title">Offers Availed</h2>
+            <a href="marketplace.html" class="p-link-green">Browse Marketplace →</a>
+          </div>
+
+          <div class="offers-table-wrap">
+            <table class="offers-table">
+              <thead>
+                <tr>
+                  <th>Offer ID</th>
+                  <th>Lender</th>
+                  <th>Amount</th>
+                  <th>APR / Tenure</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td class="offer-id">#MK-108</td>
+                  <td>0x92A...41F</td>
+                  <td class="offer-amt">0.50 ETH</td>
+                  <td>7.5% / 30D</td>
+                  <td><span class="status-pill mint">Active</span></td>
+                </tr>
+                <tr>
+                  <td class="offer-id">#MK-094</td>
+                  <td>0x48B...9E2</td>
+                  <td class="offer-amt">0.30 ETH</td>
+                  <td>8.0% / 15D</td>
+                  <td><span class="status-pill gray">Repaid</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+</body>
+</html>

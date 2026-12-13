@@ -1,0 +1,460 @@
+/*
+   LendKaro — Loan Marketplace Page
+ */
+
+.mp-page {
+  padding-top: 32px;
+  padding-bottom: 56px;
+}
+
+/* 1. Top Page Header */
+.page-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.page-title {
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--text-main);
+  margin-bottom: 4px;
+}
+
+.page-subtitle {
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.create-offer-btn {
+  height: 44px;
+  padding: 0 22px;
+  white-space: nowrap;
+}
+
+/* 2. Main 2-Column Grid (300px sidebar + 24px gap + 956px content = 1280px) */
+.mp-layout {
+  display: grid;
+  grid-template-columns: 300px minmax(0, 1fr);
+  gap: 24px;
+  align-items: start;
+}
+
+/*  LEFT SIDEBAR: FILTERS  */
+.filters-sidebar {
+  padding: 20px;
+  position: sticky;
+  top: 96px;
+  /* 72px sticky navbar + 24px breathing space */
+}
+
+.filters-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+}
+
+.filters-title {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--text-main);
+}
+
+.reset-btn {
+  background: none;
+  border: none;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--primary-hover);
+  cursor: pointer;
+}
+
+.reset-btn:hover {
+  text-decoration: underline;
+}
+
+/* Quick Match Box */
+.quick-match-box {
+  padding: 12px;
+  background-color: var(--bg-page);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.quick-match-label {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.4px;
+  color: var(--text-placeholder);
+}
+
+.quick-match-inputs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.quick-input {
+  width: 100%;
+  height: 32px;
+  padding: 0 10px;
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-input);
+  border-radius: var(--radius-sm);
+  font-size: 12px;
+  color: var(--text-main);
+  outline: none;
+}
+
+.quick-input::placeholder {
+  color: var(--text-placeholder);
+}
+
+.quick-input:focus {
+  border-color: var(--primary);
+}
+
+.quick-match-hint {
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.filter-divider {
+  border: none;
+  border-top: 1px solid var(--bg-subtle);
+  margin: 18px 0;
+}
+
+/* Filter Chip Groups */
+.filter-group {
+  margin-bottom: 16px;
+}
+
+.filter-group:last-of-type {
+  margin-bottom: 0;
+}
+
+.filter-label {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-main);
+  margin-bottom: 10px;
+}
+
+.chip-grid {
+  display: grid;
+  gap: 8px;
+}
+
+.chip-grid.cols-3 {
+  grid-template-columns: repeat(3, 1fr);
+}
+
+.chip-grid.cols-4 {
+  grid-template-columns: repeat(4, 1fr);
+}
+
+.filter-chip {
+  height: 30px;
+  padding: 0 6px;
+  background-color: var(--bg-page);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.filter-chip:hover {
+  border-color: var(--border-input);
+}
+
+.filter-chip.active {
+  background-color: var(--primary-soft);
+  border-color: var(--primary-border);
+  color: var(--primary-hover);
+}
+
+/* Toggle Switches (Pure CSS) */
+.toggle-list {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.toggle-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  cursor: pointer;
+}
+
+.toggle-text {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-main);
+}
+
+.toggle-switch {
+  position: relative;
+  width: 36px;
+  height: 20px;
+  display: inline-block;
+  flex-shrink: 0;
+}
+
+.toggle-switch input {
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+
+.toggle-slider {
+  position: absolute;
+  inset: 0;
+  background-color: var(--border-input);
+  border-radius: var(--radius-pill);
+  transition: background-color 0.2s ease;
+}
+
+.toggle-slider::before {
+  content: '';
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  left: 3px;
+  top: 3px;
+  background-color: #FFFFFF;
+  border-radius: 50%;
+  transition: transform 0.2s ease;
+}
+
+.toggle-switch input:checked+.toggle-slider {
+  background-color: var(--primary);
+}
+
+.toggle-switch input:checked+.toggle-slider::before {
+  transform: translateX(16px);
+}
+
+.trust-footnote {
+  margin-top: 16px;
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--text-muted);
+}
+
+/*  RIGHT CONTENT: TOOLBAR & OFFERS  */
+.mp-content {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+/* Summary & Sort Bar */
+.mp-toolbar {
+  padding: 10px 20px;
+  min-height: 56px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+}
+
+.market-stats {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-secondary);
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.market-stats strong {
+  color: var(--text-main);
+  font-weight: 600;
+}
+
+.stats-dot {
+  color: var(--border-input);
+}
+
+.sort-select {
+  height: 36px;
+  padding: 0 12px;
+  background-color: var(--bg-page);
+  border: 1px solid var(--border-input);
+  border-radius: var(--radius-md);
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-main);
+  cursor: pointer;
+  outline: none;
+}
+
+.sort-select:focus {
+  border-color: var(--primary);
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+}
+
+/* Offer Cards Grid */
+.offers-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 20px;
+}
+
+.offer-card {
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.offer-card:hover {
+  border-color: var(--primary-border);
+  box-shadow: var(--shadow-md);
+}
+
+.offer-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.lender-addr {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-secondary);
+}
+
+.eligible-pill {
+  font-size: 11px;
+  padding: 3px 10px;
+}
+
+.offer-main {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.offer-amount {
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--text-main);
+  letter-spacing: -0.3px;
+}
+
+.offer-sub {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+/* 3-Column Metrics Strip */
+.offer-metrics {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  padding: 12px 16px;
+  background-color: var(--bg-page);
+  border: 1px solid var(--bg-subtle);
+  border-radius: var(--radius-md);
+}
+
+.metric-item {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.metric-label {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.4px;
+  color: var(--text-placeholder);
+}
+
+.metric-val {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-main);
+}
+
+/* Offer Footer Meta & Actions */
+.offer-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.offer-id {
+  color: var(--text-muted);
+}
+
+.verified-text {
+  color: var(--primary-hover);
+}
+
+.offer-actions {
+  display: grid;
+  grid-template-columns: 132px 1fr;
+  gap: 12px;
+}
+
+.offer-actions .btn {
+  width: 100%;
+  height: 38px;
+  font-size: 13px;
+}
+
+/*  RESPONSIVE  */
+@media (max-width: 1100px) {
+  .offers-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 820px) {
+  .mp-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .filters-sidebar {
+    position: static;
+  }
+}
+
+@media (max-width: 640px) {
+
+  .page-header,
+  .mp-toolbar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .offer-actions {
+    grid-template-columns: 1fr 1fr;
+  }
+}
