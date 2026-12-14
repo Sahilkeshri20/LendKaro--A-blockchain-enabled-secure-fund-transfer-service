@@ -1,314 +1,383 @@
-/* 
-   LendKaro — Support & Help Page
- */
+/* =========================================
+   Support & Help Page (LendKaro)
+========================================= */
 
 .support-page {
-    padding-top: 32px;
-    padding-bottom: 56px;
-    display: flex;
-    flex-direction: column;
-    gap: 24px;
+  padding-top: 28px;
+  padding-bottom: 64px;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
 }
 
-/* 1. Top Page Header */
+/* Page Header Row */
 .page-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
 }
 
 .page-title {
-    font-size: 24px;
-    font-weight: 700;
-    color: var(--text-main);
-    margin-bottom: 4px;
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--text-main, #1E293B);
+  letter-spacing: -0.01em;
 }
 
 .page-subtitle {
-    font-size: 14px;
-    color: var(--text-muted);
+  margin-top: 4px;
+  font-size: 13px;
+  color: var(--text-muted, #64748B);
 }
 
 .raise-btn {
-    height: 44px;
-    padding: 0 22px;
-    white-space: nowrap;
+  height: 40px;
+  padding: 0 18px;
+  font-size: 13px;
+  white-space: nowrap;
 }
 
-.card-title {
-    font-size: 16px;
-    font-weight: 600;
-    color: var(--text-main);
-}
-
-/* MY SUPPORT QUERIES TABLE  */
-.queries-card {
-    min-height: 264px;
-    display: flex;
-    flex-direction: column;
-    overflow: hidden;
+/* Shared Card Base */
+.support-page .card {
+  background-color: var(--bg-card, #FFFFFF);
+  border: 1px solid var(--border, #E2E8F0);
+  border-radius: 14px;
+  padding: 22px;
 }
 
 .section-head {
-    padding: 20px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
 }
 
+.card-title {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--text-main, #1E293B);
+}
+
+.ticket-count-pill {
+  padding: 3px 10px;
+  border-radius: var(--radius-pill, 999px);
+  background-color: var(--bg-subtle, #F1F5F9);
+  color: var(--text-muted, #64748B);
+  font-size: 11.5px;
+  font-weight: 600;
+}
+
+/* =========================================
+   1. My Support Queries Table
+========================================= */
+
 .table-wrapper {
-    width: 100%;
-    overflow-x: auto;
+  overflow-x: auto;
+  border: 1px solid var(--border, #E2E8F0);
+  border-radius: 10px;
 }
 
 .queries-table {
-    width: 100%;
-    border-collapse: collapse;
-    text-align: left;
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: 13px;
 }
 
 .queries-table thead {
-    background-color: var(--bg-page);
-    border-top: 1px solid var(--border);
-    border-bottom: 1px solid var(--border);
+  background-color: var(--bg-page, #F8FAFC);
+  border-bottom: 1px solid var(--border, #E2E8F0);
 }
 
 .queries-table th {
-    padding: 12px 24px;
-    font-size: 12px;
-    font-weight: 600;
-    color: var(--text-muted);
-    white-space: nowrap;
+  padding: 12px 16px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--text-muted, #64748B);
+  white-space: nowrap;
 }
 
 .queries-table td {
-    padding: 14px 24px;
-    font-size: 13px;
-    color: var(--text-main);
-    border-bottom: 1px solid var(--bg-subtle);
+  padding: 14px 16px;
+  color: var(--text-secondary, #475569);
+  border-bottom: 1px solid var(--bg-subtle, #F1F5F9);
+}
+
+.queries-table tbody tr:last-child td {
+  border-bottom: none;
 }
 
 .queries-table .align-right {
-    text-align: right;
+  text-align: right;
 }
 
-.empty-row td {
-    padding: 56px 24px;
-    text-align: center;
-    font-size: 13px;
-    color: var(--text-muted);
-    border-bottom: none;
+.queries-table .empty-row td {
+  padding: 34px 16px;
+  text-align: center;
+  font-size: 13px;
+  color: var(--text-muted, #64748B);
 }
 
-/*  CONTACT & OFFICE + AD SLOT (50 / 50 GRID)  */
+/* Ticket Status Pills (baad mein JS se ticket add hone par kaam aayenge) */
+.ticket-status {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 10px;
+  border-radius: var(--radius-pill, 999px);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.ticket-status.open {
+  background-color: #FEF3C7;
+  color: #B45309;
+}
+
+.ticket-status.resolved {
+  background-color: var(--primary-soft, #ECFDF5);
+  color: var(--primary-hover, #00B386);
+}
+
+/* =========================================
+   2. Split Section: Contact & Office + Ad Slot
+========================================= */
+
 .support-split {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 24px;
-    align-items: stretch;
+  display: grid;
+  grid-template-columns: 1.55fr 1fr;
+  gap: 24px;
+  align-items: stretch;
 }
 
 .contact-card {
-    padding: 24px;
-    display: flex;
-    flex-direction: column;
-    gap: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
 }
 
 .contact-channels {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 16px;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 14px;
 }
 
 .channel-box {
-    padding: 16px;
-    background-color: var(--bg-page);
-    border: 1px solid var(--border);
-    border-radius: var(--radius-md);
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
+  padding: 16px;
+  background-color: var(--bg-page, #F8FAFC);
+  border: 1px solid var(--border, #E2E8F0);
+  border-radius: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
 }
 
 .channel-title {
-    font-size: 13px;
-    font-weight: 600;
-    color: var(--text-main);
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--text-muted, #64748B);
+  margin-bottom: 2px;
 }
 
 .channel-phone {
-    font-size: 13px;
-    font-weight: 500;
-    color: var(--primary-hover);
-    margin-top: 2px;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text-main, #1E293B);
+  text-decoration: none;
 }
 
 .channel-phone:hover {
-    text-decoration: underline;
+  color: var(--primary-hover, #00B386);
 }
 
 .channel-email {
-    font-size: 12px;
-    color: var(--text-secondary);
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--primary-hover, #00B386);
+  text-decoration: none;
 }
 
 .channel-email:hover {
-    color: var(--text-main);
+  text-decoration: underline;
 }
 
 .channel-hours {
-    font-size: 11px;
-    color: var(--text-muted);
-    margin-top: 4px;
+  margin-top: 4px;
+  font-size: 11.5px;
+  color: var(--text-muted, #64748B);
 }
 
-/* Main Office + Map Container */
 .office-block {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
+  padding-top: 16px;
+  border-top: 1px solid var(--bg-subtle, #F1F5F9);
+}
+
+.office-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-main, #1E293B);
+  margin-bottom: 6px;
 }
 
 .office-address {
-    font-size: 12px;
-    line-height: 1.5;
-    color: var(--text-muted);
-    margin-bottom: 6px;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--text-secondary, #475569);
 }
 
-/* Map box: position: relative taaki Google Maps pill exact bottom-right par anchor ho */
-.map-box {
-    position: relative;
-    width: 100%;
-    height: 160px;
-    background-color: var(--border);
-    border: 1px solid var(--border-input);
-    border-radius: var(--radius-md);
-    overflow: hidden;
+.office-meta {
+  margin-top: 8px;
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--text-muted, #64748B);
 }
 
-.map-img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    display: block;
+/* Right Featured Promo / Ad Card */
+.ad-card {
+  background: linear-gradient(160deg, #F0FDF9 0%, #FFFFFF 65%);
+  border-color: var(--primary-border, #A7F3D0);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 18px;
 }
 
-.map-cta {
-    position: absolute;
-    right: 12px;
-    bottom: 12px;
-    padding: 8px 12px;
-    background-color: var(--bg-card);
-    border: 1px solid var(--border-input);
-    border-radius: var(--radius-md);
-    font-size: 12px;
-    font-weight: 600;
-    color: var(--text-main);
-    box-shadow: var(--shadow-sm);
-    transition: background-color 0.15s ease, border-color 0.15s ease;
+.ad-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
 }
 
-.map-cta:hover {
-    background-color: var(--bg-page);
-    border-color: var(--primary);
+.ad-tag {
+  padding: 3px 10px;
+  border-radius: var(--radius-pill, 999px);
+  background-color: var(--primary, #00D09C);
+  color: #FFFFFF;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
 }
 
-/* Future Advertisement / Slideshow Slot */
-.ad-slot {
-    min-height: 440px;
-    position: relative;
-    overflow: hidden;
-    background-color: var(--bg-card);
+.ad-network {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--primary-hover, #00B386);
 }
 
-.ad-slot img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    display: block;
+.ad-title {
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.35;
+  color: var(--text-main, #1E293B);
 }
 
-/* FAQ SECTION (ACCORDION READY)  */
-.faq-card {
-    padding: 24px;
-    min-height: 280px;
-    display: flex;
-    flex-direction: column;
-    gap: 16px;
+.ad-desc {
+  margin-top: 8px;
+  font-size: 12.5px;
+  line-height: 1.55;
+  color: var(--text-secondary, #475569);
 }
+
+.ad-perks {
+  margin-top: 12px;
+  padding-left: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--text-main, #1E293B);
+}
+
+.ad-perks li::marker {
+  color: var(--primary, #00D09C);
+}
+
+.ad-cta {
+  width: 100%;
+  height: 38px;
+  font-size: 13px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+}
+
+/* =========================================
+   3. Quick Answers (FAQ Accordion)
+========================================= */
 
 .faq-list {
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
 }
 
 .faq-item {
-    border: 1px solid var(--border);
-    border-radius: var(--radius-md);
-    background-color: var(--bg-page);
-    padding: 14px 16px;
+  border: 1px solid var(--border, #E2E8F0);
+  border-radius: 10px;
+  background-color: var(--bg-page, #F8FAFC);
+  overflow: hidden;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.faq-item[open] {
+  background-color: var(--bg-card, #FFFFFF);
+  border-color: var(--primary-border, #A7F3D0);
 }
 
 .faq-question {
-    font-size: 14px;
-    font-weight: 600;
-    color: var(--text-main);
-    cursor: pointer;
+  list-style: none;
+  padding: 14px 16px;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--text-main, #1E293B);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.faq-question::-webkit-details-marker {
+  display: none;
+}
+
+.faq-question::after {
+  content: '+';
+  font-size: 17px;
+  font-weight: 500;
+  color: var(--text-muted, #64748B);
+  transition: transform 0.15s ease, color 0.15s ease;
+}
+
+.faq-item[open] .faq-question::after {
+  content: '−';
+  color: var(--primary-hover, #00B386);
 }
 
 .faq-answer {
-    margin-top: 10px;
-    font-size: 13px;
-    line-height: 1.6;
-    color: var(--text-secondary);
+  padding: 0 16px 14px;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--text-secondary, #475569);
 }
 
-/*  PRIVACY POLICY & LEGAL SLOT  */
-.legal-card {
-    padding: 24px;
-    min-height: 180px;
-    display: flex;
-    flex-direction: column;
-    gap: 14px;
-}
+/* =========================================
+   Responsive Breakpoints
+========================================= */
 
-.legal-head {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 12px;
-}
-
-.legal-updated {
-    font-size: 12px;
-    color: var(--text-muted);
-}
-
-.legal-body {
-    font-size: 13px;
-    line-height: 1.65;
-    color: var(--text-secondary);
-}
-
-/*  RESPONSIVE  */
 @media (max-width: 960px) {
-    .support-split {
-        grid-template-columns: 1fr;
-    }
-
-    .ad-slot {
-        min-height: 280px;
-    }
+  .support-split {
+    grid-template-columns: 1fr;
+  }
 }
 
 @media (max-width: 640px) {
-    .page-header {
-        flex-direction: column;
-        align-items: stretch;
-    }
-
-    .contact-channels {
-        grid-template-columns: 1fr;
-    }
+  .contact-channels {
+    grid-template-columns: 1fr;
+  }
 }

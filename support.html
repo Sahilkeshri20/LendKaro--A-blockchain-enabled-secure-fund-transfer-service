@@ -4,12 +4,14 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Support &amp; Help — LendKaro</title>
-
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="css/global.css" />
   <link rel="stylesheet" href="css/support.css" />
 </head>
 <body>
-  <!-- Shared Sticky Navbar -->
+  <!-- ================= SHARED STICKY NAVBAR ================= -->
   <header class="navbar">
     <div class="container nav-inner">
       <a href="index.html" class="logo">Lend<span>Karo</span></a>
@@ -22,126 +24,129 @@
       </nav>
 
       <div class="nav-actions">
+        <!-- Connected Wallet Pill -->
         <div class="wallet-pill" id="navWalletPill">
           <span class="status-dot"></span>
           <span id="navWalletAddress">0x71C...89A</span>
         </div>
 
-       <!-- Notification Bell + Popover -->
-<div class="nav-dropdown-wrap">
-  <button
-    type="button"
-    class="icon-btn"
-    id="notificationBtn"
-    aria-label="Notifications"
-    aria-expanded="false"
-    aria-controls="notifPopover"
-  >
-    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-      <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
-      <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
-    </svg>
-    <span class="t-badge" id="notifBadge" data-open="true">
-      <span class="t-badge-dot" id="notifCount">3</span>
-    </span>
-  </button>
-
-  <div class="notif-popover hidden" id="notifPopover" role="region" aria-label="Notifications">
-    <!-- Header -->
-    <div class="notif-head">
-      <h2 class="notif-title">Notifications</h2>
-    </div>
-
-    <!-- 3 Filter Tabs -->
-    <div class="notif-tabs" role="tablist" aria-label="Notification filters">
-      <button type="button" class="notif-tab active" data-tab="all" role="tab" aria-selected="true">
-        <span>All</span>
-        <span class="notif-tab-count">3</span>
-      </button>
-
-      <button type="button" class="notif-tab" data-tab="important" role="tab" aria-selected="false">
-        <span>Important</span>
-        <span class="notif-tab-count">2</span>
-      </button>
-
-      <button type="button" class="notif-tab" data-tab="offers" role="tab" aria-selected="false">
-        <span>Offers</span>
-        <span class="notif-tab-count">1</span>
-      </button>
-    </div>
-
-    <!-- Notification Cards -->
-    <div class="notif-feed" id="notifFeed">
-      <!-- Card 1: Unread + Actionable (Important) -->
-      <article class="notif-card unread" data-category="important">
-        <div class="notif-card-top">
-          <div class="notif-icon mint" aria-hidden="true">✓</div>
-          <p class="notif-text">
-            <strong>0x92A...41F</strong> accepted your borrow request on <strong>#MK-108</strong>
-          </p>
-          <div class="notif-meta">
-            <span class="notif-source">Escrow</span>
-            <span class="notif-time">15m ago</span>
-          </div>
-        </div>
-        <div class="notif-actions">
-          <button type="button" class="btn btn-secondary">Decline</button>
-          <button type="button" class="btn btn-primary">Confirm Lock</button>
-        </div>
-      </article>
-
-      <!-- Card 2: Urgent Repayment Alert (Important) -->
-      <article class="notif-card" data-category="important">
-        <div class="notif-card-top">
-          <div class="notif-icon amber" aria-hidden="true">!</div>
-          <p class="notif-text">
-            Upcoming repayment reminder for <strong>Loan #LK-104</strong>
-          </p>
-          <div class="notif-meta">
-            <span class="notif-source">Repayment</span>
-            <span class="notif-time">2h ago</span>
-          </div>
-        </div>
-        <div class="notif-subbox">
-          <span class="notif-subbox-strong">0.25 ETH • Sepolia Escrow</span>
-          <span class="notif-due-pill">Due in 2d</span>
-        </div>
-      </article>
-
-      <!-- Card 3: Trust Score Perk (Offers) -->
-      <article class="notif-card" data-category="offers">
-        <div class="notif-card-top">
-          <div class="notif-icon mint" aria-hidden="true">%</div>
-          <p class="notif-text">
-            <strong>Trust Score Perk:</strong> Lower 120% collateral unlocked
-          </p>
-          <div class="notif-meta">
-            <span class="notif-source">Offers</span>
-            <span class="notif-time">1d ago</span>
-          </div>
-        </div>
-        <a href="marketplace.html" class="notif-subbox">
-          <span>Browse 6.8% APR verified offers</span>
-          <span class="notif-arrow">›</span>
-        </a>
-      </article>
-
-      <!-- Clear All Empty State -->
-      <div class="notif-empty hidden" id="notifEmptyState">
-        All caught up! No new notifications.
-      </div>
-    </div>
-
-    <!-- Footer -->
-    <div class="notif-foot">
-      <button type="button" class="notif-foot-btn primary" id="markAllReadBtn">Mark all as read</button>
-      <button type="button" class="notif-foot-btn muted" id="clearAllNotifBtn">Clear all</button>
-    </div>
-  </div>
-</div>
-<!-- Profile Avatar + Dropdown -->
+        <!-- Notification Bell + Popover -->
         <div class="nav-dropdown-wrap">
-          <button type="button" class="avatar-circle avatar-btn" id="profileBtn" title="Aarav Sharma" aria-label="Account menu" aria-expanded="false" aria-controls="profileDropdown">AS</button>
+          <button
+            type="button"
+            class="icon-btn"
+            id="notificationBtn"
+            aria-label="Notifications"
+            aria-expanded="false"
+            aria-controls="notifPopover"
+          >
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+              <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+            </svg>
+            <span class="t-badge" id="notifBadge" data-open="true">
+              <span class="t-badge-dot" id="notifCount">3</span>
+            </span>
+          </button>
+
+          <div class="notif-popover hidden" id="notifPopover" role="region" aria-label="Notifications">
+            <div class="notif-head">
+              <h2 class="notif-title">Notifications</h2>
+            </div>
+
+            <div class="notif-tabs" role="tablist" aria-label="Notification filters">
+              <button type="button" class="notif-tab active" data-tab="all" role="tab" aria-selected="true">
+                <span>All</span>
+                <span class="notif-tab-count">3</span>
+              </button>
+              <button type="button" class="notif-tab" data-tab="important" role="tab" aria-selected="false">
+                <span>Important</span>
+                <span class="notif-tab-count">2</span>
+              </button>
+              <button type="button" class="notif-tab" data-tab="offers" role="tab" aria-selected="false">
+                <span>Offers</span>
+                <span class="notif-tab-count">1</span>
+              </button>
+            </div>
+
+            <div class="notif-feed" id="notifFeed">
+              <article class="notif-card unread" data-category="important">
+                <div class="notif-card-top">
+                  <div class="notif-icon mint" aria-hidden="true">✓</div>
+                  <p class="notif-text">
+                    <strong>0x92A...41F</strong> accepted your borrow request on <strong>#MK-108</strong>
+                  </p>
+                  <div class="notif-meta">
+                    <span class="notif-source">Escrow</span>
+                    <span class="notif-time">15m ago</span>
+                  </div>
+                </div>
+                <div class="notif-actions">
+                  <button type="button" class="btn btn-secondary">Decline</button>
+                  <button type="button" class="btn btn-primary">Confirm Lock</button>
+                </div>
+              </article>
+
+              <article class="notif-card" data-category="important">
+                <div class="notif-card-top">
+                  <div class="notif-icon amber" aria-hidden="true">!</div>
+                  <p class="notif-text">
+                    Upcoming repayment reminder for <strong>Loan #LK-104</strong>
+                  </p>
+                  <div class="notif-meta">
+                    <span class="notif-source">Repayment</span>
+                    <span class="notif-time">2h ago</span>
+                  </div>
+                </div>
+                <div class="notif-subbox">
+                  <span class="notif-subbox-strong">0.25 ETH • Sepolia Escrow</span>
+                  <span class="notif-due-pill">Due in 2d</span>
+                </div>
+              </article>
+
+              <article class="notif-card" data-category="offers">
+                <div class="notif-card-top">
+                  <div class="notif-icon mint" aria-hidden="true">%</div>
+                  <p class="notif-text">
+                    <strong>Trust Score Perk:</strong> Lower 120% collateral unlocked
+                  </p>
+                  <div class="notif-meta">
+                    <span class="notif-source">Offers</span>
+                    <span class="notif-time">1d ago</span>
+                  </div>
+                </div>
+                <a href="marketplace.html" class="notif-subbox">
+                  <span>Browse 6.8% APR verified offers</span>
+                  <span class="notif-arrow">›</span>
+                </a>
+              </article>
+
+              <div class="notif-empty hidden" id="notifEmptyState">
+                All caught up! No new notifications.
+              </div>
+            </div>
+
+            <div class="notif-foot">
+              <button type="button" class="notif-foot-btn primary" id="markAllReadBtn">Mark all as read</button>
+              <button type="button" class="notif-foot-btn muted" id="clearAllNotifBtn">Clear all</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Profile Avatar + Dropdown -->
+        <div class="nav-dropdown-wrap">
+          <button
+            type="button"
+            class="avatar-circle avatar-btn"
+            id="profileBtn"
+            title="Aarav Sharma"
+            aria-label="Account menu"
+            aria-expanded="false"
+            aria-controls="profileDropdown"
+          >
+            AS
+          </button>
+
           <div class="profile-dropdown hidden" id="profileDropdown" role="menu">
             <div class="profile-dd-head">
               <div class="profile-dd-name-row">
@@ -150,13 +155,49 @@
               </div>
               <p class="profile-dd-email">aarav@email.com</p>
             </div>
+
             <div class="profile-dd-menu">
-              <a href="profile.html" class="profile-dd-item" role="menuitem"><span>My Profile</span></a>
-              <button type="button" class="profile-dd-item is-disabled" disabled role="menuitem"><span>Dark Mode</span><span class="soon-pill">Soon</span></button>
-              <a href="support.html" class="profile-dd-item" role="menuitem"><span>Help &amp; Support</span></a>
+              <a href="profile.html" class="profile-dd-item" role="menuitem">
+                <span class="profile-dd-item-left">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                    <circle cx="12" cy="7" r="4"></circle>
+                  </svg>
+                  <span>My Profile</span>
+                </span>
+              </a>
+
+              <button type="button" class="profile-dd-item is-disabled" disabled role="menuitem">
+                <span class="profile-dd-item-left">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                  </svg>
+                  <span>Dark Mode</span>
+                </span>
+                <span class="soon-pill">Soon</span>
+              </button>
+
+              <a href="support.html" class="profile-dd-item" role="menuitem">
+                <span class="profile-dd-item-left">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="12" cy="12" r="10"></circle>
+                    <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path>
+                    <line x1="12" y1="17" x2="12.01" y2="17"></line>
+                  </svg>
+                  <span>Help &amp; Support</span>
+                </span>
+              </a>
             </div>
+
             <div class="profile-dd-foot">
-              <button type="button" class="profile-dd-logout" id="navLogoutBtn" role="menuitem"><span>Log Out</span></button>
+              <button type="button" class="profile-dd-logout" id="navLogoutBtn" role="menuitem">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+                  <polyline points="16 17 21 12 16 7"></polyline>
+                  <line x1="21" y1="12" x2="9" y2="12"></line>
+                </svg>
+                <span>Log Out</span>
+              </button>
             </div>
           </div>
         </div>
@@ -164,6 +205,7 @@
     </div>
   </header>
 
+  <!-- ================= MAIN SUPPORT PAGE ================= -->
   <main class="container support-page">
     <!-- Top Page Header Row -->
     <div class="page-header">
@@ -177,10 +219,11 @@
       </button>
     </div>
 
-    <!-- MY SUPPORT QUERIES TABLE  -->
-    <section class="card queries-card">
+    <!-- 1. MY SUPPORT QUERIES TABLE -->
+    <section class="card queries-card" aria-label="My Support Queries">
       <div class="section-head">
         <h2 class="card-title">My Support Queries</h2>
+        <span class="ticket-count-pill" id="ticketCountPill">0 Tickets</span>
       </div>
 
       <div class="table-wrapper">
@@ -203,7 +246,7 @@
       </div>
     </section>
 
-    <!--  CONTACT & OFFICE + ADVERTISEMENT SLOT  -->
+    <!-- 2. CONTACT & OFFICE + ADVERTISEMENT SLOT -->
     <section class="support-split">
       <!-- Left Card: Contact & Office -->
       <div class="card contact-card">
@@ -226,4 +269,71 @@
         </div>
 
         <div class="office-block">
-          <h3 class
+          <h3 class="office-title">Registered Office</h3>
+          <p class="office-address">
+            LendKaro Fintech Technologies Pvt. Ltd., 4th Floor, Vaishnavi Tech Park,
+            Outer Ring Road, Bellandur, Bengaluru — 560103, Karnataka, India
+          </p>
+          <p class="office-meta">Sepolia Testnet Protocol Desk • Response SLA: Under 4 Hours</p>
+        </div>
+      </div>
+
+      <!-- Right Card: Advertisement / Featured Promo Slot -->
+      <aside class="card ad-card" aria-label="Featured Offer">
+        <div class="ad-top">
+          <span class="ad-tag">Featured Perk</span>
+          <span class="ad-network">Sepolia Verified</span>
+        </div>
+
+        <div class="ad-body">
+          <h2 class="ad-title">Boost Your Trust Score, Unlock 120% Collateral</h2>
+          <p class="ad-desc">
+            Keep a 100% on-time repayment streak and complete KYC verification to qualify for lower collateral ratios and faster escrow approvals.
+          </p>
+          <ul class="ad-perks">
+            <li>Priority matching with verified 6.8% APR lenders</li>
+            <li>Zero platform fee on your first 3 Sepolia repayments</li>
+            <li>Instant automated collateral release on settlement</li>
+          </ul>
+        </div>
+
+        <div class="ad-foot">
+          <a href="marketplace.html" class="btn btn-primary ad-cta">Explore Eligible Offers</a>
+        </div>
+      </aside>
+    </section>
+
+    <!-- 3. QUICK ANSWERS (FAQ) -->
+    <section class="card faq-card" aria-label="Quick Answers">
+      <div class="section-head">
+        <h2 class="card-title">Quick Answers</h2>
+      </div>
+
+      <div class="faq-list">
+        <details class="faq-item" open>
+          <summary class="faq-question">How does Sepolia escrow protect my collateral?</summary>
+          <p class="faq-answer">
+            Your ETH collateral is locked inside a verified smart contract rather than transferred to the lender directly. The moment your final repayment clears, the contract automatically releases your full collateral back to your wallet.
+          </p>
+        </details>
+
+        <details class="faq-item">
+          <summary class="faq-question">How is my Trust Score calculated on LendKaro?</summary>
+          <p class="faq-answer">
+            Trust Score combines on-time loan repayments, verified Government ID (KYC), account age, and wallet history. A score above 80 unlocks lower 120% collateral offers on the Marketplace.
+          </p>
+        </details>
+
+        <details class="faq-item">
+          <summary class="faq-question">What happens if my MetaMask transaction stays pending?</summary>
+          <p class="faq-answer">
+            Check the transaction hash on Sepolia Etherscan from your Transactions page. If gas fees spiked, you can speed up the transaction in MetaMask or raise a ticket with your Tx Hash above.
+          </p>
+        </details>
+      </div>
+    </section>
+  </main>
+
+  <script src="js/global.js"></script>
+</body>
+</html>

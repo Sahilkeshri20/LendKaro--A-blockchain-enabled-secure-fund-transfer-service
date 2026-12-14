@@ -293,7 +293,7 @@ select {
   justify-content: center;
   min-width: 18px;
   height: 18px;
-  padding: 0 5px;
+  padding: 0 4px;
   border-radius: var(--radius-pill);
   background-color: var(--danger);
   border: 2px solid var(--bg-card);
@@ -638,9 +638,7 @@ a.notif-subbox:hover {
   }
 }
 
-/* 
-   10B. Profile Dropdown (AS Avatar Click Toggle)
- */
+/* Profile Dropdown (AS Avatar Click Toggle)*/
 
 .avatar-btn {
   border: 2px solid transparent;
@@ -776,4 +774,68 @@ a.notif-subbox:hover {
 
 .profile-dd-logout:hover {
   background-color: #FEF2F2;
+}
+/*  Smooth Popover Animation & Toast System */
+
+@keyframes popIn {
+  from {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.notif-popover:not(.hidden),
+.profile-dropdown:not(.hidden) {
+  animation: popIn 0.16s cubic-bezier(0.16, 1, 0.3, 1);
+  transform-origin: top right;
+}
+
+/* Reusable Toast Notification (Bottom-Right) */
+.toast-stack {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  z-index: 999;
+  pointer-events: none;
+}
+
+.lk-toast {
+  min-width: 240px;
+  max-width: 360px;
+  padding: 12px 16px;
+  border-radius: 10px;
+  background-color: #1E293B;
+  color: #FFFFFF;
+  font-size: 13px;
+  font-weight: 500;
+  box-shadow: 0 12px 30px rgba(15, 23, 42, 0.22);
+  border-left: 4px solid var(--primary, #00D09C);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  opacity: 0;
+  transform: translateY(10px);
+  transition: opacity 0.2s ease, transform 0.2s ease;
+  pointer-events: auto;
+}
+
+.lk-toast.show {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.lk-toast.error {
+  border-left-color: #EF4444;
+}
+
+.lk-toast.warn {
+  border-left-color: #F59E0B;
 }

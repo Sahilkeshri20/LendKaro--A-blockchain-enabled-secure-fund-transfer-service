@@ -1,0 +1,1011 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard — LendKaro</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/global.css" />
+  <link rel="stylesheet" href="css/dashboard.css" />
+</head>
+
+<body>
+  <!-- SHARED STICKY NAVBAR -->
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a href="index.html" class="logo">Lend<span>Karo</span></a>
+
+      <nav class="nav-links" aria-label="Main navigation">
+        <a href="dashboard.html" class="active">Dashboard</a>
+        <a href="marketplace.html">Marketplace</a>
+        <a href="transactions.html">Transactions</a>
+        <a href="support.html">Support</a>
+      </nav>
+
+      <div class="nav-actions">
+        <div class="wallet-pill" id="navWalletPill">
+          <span class="status-dot"></span>
+          <span id="navWalletAddress">0x71C...89A</span>
+        </div>
+
+        <!-- Notification Bell + Popover -->
+        <div class="nav-dropdown-wrap">
+          <button type="button" class="icon-btn" id="notificationBtn" aria-label="Notifications" aria-expanded="false"
+            aria-controls="notifPopover">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+              stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+              <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+            </svg>
+            <span class="t-badge" id="notifBadge" data-open="true">
+              <span class="t-badge-dot" id="notifCount">3</span>
+            </span>
+          </button>
+
+          <div class="notif-popover hidden" id="notifPopover" role="region" aria-label="Notifications">
+            <div class="notif-head">
+              <h2 class="notif-title">Notifications</h2>
+            </div>
+
+            <div class="notif-tabs" role="tablist" aria-label="Notification filters">
+              <button type="button" class="notif-tab active" data-tab="all" role="tab" aria-selected="true">
+                <span>All</span>
+                <span class="notif-tab-count">3</span>
+              </button>
+              <button type="button" class="notif-tab" data-tab="important" role="tab" aria-selected="false">
+                <span>Important</span>
+                <span class="notif-tab-count">2</span>
+              </button>
+              <button type="button" class="notif-tab" data-tab="offers" role="tab" aria-selected="false">
+                <span>Offers</span>
+                <span class="notif-tab-count">1</span>
+              </button>
+            </div>
+
+            <div class="notif-feed" id="notifFeed">
+              <article class="notif-card unread" data-category="important">
+                <div class="notif-card-top">
+                  <div class="notif-icon mint" aria-hidden="true">✓</div>
+                  <p class="notif-text">
+                    <strong>0x92A...41F</strong> accepted your borrow request on <strong>#MK-108</strong>
+                  </p>
+                  <div class="notif-meta">
+                    <span class="notif-source">Escrow</span>
+                    <span class="notif-time">15m ago</span>
+                  </div>
+                </div>
+                <div class="notif-actions">
+                  <button type="button" class="btn btn-secondary">Decline</button>
+                  <button type="button" class="btn btn-primary">Confirm Lock</button>
+                </div>
+              </article>
+
+              <article class="notif-card" data-category="important">
+                <div class="notif-card-top">
+                  <div class="notif-icon amber" aria-hidden="true">!</div>
+                  <p class="notif-text">
+                    Upcoming repayment reminder for <strong>Loan #LK-104</strong>
+                  </p>
+                  <div class="notif-meta">
+                    <span class="notif-source">Repayment</span>
+                    <span class="notif-time">2h ago</span>
+                  </div>
+                </div>
+                <div class="notif-subbox">
+                  <span class="notif-subbox-strong">0.25 ETH • Sepolia Escrow</span>
+                  <span class="notif-due-pill">Due in 2d</span>
+                </div>
+              </article>
+
+              <article class="notif-card" data-category="offers">
+                <div class="notif-card-top">
+                  <div class="notif-icon mint" aria-hidden="true">%</div>
+                  <p class="notif-text">
+                    <strong>Trust Score Perk:</strong> Lower 120% collateral unlocked
+                  </p>
+                  <div class="notif-meta">
+                    <span class="notif-source">Offers</span>
+                    <span class="notif-time">1d ago</span>
+                  </div>
+                </div>
+                <a href="marketplace.html" class="notif-subbox">
+                  <span>Browse 6.8% APR verified offers</span>
+                  <span class="notif-arrow">›</span>
+                </a>
+              </article>
+
+              <div class="notif-empty hidden" id="notifEmptyState">
+                All caught up! No new notifications.
+              </div>
+            </div>
+
+            <div class="notif-foot">
+              <button type="button" class="notif-foot-btn primary" id="markAllReadBtn">Mark all as read</button>
+              <button type="button" class="notif-foot-btn muted" id="clearAllNotifBtn">Clear all</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Profile Avatar + Dropdown -->
+        <div class="nav-dropdown-wrap">
+          <button type="button" class="avatar-circle avatar-btn" id="profileBtn" title="Aarav Sharma"
+            aria-label="Account menu" aria-expanded="false" aria-controls="profileDropdown">
+            AS
+          </button>
+
+          <div class="profile-dropdown hidden" id="profileDropdown" role="menu">
+            <div class="profile-dd-head">
+              <div class="profile-dd-name-row">
+                <span class="profile-dd-name">Aarav Sharma</span>
+                <span class="profile-role-pill">Lender</span>
+              </div>
+              <p class="profile-dd-email">aarav@email.com</p>
+            </div>
+
+            <div class="profile-dd-menu">
+              <a href="profile.html" class="profile-dd-item" role="menuitem">
+                <span class="profile-dd-item-left">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                    stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                    <circle cx="12" cy="7" r="4"></circle>
+                  </svg>
+                  <span>My Profile</span>
+                </span>
+              </a>
+
+              <button type="button" class="profile-dd-item is-disabled" disabled role="menuitem">
+                <span class="profile-dd-item-left">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                    stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                  </svg>
+                  <span>Dark Mode</span>
+                </span>
+                <span class="soon-pill">Soon</span>
+              </button>
+
+              <a href="support.html" class="profile-dd-item" role="menuitem">
+                <span class="profile-dd-item-left">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                    stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="12" cy="12" r="10"></circle>
+                    <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path>
+                    <line x1="12" y1="17" x2="12.01" y2="17"></line>
+                  </svg>
+                  <span>Help &amp; Support</span>
+                </span>
+              </a>
+            </div>
+
+            <div class="profile-dd-foot">
+              <button type="button" class="profile-dd-logout" id="navLogoutBtn" role="menuitem">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                  stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+                  <polyline points="16 17 21 12 16 7"></polyline>
+                  <line x1="21" y1="12" x2="9" y2="12"></line>
+                </svg>
+                <span>Log Out</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN DASHBOARD -->
+  <main class="dash-main">
+    <!-- Top Greeting + Role Switcher -->
+    <div class="dash-header">
+      <div>
+        <h1 class="dash-title">Welcome back, Aarav</h1>
+        <p class="dash-subtitle" id="dashSubtitle">Track your active loans, upcoming Sepolia escrow payouts, and
+          portfolio yield</p>
+      </div>
+
+      <div class="dash-header-right">
+        <div class="role-switch" role="tablist" aria-label="Dashboard mode">
+          <button type="button" class="role-switch-btn active" id="switchLenderBtn" data-role="lender" role="tab"
+            aria-selected="true">
+            Lender View
+          </button>
+          <button type="button" class="role-switch-btn" id="switchBorrowerBtn" data-role="borrower" role="tab"
+            aria-selected="false">
+            Borrower View
+          </button>
+        </div>
+
+        <button type="button" class="btn btn-primary dash-cta" id="lenderCtaBtn">+ Create Offer</button>
+        <a href="marketplace.html" class="btn btn-primary dash-cta hidden" id="borrowerCtaBtn">Browse Offers</a>
+      </div>
+    </div>
+
+    <!-- 
+         VIEW 1: LENDER DASHBOARD (Default Visible)
+    -->
+    <div id="lenderView">
+      <!-- Row 1: 4 Lender KPI Cards -->
+      <section class="kpi-grid" aria-label="Lender key metrics">
+        <article class="kpi-card">
+          <div class="kpi-top">
+            <span class="kpi-label">Total Lent Out</span>
+            <span class="d-pill mint">4 Active</span>
+          </div>
+          <p class="kpi-value">4.50 ETH</p>
+          <p class="kpi-meta">Deployed across <strong>4 borrowers</strong></p>
+        </article>
+
+        <article class="kpi-card">
+          <div class="kpi-top">
+            <span class="kpi-label">Interest Earned</span>
+            <span class="d-pill mint">8.2% Avg APR</span>
+          </div>
+          <p class="kpi-value accent">+0.38 ETH</p>
+          <p class="kpi-meta"><strong>+0.11 ETH</strong> accrued this month</p>
+        </article>
+
+        <article class="kpi-card">
+          <div class="kpi-top">
+            <span class="kpi-label">Upcoming Inflow</span>
+            <span class="d-pill amber">In 2 Days</span>
+          </div>
+          <p class="kpi-value">0.54 ETH</p>
+          <p class="kpi-meta">Next from <strong>0x92A...41F</strong> (#LK-204)</p>
+        </article>
+
+        <article class="kpi-card">
+          <div class="kpi-top">
+            <span class="kpi-label">Pending Requests</span>
+            <span class="d-pill amber">Action Needed</span>
+          </div>
+          <p class="kpi-value">3 Requests</p>
+          <p class="kpi-meta">Total ask: <strong>1.45 ETH</strong> on Sepolia</p>
+        </article>
+      </section>
+
+      <!-- Row 2: Loan Requests (Left 65%) + Portfolio Donut (Right 35%) -->
+      <section class="dash-main-grid">
+        <!-- Loan Requests & Status Card -->
+        <div class="d-card">
+          <div class="d-card-head">
+            <div>
+              <h2 class="d-card-title">Loan Requests &amp; Portfolio Status</h2>
+              <p class="d-card-sub">Review borrower trust score &amp; collateral before locking escrow</p>
+            </div>
+          </div>
+
+          <!-- 3 Status Tabs -->
+          <div class="req-tabs" role="tablist" aria-label="Lender loan status">
+            <button type="button" class="req-tab active" data-target="lenderPending" role="tab" aria-selected="true">
+              <span>Pending</span>
+              <span class="req-tab-count">3</span>
+            </button>
+            <button type="button" class="req-tab" data-target="lenderActive" role="tab" aria-selected="false">
+              <span>Active</span>
+              <span class="req-tab-count">4</span>
+            </button>
+            <button type="button" class="req-tab" data-target="lenderRejected" role="tab" aria-selected="false">
+              <span>Rejected</span>
+              <span class="req-tab-count">2</span>
+            </button>
+          </div>
+
+          <!-- Tab Panel 1: Pending Requests -->
+          <div class="req-list" id="lenderPending">
+            <article class="req-item">
+              <div class="req-left">
+                <div class="req-top-line">
+                  <span class="req-wallet">0x92A...41F</span>
+                  <span class="req-id-tag">#RQ-312</span>
+                  <span class="d-pill mint">Trust 86/100</span>
+                  <span class="d-pill gray">125% Collateral</span>
+                </div>
+                <div class="req-specs">
+                  <span>Amount: <strong>0.60 ETH</strong></span>
+                  <span>APR: <strong>7.5%</strong></span>
+                  <span>Tenure: <strong>30 Days</strong></span>
+                </div>
+              </div>
+              <div class="req-right">
+                <button type="button" class="btn-danger-soft">Reject</button>
+                <button type="button" class="btn btn-primary btn-dash-sm">Approve</button>
+              </div>
+            </article>
+
+            <article class="req-item">
+              <div class="req-left">
+                <div class="req-top-line">
+                  <span class="req-wallet">0x48B...9E2</span>
+                  <span class="req-id-tag">#RQ-309</span>
+                  <span class="d-pill mint">Trust 79/100</span>
+                  <span class="d-pill gray">150% Collateral</span>
+                </div>
+                <div class="req-specs">
+                  <span>Amount: <strong>0.50 ETH</strong></span>
+                  <span>APR: <strong>8.0%</strong></span>
+                  <span>Tenure: <strong>45 Days</strong></span>
+                </div>
+              </div>
+              <div class="req-right">
+                <button type="button" class="btn-danger-soft">Reject</button>
+                <button type="button" class="btn btn-primary btn-dash-sm">Approve</button>
+              </div>
+            </article>
+
+            <article class="req-item">
+              <div class="req-left">
+                <div class="req-top-line">
+                  <span class="req-wallet">0x6F1...2D8</span>
+                  <span class="req-id-tag">#RQ-305</span>
+                  <span class="d-pill amber">Trust 68/100</span>
+                  <span class="d-pill gray">150% Collateral</span>
+                </div>
+                <div class="req-specs">
+                  <span>Amount: <strong>0.35 ETH</strong></span>
+                  <span>APR: <strong>9.0%</strong></span>
+                  <span>Tenure: <strong>15 Days</strong></span>
+                </div>
+              </div>
+              <div class="req-right">
+                <button type="button" class="btn-danger-soft">Reject</button>
+                <button type="button" class="btn btn-primary btn-dash-sm">Approve</button>
+              </div>
+            </article>
+          </div>
+
+          <!-- Tab Panel 2: Active Loans  -->
+          <div class="req-list hidden" id="lenderActive">
+            <article class="req-item">
+              <div class="req-left">
+                <div class="req-top-line">
+                  <span class="req-wallet">0x92A...41F</span>
+                  <span class="req-id-tag">#LK-204</span>
+                  <span class="d-pill mint">On Track</span>
+                </div>
+                <div class="req-specs">
+                  <span>Lent: <strong>1.50 ETH</strong></span>
+                  <span>Return: <strong>1.61 ETH</strong></span>
+                  <span>Next Due: <strong>15 Dec</strong></span>
+                </div>
+                <div class="loan-progress-wrap">
+                  <div class="loan-progress-track">
+                    <div class="loan-progress-fill" style="width: 66%;"></div>
+                  </div>
+                  <span class="loan-progress-text">66% Repaid</span>
+                </div>
+              </div>
+              <div class="req-right">
+                <a href="transactions.html" class="btn btn-secondary btn-dash-sm"
+                  style="display:inline-flex;align-items:center;text-decoration:none;">View Escrow</a>
+              </div>
+            </article>
+
+            <article class="req-item">
+              <div class="req-left">
+                <div class="req-top-line">
+                  <span class="req-wallet">0xC14...7A0</span>
+                  <span class="req-id-tag">#LK-198</span>
+                  <span class="d-pill mint">On Track</span>
+                </div>
+                <div class="req-specs">
+                  <span>Lent: <strong>1.20 ETH</strong></span>
+                  <span>Return: <strong>1.28 ETH</strong></span>
+                  <span>Next Due: <strong>21 Dec</strong></span>
+                </div>
+                <div class="loan-progress-wrap">
+                  <div class="loan-progress-track">
+                    <div class="loan-progress-fill" style="width: 40%;"></div>
+                  </div>
+                  <span class="loan-progress-text">40% Repaid</span>
+                </div>
+              </div>
+              <div class="req-right">
+                <a href="transactions.html" class="btn btn-secondary btn-dash-sm"
+                  style="display:inline-flex;align-items:center;text-decoration:none;">View Escrow</a>
+              </div>
+            </article>
+          </div>
+
+          <!-- Tab Panel 3: Rejected Requests  -->
+          <div class="req-list hidden" id="lenderRejected">
+            <article class="req-item">
+              <div class="req-left">
+                <div class="req-top-line">
+                  <span class="req-wallet">0x3B9...8C1</span>
+                  <span class="req-id-tag">#RQ-291</span>
+                  <span class="d-pill red">Low Trust Score</span>
+                </div>
+                <div class="req-specs">
+                  <span>Requested: <strong>1.00 ETH</strong></span>
+                  <span>Score: <strong>48/100</strong></span>
+                  <span>Declined: <strong>10 Dec</strong></span>
+                </div>
+              </div>
+              <div class="req-right">
+                <span class="d-pill gray">Rejected</span>
+              </div>
+            </article>
+
+            <article class="req-item">
+              <div class="req-left">
+                <div class="req-top-line">
+                  <span class="req-wallet">0x8A2...11E</span>
+                  <span class="req-id-tag">#RQ-284</span>
+                  <span class="d-pill red">Insufficient Collateral</span>
+                </div>
+                <div class="req-specs">
+                  <span>Requested: <strong>0.75 ETH</strong></span>
+                  <span>Offered: <strong>105% ETH</strong></span>
+                  <span>Declined: <strong>06 Dec</strong></span>
+                </div>
+              </div>
+              <div class="req-right">
+                <span class="d-pill gray">Rejected</span>
+              </div>
+            </article>
+          </div>
+        </div>
+
+        <!-- Lender Money Summary Donut Chart -->
+        <aside class="d-card" aria-label="Lender portfolio summary">
+          <div class="d-card-head">
+            <div>
+              <h2 class="d-card-title">Portfolio Summary</h2>
+              <p class="d-card-sub">Capital split &amp; yield breakdown</p>
+            </div>
+          </div>
+
+          <div class="donut-wrap">
+            <div class="donut-ring lender-donut" role="img"
+              aria-label="Portfolio chart: 72.6% Active Lent, 14.8% Available Wallet, 6.1% Interest Earned, 6.5% Pending Escrow">
+              <div class="donut-hole">
+                <span class="donut-center-val">6.20 ETH</span>
+                <span class="donut-center-label">Total Value</span>
+              </div>
+            </div>
+
+            <div class="donut-legend">
+              <div class="legend-row">
+                <span class="legend-left"><span class="legend-dot dot-mint"></span>Active Lent Principal</span>
+                <span class="legend-val">4.50 ETH <span class="legend-pct">72.6%</span></span>
+              </div>
+              <div class="legend-row">
+                <span class="legend-left"><span class="legend-dot dot-slate"></span>Available Wallet</span>
+                <span class="legend-val">0.92 ETH <span class="legend-pct">14.8%</span></span>
+              </div>
+              <div class="legend-row">
+                <span class="legend-left"><span class="legend-dot dot-emerald"></span>Interest Earned</span>
+                <span class="legend-val">0.38 ETH <span class="legend-pct">6.1%</span></span>
+              </div>
+              <div class="legend-row">
+                <span class="legend-left"><span class="legend-dot dot-amber"></span>Pending Escrow</span>
+                <span class="legend-val">0.40 ETH <span class="legend-pct">6.5%</span></span>
+              </div>
+            </div>
+          </div>
+        </aside>
+      </section>
+
+      <!-- Row 3: Upcoming Payments Received (Left 40%) + Recent 5 Activities (Right 60%) -->
+      <section class="dash-bottom-grid">
+        <!-- Upcoming Payments Received -->
+        <div class="d-card">
+          <div class="d-card-head">
+            <h2 class="d-card-title">Upcoming Payments Received</h2>
+            <span class="d-pill mint">Next 3 Inflows</span>
+          </div>
+
+          <div class="schedule-list">
+            <div class="schedule-item">
+              <div class="schedule-left">
+                <div class="date-chip">
+                  <span class="date-chip-day">15</span>
+                  <span class="date-chip-mon">Dec</span>
+                </div>
+                <div>
+                  <p class="schedule-info-title">0x92A...41F • Loan #LK-204</p>
+                  <p class="schedule-info-sub">EMI 2 of 3 • Principal + 7.5% APR</p>
+                </div>
+              </div>
+              <div class="schedule-right">
+                <span class="schedule-amt inflow">+0.54 ETH</span>
+              </div>
+            </div>
+
+            <div class="schedule-item">
+              <div class="schedule-left">
+                <div class="date-chip">
+                  <span class="date-chip-day">21</span>
+                  <span class="date-chip-mon">Dec</span>
+                </div>
+                <div>
+                  <p class="schedule-info-title">0xC14...7A0 • Loan #LK-198</p>
+                  <p class="schedule-info-sub">EMI 1 of 2 • Principal + 6.8% APR</p>
+                </div>
+              </div>
+              <div class="schedule-right">
+                <span class="schedule-amt inflow">+0.64 ETH</span>
+              </div>
+            </div>
+
+            <div class="schedule-item">
+              <div class="schedule-left">
+                <div class="date-chip">
+                  <span class="date-chip-day">29</span>
+                  <span class="date-chip-mon">Dec</span>
+                </div>
+                <div>
+                  <p class="schedule-info-title">0x5D3...88B • Loan #LK-190</p>
+                  <p class="schedule-info-sub">Final Settlement • Escrow Unlock</p>
+                </div>
+              </div>
+              <div class="schedule-right">
+                <span class="schedule-amt inflow">+0.86 ETH</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Recent 5 Activities -->
+        <div class="d-card">
+          <div class="d-card-head">
+            <h2 class="d-card-title">Recent 5 Activities</h2>
+            <a href="transactions.html" class="d-link-green">View full ledger →</a>
+          </div>
+
+          <div class="activity-list">
+            <div class="activity-row">
+              <div class="activity-left">
+                <div class="act-icon in" aria-hidden="true">↓</div>
+                <div>
+                  <p class="act-title">Repayment Received from 0x92A...41F</p>
+                  <p class="act-meta">Loan #LK-204 • <a href="transactions.html" class="act-tx-link">Sepolia ↗</a></p>
+                </div>
+              </div>
+              <div class="activity-right">
+                <p class="act-amount positive">+0.54 ETH</p>
+                <p class="act-time">2h ago</p>
+              </div>
+            </div>
+
+            <div class="activity-row">
+              <div class="activity-left">
+                <div class="act-icon out" aria-hidden="true">↑</div>
+                <div>
+                  <p class="act-title">Funded Escrow for 0xC14...7A0</p>
+                  <p class="act-meta">Offer #MK-110 • <a href="transactions.html" class="act-tx-link">Sepolia ↗</a></p>
+                </div>
+              </div>
+              <div class="activity-right">
+                <p class="act-amount">-1.20 ETH</p>
+                <p class="act-time">1d ago</p>
+              </div>
+            </div>
+
+            <div class="activity-row">
+              <div class="activity-left">
+                <div class="act-icon in" aria-hidden="true">%</div>
+                <div>
+                  <p class="act-title">Interest Credited — Loan #LK-185</p>
+                  <p class="act-meta">Auto-settled via Smart Contract</p>
+                </div>
+              </div>
+              <div class="activity-right">
+                <p class="act-amount positive">+0.09 ETH</p>
+                <p class="act-time">2d ago</p>
+              </div>
+            </div>
+
+            <div class="activity-row">
+              <div class="activity-left">
+                <div class="act-icon rej" aria-hidden="true">×</div>
+                <div>
+                  <p class="act-title">Declined Request #RQ-291 (0x3B9...8C1)</p>
+                  <p class="act-meta">Reason: Trust score below 70</p>
+                </div>
+              </div>
+              <div class="activity-right">
+                <p class="act-amount">1.00 ETH</p>
+                <p class="act-time">3d ago</p>
+              </div>
+            </div>
+
+            <div class="activity-row">
+              <div class="activity-left">
+                <div class="act-icon warn" aria-hidden="true">+</div>
+                <div>
+                  <p class="act-title">Listed New Offer #MK-114 on Marketplace</p>
+                  <p class="act-meta">0.50–2.00 ETH • 7.5% APR • 30D</p>
+                </div>
+              </div>
+              <div class="activity-right">
+                <p class="act-amount">Active</p>
+                <p class="act-time">5d ago</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!--  VIEW 2: BORROWER DASHBOARD-->
+    <div id="borrowerView" class="hidden">
+      <!-- Row 1: 4 Borrower KPI Cards -->
+      <section class="kpi-grid" aria-label="Borrower key metrics">
+        <article class="kpi-card">
+          <div class="kpi-top">
+            <span class="kpi-label">Total Borrowed</span>
+            <span class="d-pill mint">2 Active</span>
+          </div>
+          <p class="kpi-value">0.80 ETH</p>
+          <p class="kpi-meta">Remaining principal: <strong>0.50 ETH</strong></p>
+        </article>
+
+        <article class="kpi-card">
+          <div class="kpi-top">
+            <span class="kpi-label">Locked Collateral</span>
+            <span class="d-pill mint">125% Healthy</span>
+          </div>
+          <p class="kpi-value">1.00 ETH</p>
+          <p class="kpi-meta">Secured in <strong>Sepolia Escrow</strong></p>
+        </article>
+
+        <article class="kpi-card">
+          <div class="kpi-top">
+            <span class="kpi-label">Next Repayment Due</span>
+            <span class="d-pill amber">Due in 2d</span>
+          </div>
+          <p class="kpi-value">0.25 ETH</p>
+          <p class="kpi-meta">Loan <strong>#LK-104</strong> • 15 Dec</p>
+        </article>
+
+        <article class="kpi-card">
+          <div class="kpi-top">
+            <span class="kpi-label">Pending Applications</span>
+            <span class="d-pill gray">In Review</span>
+          </div>
+          <p class="kpi-value">2 Requests</p>
+          <p class="kpi-meta">Awaiting lender confirmation</p>
+        </article>
+      </section>
+
+      <!-- Row 2: My Loans & Applications (Left 65%) + Repayment Donut (Right 35%) -->
+      <section class="dash-main-grid">
+        <div class="d-card">
+          <div class="d-card-head">
+            <div>
+              <h2 class="d-card-title">My Loans &amp; Applications</h2>
+              <p class="d-card-sub">Manage active repayments, pending borrow requests, and status</p>
+            </div>
+          </div>
+
+          <!-- 3 Status Tabs -->
+          <div class="req-tabs" role="tablist" aria-label="Borrower loan status">
+            <button type="button" class="req-tab active" data-target="borrowerActive" role="tab" aria-selected="true">
+              <span>Active</span>
+              <span class="req-tab-count">2</span>
+            </button>
+            <button type="button" class="req-tab" data-target="borrowerPending" role="tab" aria-selected="false">
+              <span>Pending</span>
+              <span class="req-tab-count">2</span>
+            </button>
+            <button type="button" class="req-tab" data-target="borrowerRejected" role="tab" aria-selected="false">
+              <span>Rejected</span>
+              <span class="req-tab-count">1</span>
+            </button>
+          </div>
+
+          <!-- Tab Panel 1: Active Loans -->
+          <div class="req-list" id="borrowerActive">
+            <article class="req-item">
+              <div class="req-left">
+                <div class="req-top-line">
+                  <span class="req-wallet">Lender: 0x92A...41F</span>
+                  <span class="req-id-tag">#LK-104</span>
+                  <span class="d-pill amber">Due in 2d</span>
+                </div>
+                <div class="req-specs">
+                  <span>Principal: <strong>0.50 ETH</strong></span>
+                  <span>APR: <strong>7.5%</strong></span>
+                  <span>Collateral: <strong>0.625 ETH</strong></span>
+                </div>
+                <div class="loan-progress-wrap">
+                  <div class="loan-progress-track">
+                    <div class="loan-progress-fill" style="width: 50%;"></div>
+                  </div>
+                  <span class="loan-progress-text">0.25 / 0.50 ETH Repaid</span>
+                </div>
+              </div>
+              <div class="req-right">
+                <button type="button" class="btn btn-primary btn-dash-sm">Repay Now</button>
+              </div>
+            </article>
+
+            <article class="req-item">
+              <div class="req-left">
+                <div class="req-top-line">
+                  <span class="req-wallet">Lender: 0x48B...9E2</span>
+                  <span class="req-id-tag">#LK-112</span>
+                  <span class="d-pill mint">Healthy</span>
+                </div>
+                <div class="req-specs">
+                  <span>Principal: <strong>0.30 ETH</strong></span>
+                  <span>APR: <strong>8.0%</strong></span>
+                  <span>Next Due: <strong>28 Dec</strong></span>
+                </div>
+                <div class="loan-progress-wrap">
+                  <div class="loan-progress-track">
+                    <div class="loan-progress-fill" style="width: 17%;"></div>
+                  </div>
+                  <span class="loan-progress-text">0.05 / 0.30 ETH Repaid</span>
+                </div>
+              </div>
+              <div class="req-right">
+                <button type="button" class="btn btn-secondary btn-dash-sm">View Escrow</button>
+              </div>
+            </article>
+          </div>
+
+          <!-- Tab Panel 2: Pending Applications  -->
+          <div class="req-list hidden" id="borrowerPending">
+            <article class="req-item">
+              <div class="req-left">
+                <div class="req-top-line">
+                  <span class="req-wallet">Offer #MK-108</span>
+                  <span class="req-id-tag">0x92A...41F</span>
+                  <span class="d-pill amber">Waiting Approval</span>
+                </div>
+                <div class="req-specs">
+                  <span>Requested: <strong>0.40 ETH</strong></span>
+                  <span>APR: <strong>7.5%</strong></span>
+                  <span>Tenure: <strong>30 Days</strong></span>
+                </div>
+              </div>
+              <div class="req-right">
+                <button type="button" class="btn-danger-soft">Cancel Request</button>
+              </div>
+            </article>
+
+            <article class="req-item">
+              <div class="req-left">
+                <div class="req-top-line">
+                  <span class="req-wallet">Offer #MK-111</span>
+                  <span class="req-id-tag">0x6F1...2D8</span>
+                  <span class="d-pill amber">Waiting Approval</span>
+                </div>
+                <div class="req-specs">
+                  <span>Requested: <strong>0.25 ETH</strong></span>
+                  <span>APR: <strong>9.2%</strong></span>
+                  <span>Tenure: <strong>15 Days</strong></span>
+                </div>
+              </div>
+              <div class="req-right">
+                <button type="button" class="btn-danger-soft">Cancel Request</button>
+              </div>
+            </article>
+          </div>
+
+          <!-- Tab Panel 3: Rejected Applications  -->
+          <div class="req-list hidden" id="borrowerRejected">
+            <article class="req-item">
+              <div class="req-left">
+                <div class="req-top-line">
+                  <span class="req-wallet">Offer #MK-102</span>
+                  <span class="req-id-tag">0xC14...7A0</span>
+                  <span class="d-pill red">Min. Trust Score 85 Required</span>
+                </div>
+                <div class="req-specs">
+                  <span>Requested: <strong>1.00 ETH</strong></span>
+                  <span>Your Score: <strong>82/100</strong></span>
+                  <span>Date: <strong>08 Dec</strong></span>
+                </div>
+              </div>
+              <div class="req-right">
+                <a href="marketplace.html" class="btn btn-secondary btn-dash-sm"
+                  style="display:inline-flex;align-items:center;text-decoration:none;">Find Match</a>
+              </div>
+            </article>
+          </div>
+        </div>
+
+        <!-- Borrower Repayment Summary Donut Chart -->
+        <aside class="d-card" aria-label="Borrower repayment summary">
+          <div class="d-card-head">
+            <div>
+              <h2 class="d-card-title">Repayment Summary</h2>
+              <p class="d-card-sub">Principal progress &amp; interest cost</p>
+            </div>
+          </div>
+
+          <div class="donut-wrap">
+            <div class="donut-ring borrower-donut" role="img"
+              aria-label="Repayment chart: 34.9% Principal Repaid, 58.1% Remaining Principal, 7.0% Interest Payable">
+              <div class="donut-hole">
+                <span class="donut-center-val">0.86 ETH</span>
+                <span class="donut-center-label">Total Payable</span>
+              </div>
+            </div>
+
+            <div class="donut-legend">
+              <div class="legend-row">
+                <span class="legend-left"><span class="legend-dot dot-mint"></span>Principal Repaid</span>
+                <span class="legend-val">0.30 ETH <span class="legend-pct">34.9%</span></span>
+              </div>
+              <div class="legend-row">
+                <span class="legend-left"><span class="legend-dot dot-dark"></span>Remaining Principal</span>
+                <span class="legend-val">0.50 ETH <span class="legend-pct">58.1%</span></span>
+              </div>
+              <div class="legend-row">
+                <span class="legend-left"><span class="legend-dot dot-amber"></span>Interest Payable</span>
+                <span class="legend-val">0.06 ETH <span class="legend-pct">7.0%</span></span>
+              </div>
+            </div>
+
+            <!-- Collateral Health Indicator -->
+            <div class="health-box">
+              <div class="health-head">
+                <span class="health-title">Collateral Health Ratio</span>
+                <span class="health-ratio">125% Safe</span>
+              </div>
+              <div class="loan-progress-track">
+                <div class="loan-progress-fill" style="width: 82%;"></div>
+              </div>
+            </div>
+          </div>
+        </aside>
+      </section>
+
+      <!-- Row 3: Upcoming Repayment Schedule (Left 40%) + Recent 5 Activities (Right 60%) -->
+      <section class="dash-bottom-grid">
+        <div class="d-card">
+          <div class="d-card-head">
+            <h2 class="d-card-title">Upcoming Repayment Schedule</h2>
+            <span class="d-pill amber">Next 3 Dues</span>
+          </div>
+
+          <div class="schedule-list">
+            <div class="schedule-item">
+              <div class="schedule-left">
+                <div class="date-chip">
+                  <span class="date-chip-day">15</span>
+                  <span class="date-chip-mon">Dec</span>
+                </div>
+                <div>
+                  <p class="schedule-info-title">Loan #LK-104 • 0x92A...41F</p>
+                  <p class="schedule-info-sub">Final EMI • Unlocks 0.625 ETH</p>
+                </div>
+              </div>
+              <div class="schedule-right">
+                <span class="schedule-amt">0.25 ETH</span>
+                <button type="button" class="btn btn-primary btn-dash-sm">Repay</button>
+              </div>
+            </div>
+
+            <div class="schedule-item">
+              <div class="schedule-left">
+                <div class="date-chip">
+                  <span class="date-chip-day">28</span>
+                  <span class="date-chip-mon">Dec</span>
+                </div>
+                <div>
+                  <p class="schedule-info-title">Loan #LK-112 • 0x48B...9E2</p>
+                  <p class="schedule-info-sub">EMI 2 of 3 • 8.0% APR</p>
+                </div>
+              </div>
+              <div class="schedule-right">
+                <span class="schedule-amt">0.13 ETH</span>
+                <button type="button" class="btn btn-secondary btn-dash-sm">Pay Early</button>
+              </div>
+            </div>
+
+            <div class="schedule-item">
+              <div class="schedule-left">
+                <div class="date-chip">
+                  <span class="date-chip-day">12</span>
+                  <span class="date-chip-mon">Jan</span>
+                </div>
+                <div>
+                  <p class="schedule-info-title">Loan #LK-112 • 0x48B...9E2</p>
+                  <p class="schedule-info-sub">Final Settlement • Unlocks 0.375 ETH</p>
+                </div>
+              </div>
+              <div class="schedule-right">
+                <span class="schedule-amt">0.14 ETH</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Recent 5 Borrower Activities -->
+        <div class="d-card">
+          <div class="d-card-head">
+            <h2 class="d-card-title">Recent 5 Activities</h2>
+            <a href="transactions.html" class="d-link-green">View full ledger →</a>
+          </div>
+
+          <div class="activity-list">
+            <div class="activity-row">
+              <div class="activity-left">
+                <div class="act-icon out" aria-hidden="true">↑</div>
+                <div>
+                  <p class="act-title">EMI Paid for Loan #LK-104</p>
+                  <p class="act-meta">Trust Score +2 • <a href="transactions.html" class="act-tx-link">Sepolia ↗</a></p>
+                </div>
+              </div>
+              <div class="activity-right">
+                <p class="act-amount">-0.25 ETH</p>
+                <p class="act-time">3h ago</p>
+              </div>
+            </div>
+
+            <div class="activity-row">
+              <div class="activity-left">
+                <div class="act-icon in" aria-hidden="true">↓</div>
+                <div>
+                  <p class="act-title">Loan Disbursed by 0x48B...9E2</p>
+                  <p class="act-meta">Loan #LK-112 • <a href="transactions.html" class="act-tx-link">Sepolia ↗</a></p>
+                </div>
+              </div>
+              <div class="activity-right">
+                <p class="act-amount positive">+0.30 ETH</p>
+                <p class="act-time">2d ago</p>
+              </div>
+            </div>
+
+            <div class="activity-row">
+              <div class="activity-left">
+                <div class="act-icon warn" aria-hidden="true">🔒</div>
+                <div>
+                  <p class="act-title">Collateral Locked in Sepolia Escrow</p>
+                  <p class="act-meta">125% ratio for Loan #LK-112</p>
+                </div>
+              </div>
+              <div class="activity-right">
+                <p class="act-amount">0.375 ETH</p>
+                <p class="act-time">2d ago</p>
+              </div>
+            </div>
+
+            <div class="activity-row">
+              <div class="activity-left">
+                <div class="act-icon rej" aria-hidden="true">×</div>
+                <div>
+                  <p class="act-title">Application Declined — Offer #MK-102</p>
+                  <p class="act-meta">Min. Trust Score 85 required</p>
+                </div>
+              </div>
+              <div class="activity-right">
+                <p class="act-amount">1.00 ETH</p>
+                <p class="act-time">5d ago</p>
+              </div>
+            </div>
+
+            <div class="activity-row">
+              <div class="activity-left">
+                <div class="act-icon in" aria-hidden="true">✓</div>
+                <div>
+                  <p class="act-title">Collateral Released — Loan #LK-094 Closed</p>
+                  <p class="act-meta">Full repayment verified • <a href="transactions.html" class="act-tx-link">Sepolia
+                      ↗</a></p>
+                </div>
+              </div>
+              <div class="activity-right">
+                <p class="act-amount positive">+0.38 ETH</p>
+                <p class="act-time">9d ago</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+  <script src="js/global.js"></script>
+  <script src="js/dashboard.js"></script>
+</body>
+
+</html>
