@@ -173,7 +173,16 @@
   object-fit: cover;
   display: block;
 }
-
+.form-error {
+  padding: 10px 14px;
+  border-radius: var(--radius-md);
+  background-color: var(--danger-soft);
+  border: 1px solid #FECACA;
+  color: var(--danger);
+  font-size: 13px;
+  font-weight: 500;
+  margin-bottom: 14px;
+}
 /* Choti screens par right banner hide karke form clean rakhna */
 @media (max-width: 960px) {
   .login-layout {

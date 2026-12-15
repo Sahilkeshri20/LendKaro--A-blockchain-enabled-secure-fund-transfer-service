@@ -109,15 +109,10 @@ function initNotifications() {
 
     const unreadCount = cards.filter((c) => c.classList.contains('unread')).length;
     if (unreadCount === 0) {
-  badge.classList.add('hidden');
+  badge.setAttribute('data-open', 'false');
 } else {
-  badge.classList.remove('hidden');
-
-  if (unreadCount > 9) {
-    badgeCount.textContent = '9+';
-  } else {
-    badgeCount.textContent = unreadCount;
-  }
+  badge.setAttribute('data-open', 'true');
+  badgeCount.textContent = unreadCount > 9 ? '9+' : unreadCount;
 }
 
     // Active tab ke hisaab se cards show/hide
@@ -192,10 +187,12 @@ function initNotifications() {
 // 4. Shared Logout Handler (Navbar & Profile dono buttons ke liye)
 function initLogout() {
   ['navLogoutBtn', 'pageLogoutBtn'].forEach((id) => {
-    document.getElementById(id)?.addEventListener('click', () => {
+    document.getElementById(id)?.addEventListener('click', async () => {
+      if (window.supabaseClient) {
+        await window.supabaseClient.auth.signOut();
+      }
       localStorage.removeItem('lendkaro_role');
-      window.LendKaro.showToast('Logged out successfully', 'warn');
-      // Baad mein Supabase auth aane par yahan signOut() + redirect lagayenge
+      window.location.href = 'login.html';
     });
   });
 }

@@ -161,7 +161,11 @@ select {
 .btn-secondary:hover {
   background-color: var(--bg-page);
 }
-
+.btn:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+  pointer-events: none;
+}
 /* 7. Reusable Card & Pill Badge */
 .card {
   background-color: var(--bg-card);
@@ -254,9 +258,9 @@ select {
 :root {
   --badge-slide-dur: 260ms;
   --badge-pop-dur: 500ms;
-  --badge-pop-close-dur: 180ms;
+  --badge-pop-close-dur: 550ms;
   --badge-fade-dur: 400ms;
-  --badge-fade-close-dur: 180ms;
+  --badge-fade-close-dur: 550ms;
   --badge-blur: 2px;
   --badge-offset-x: -8.2px;
   --badge-offset-y: 12.4px;

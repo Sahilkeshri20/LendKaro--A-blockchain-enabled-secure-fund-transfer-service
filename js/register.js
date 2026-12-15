@@ -1,3 +1,15 @@
+const registerError = document.getElementById('registerError');
+
+function showError(msg) {
+  registerError.textContent = msg;
+  registerError.classList.remove('hidden');
+  registerError.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+function clearError() {
+  registerError.textContent = '';
+  registerError.classList.add('hidden');
+}
 //  Role Switcher (Borrower / Lender)
 
 let selectedRole = 'borrower';
@@ -5,17 +17,17 @@ let selectedRole = 'borrower';
 const roleButtons = document.querySelectorAll('#step1 .role-btn');
 
 roleButtons.forEach(function (btn) {
-    btn.addEventListener('click', function () {
-        roleButtons.forEach(function (b) {
-            b.classList.remove('active');
-        });
-
-        btn.classList.add('active');
-
-        selectedRole = btn.dataset.role;
-
-        console.log('Selected Role:', selectedRole);
+  btn.addEventListener('click', function () {
+    roleButtons.forEach(function (b) {
+      b.classList.remove('active');
     });
+
+    btn.classList.add('active');
+
+    selectedRole = btn.dataset.role;
+
+    console.log('Selected Role:', selectedRole);
+  });
 });
 
 //  Step Switcher (goToStep function)
@@ -24,6 +36,7 @@ const stepPanels = document.querySelectorAll('.step-panel');
 const stepItems = document.querySelectorAll('.step-item');
 
 function goToStep(stepNum) {
+  clearError();
   // PART 1: Form Panels switch 
   stepPanels.forEach(function (panel) {
     panel.classList.add('hidden');
@@ -59,17 +72,17 @@ toStep2Btn.addEventListener('click', function () {
 
   // empty field check
   if (!fullName || !email || !dob || !password) {
-    alert('Please fill in all Personal Details first.');
+    showError('Please fill in all Personal Details first.');
     return;
   }
 
   // check for password
   if (password.length < 8) {
-    alert('Password must be at least 8 characters long.');
+    showError('Password must be at least 8 characters long.');
     return;
   }
 
-  
+
   goToStep(2);
 });
 
@@ -82,61 +95,89 @@ backToStep1Btn.addEventListener('click', function () {
 let selectedFile = null;
 let connectedWallet = null;
 
-// --- PART A: Government ID File Picker ---
+// ---  Government ID File Picker + Drag & Drop ---
 const govIdInput = document.getElementById('govIdInput');
-const fileNameDisplay = document.getElementById('fileNameDisplay');
+const dropzone = document.getElementById('dropzone');
+const uploadedFileName = document.getElementById('uploadedFileName');
+const uploadStatusNote = document.getElementById('uploadStatusNote');
 
-govIdInput.addEventListener('change', function (e) {
-  const file = e.target.files[0];
+function resetFileSelection() {
+  govIdInput.value = '';
+  selectedFile = null;
+  dropzone.classList.remove('has-file');
+  uploadedFileName.textContent = '';
+  if (uploadStatusNote) uploadStatusNote.textContent = '';
+}
+
+function handleSelectedFile(file) {
+  clearError();
 
   if (!file) {
-    selectedFile = null;
+    resetFileSelection();
     return;
   }
 
-  // 5 MB size limit check (5 * 1024 * 1024 bytes)
+  const allowedTypes = ['application/pdf', 'image/jpeg', 'image/png'];
+  if (!allowedTypes.includes(file.type)) {
+    resetFileSelection();
+    showError('Only PDF, JPG, or PNG files are allowed.');
+    return;
+  }
+
   const maxSize = 5 * 1024 * 1024;
   if (file.size > maxSize) {
-    alert('File size must be less than 5 MB.');
-    govIdInput.value = '';
-    selectedFile = null;
-    if (fileNameDisplay) fileNameDisplay.textContent = 'No file chosen';
+    resetFileSelection();
+    showError('File size must be less than 5 MB.');
     return;
   }
 
   selectedFile = file;
-  if (fileNameDisplay) {
-    fileNameDisplay.textContent = file.name;
+  dropzone.classList.add('has-file');
+  uploadedFileName.textContent = 'Selected: ' + file.name;
+  if (uploadStatusNote) {
+    uploadStatusNote.textContent = 'Ready — will upload securely when you click Create Account';
   }
+}
+
+govIdInput.addEventListener('change', (e) => handleSelectedFile(e.target.files[0]));
+
+dropzone.addEventListener('dragover', (e) => {
+  e.preventDefault();
+  dropzone.classList.add('dragover');
 });
 
-// --- PART B: MetaMask Wallet Connect ---
+dropzone.addEventListener('dragleave', () => {
+  dropzone.classList.remove('dragover');
+});
+
+dropzone.addEventListener('drop', (e) => {
+  e.preventDefault();
+  dropzone.classList.remove('dragover');
+  handleSelectedFile(e.dataTransfer.files[0]);
+});
+
+// --- PART B: MetaMask Wallet Connect (Optional) ---
 const connectWalletBtn = document.getElementById('connectWalletBtn');
-const walletStatus = document.getElementById('walletStatus');
 
 if (connectWalletBtn) {
   connectWalletBtn.addEventListener('click', async function () {
+    clearError();
+
     if (!window.ethereum) {
-      alert('MetaMask extension not found. Please install MetaMask first.');
+      showError('MetaMask not found. You can skip this and connect later from Dashboard.');
       return;
     }
 
     try {
-      const accounts = await window.ethereum.request({
-        method: 'eth_requestAccounts'
-      });
-
+      const accounts = await window.ethereum.request({ method: 'eth_requestAccounts' });
       connectedWallet = accounts[0];
 
-      // shorthand address on UI
       const shortAddr = connectedWallet.slice(0, 6) + '...' + connectedWallet.slice(-4);
-      connectWalletBtn.textContent = 'Wallet Connected';
-      if (walletStatus) {
-        walletStatus.textContent = shortAddr;
-      }
+      connectWalletBtn.textContent = 'Connected: ' + shortAddr;
+      connectWalletBtn.classList.add('connected');
     } catch (err) {
       console.error('MetaMask connection rejected:', err);
-      alert('Wallet connection cancelled or failed.');
+      showError('Wallet connection cancelled. You can retry or continue without it.');
     }
   });
 }
@@ -148,7 +189,7 @@ const backToStep2Btn = document.getElementById('backToStep2Btn');
 toStep3Btn.addEventListener('click', function () {
   // chech empty field
   if (!selectedFile) {
-    alert('Please upload your Government ID first.');
+    showError('Please upload your Government ID first.');
     return;
   }
 
@@ -165,8 +206,9 @@ toStep3Btn.addEventListener('click', function () {
   document.getElementById('previewDob').textContent = dob;
   document.getElementById('previewDoc').textContent = selectedFile.name;
   document.getElementById('previewWallet').textContent =
-    connectedWallet ? connectedWallet : 'Not Connected';
-
+    connectedWallet
+      ? connectedWallet.slice(0, 6) + '...' + connectedWallet.slice(-4)
+      : 'Not Connected';
   goToStep(3);
 });
 
@@ -190,7 +232,7 @@ registerForm.addEventListener('submit', async function (e) {
   const password = document.getElementById('regPassword').value;
 
   if (!fullName || !email || !dob || !password || !selectedFile) {
-    alert('Please complete all previous steps before creating your account.');
+    showError('Please complete all previous steps before creating your account.');
     return;
   }
 
@@ -209,7 +251,7 @@ registerForm.addEventListener('submit', async function (e) {
     if (authError) throw authError;
 
     const userId = authData.user.id;
-//check kyc file
+    //check kyc file
     const cleanFileName = selectedFile.name.replace(/\s+/g, '_');
     const filePath = `${userId}/${Date.now()}_${cleanFileName}`;
 
@@ -237,12 +279,12 @@ registerForm.addEventListener('submit', async function (e) {
     if (profileError) throw profileError;
 
     // Succes redirect
-    alert('Account created successfully! Please log in.');
-    window.location.href = 'login.html';
+    localStorage.setItem('lendkaro_role', selectedRole);
+    window.location.href = 'dashboard.html';
 
   } catch (err) {
     console.error('Registration failed:', err);
-    alert('Registration failed: ' + err.message);
+    showError('Registration failed: ' + err.message);
 
     // If error button reactive
     createAccountBtn.disabled = false;

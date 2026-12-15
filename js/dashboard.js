@@ -7,29 +7,32 @@ const dashSubtitle = document.getElementById("dashSubtitle");
 const lenderView = document.getElementById("lenderView");
 const borrowerView = document.getElementById("borrowerView");
 
-borrowerBtn.addEventListener("click", function () {
-    lenderView.classList.add("hidden"); // Lender page hide
-    borrowerView.classList.remove("hidden"); // Borrower page show
-    borrowerBtn.classList.add("active");
-    lenderBtn.classList.remove("active");
-    borrowerCtaBtn.classList.remove("hidden");
-    lenderCtaBtn.classList.add("hidden");
-    dashSubtitle.textContent =
-        "Monitor your active loans, collateral health, and upcoming repayment dues";
-    window.LendKaro.setRole("borrower");
-});
+function applyDashboardRole(role) {
+  const isBorrower = role === "borrower";
 
-lenderBtn.addEventListener("click", function () {
-    lenderView.classList.remove("hidden"); // Lender page show
-    borrowerView.classList.add("hidden"); // Borrower page hide
-    borrowerBtn.classList.remove("active");
-    lenderBtn.classList.add("active");
-    borrowerCtaBtn.classList.add("hidden");
-    lenderCtaBtn.classList.remove("hidden");
-    dashSubtitle.textContent =
-        "Track your active loans, upcoming Sepolia escrow payouts, and portfolio yield";
-    window.LendKaro.setRole("lender");
-});
+  lenderView.classList.toggle("hidden", isBorrower);
+  borrowerView.classList.toggle("hidden", !isBorrower);
+
+  borrowerBtn.classList.toggle("active", isBorrower);
+  lenderBtn.classList.toggle("active", !isBorrower);
+  borrowerBtn.setAttribute("aria-selected", String(isBorrower));
+  lenderBtn.setAttribute("aria-selected", String(!isBorrower));
+
+  borrowerCtaBtn.classList.toggle("hidden", !isBorrower);
+  lenderCtaBtn.classList.toggle("hidden", isBorrower);
+
+  dashSubtitle.textContent = isBorrower
+    ? "Monitor your active loans, collateral health, and upcoming repayment dues"
+    : "Track your active loans, upcoming Sepolia escrow payouts, and portfolio yield";
+
+  window.LendKaro.setRole(role);
+}
+
+borrowerBtn.addEventListener("click", () => applyDashboardRole("borrower"));
+lenderBtn.addEventListener("click", () => applyDashboardRole("lender"));
+
+// Restore role on reload
+applyDashboardRole(window.LendKaro.getRole());
 
 // Pending / Active / Rejected Tabs Logic
 function setupTabs(viewBox) {  //funtion change ui for lender and borrower
@@ -103,7 +106,7 @@ lenderPending.addEventListener('click', function (e) {
     }
     // Case 2: REJECT button clicked
     else if (clickedBtn.classList.contains('btn-danger-soft')) {
-        rightBox.innerHTML = '<span class="d-pill mint">Rejected</span>';
+        rightBox.innerHTML = '<span class="d-pill gray">Rejected</span>';
         lenderRejected.prepend(card);
         updateTabCounts(lenderView);
         window.LendKaro.showToast('Rejected request from ' + wallet, 'warn');

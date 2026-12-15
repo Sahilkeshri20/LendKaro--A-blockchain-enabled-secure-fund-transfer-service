@@ -41,6 +41,7 @@
         </ol>
 
         <!-- Multi-Step Form -->
+         <p id="registerError" class="form-error hidden" role="alert"></p>
         <form id="registerForm" class="auth-form">
           <!-- STEP 1: PERSONAL DETAILS -->
           <div class="step-panel" id="step1">
@@ -98,12 +99,13 @@
                   </span>
                   <!-- selected file name from js-->
                   <span class="upload-filename" id="uploadedFileName"></span>
+                  <span class="upload-status-note" id="uploadStatusNote"></span>
                 </label>
               </div>
 
               <!-- 2. Connect Web3 Wallet (global.css .btn-secondary reuse) -->
               <div class="form-group">
-                <label class="form-label">Connect Web3 Wallet*</label>
+                <label class="form-label">Connect Web3 Wallet (Optional)</label>
                 <button type="button" id="connectWalletBtn" class="btn btn-secondary full-btn wallet-btn">
                   Connect MetaMask Wallet
                 </button>
