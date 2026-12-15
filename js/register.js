@@ -173,3 +173,79 @@ toStep3Btn.addEventListener('click', function () {
 backToStep2Btn.addEventListener('click', function () {
   goToStep(2);
 });
+
+// Task 5: Final Submit (Auth + KYC Upload + Profile Save)
+
+const registerForm = document.getElementById('registerForm');
+const createAccountBtn = document.getElementById('createAccountBtn');
+
+registerForm.addEventListener('submit', async function (e) {
+  // stop page reload
+  e.preventDefault();
+
+  // Safety check
+  const fullName = document.getElementById('fullName').value.trim();
+  const email = document.getElementById('regEmail').value.trim();
+  const dob = document.getElementById('dob').value;
+  const password = document.getElementById('regPassword').value;
+
+  if (!fullName || !email || !dob || !password || !selectedFile) {
+    alert('Please complete all previous steps before creating your account.');
+    return;
+  }
+
+  // stop multiple creating account request
+  const originalBtnText = createAccountBtn.textContent;
+  createAccountBtn.disabled = true;
+  createAccountBtn.textContent = 'Creating Account...';
+
+  try {
+    //check email
+    const { data: authData, error: authError } = await supabaseClient.auth.signUp({
+      email: email,
+      password: password
+    });
+
+    if (authError) throw authError;
+
+    const userId = authData.user.id;
+//check kyc file
+    const cleanFileName = selectedFile.name.replace(/\s+/g, '_');
+    const filePath = `${userId}/${Date.now()}_${cleanFileName}`;
+
+    const { error: uploadError } = await supabaseClient.storage
+      .from('kyc-docs')
+      .upload(filePath, selectedFile);
+
+    if (uploadError) throw uploadError;
+
+    // update profile
+    const { error: profileError } = await supabaseClient
+      .from('profiles')
+      .insert([
+        {
+          id: userId,
+          full_name: fullName,
+          email: email,
+          dob: dob,
+          role: selectedRole,
+          wallet_address: connectedWallet,
+          gov_id_path: filePath
+        }
+      ]);
+
+    if (profileError) throw profileError;
+
+    // Succes redirect
+    alert('Account created successfully! Please log in.');
+    window.location.href = 'login.html';
+
+  } catch (err) {
+    console.error('Registration failed:', err);
+    alert('Registration failed: ' + err.message);
+
+    // If error button reactive
+    createAccountBtn.disabled = false;
+    createAccountBtn.textContent = originalBtnText;
+  }
+});
