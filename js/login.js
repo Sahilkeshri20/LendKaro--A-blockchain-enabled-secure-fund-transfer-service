@@ -5,6 +5,22 @@ const loginPassword = document.getElementById('loginPassword');
 const loginBtn = document.getElementById('loginBtn');
 const loginError = document.getElementById('loginError');
 
+// Role Switcher (Borrower / Lender)
+let selectedRole = 'borrower';
+const roleButtons = document.querySelectorAll('.role-btn');
+
+roleButtons.forEach(function (btn) {
+  btn.addEventListener('click', function () {
+    roleButtons.forEach((b) => {
+      b.classList.remove('active');
+      b.setAttribute('aria-selected', 'false');
+    });
+
+    btn.classList.add('active');
+    btn.setAttribute('aria-selected', 'true');
+    selectedRole = btn.dataset.role;
+  });
+});
 function showError(msg) {
   if (loginError) {
     loginError.textContent = msg;
@@ -21,7 +37,7 @@ function clearError() {
   }
 }
 
-// Task 2: Auto-Redirect 
+// Auto-Redirect 
 async function checkExistingSession() {
   const { data: { session } } = await supabaseClient.auth.getSession();
 
@@ -32,7 +48,7 @@ async function checkExistingSession() {
 
 checkExistingSession();
 
-// Task 3: Form Submit -> Supabase Auth -> Dashboard
+//  Form Submit -> Supabase Auth -> Dashboard
 loginForm.addEventListener('submit', async function (e) {
   e.preventDefault();
   clearError();
@@ -58,6 +74,7 @@ loginForm.addEventListener('submit', async function (e) {
     if (authError) throw authError;
 
     // dashboard redirect
+    localStorage.setItem('lendkaro_role', selectedRole);
     window.location.href = 'dashboard.html';
 
   } catch (err) {

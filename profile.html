@@ -260,7 +260,7 @@
             <div class="verify-top">
               <div>
                 <p class="verify-label">Email Address</p>
-                <p class="verify-sub">aarav@email.com</p>
+                <p class="verify-sub" id="verifyEmailText">aarav@email.com</p>
               </div>
               <span class="status-pill amber" id="emailVerifyBadge">Unverified</span>
             </div>
@@ -274,7 +274,7 @@
             <div class="verify-top">
               <div>
                 <p class="verify-label">Government ID (KYC)</p>
-                <p class="verify-sub">aadhaar_card.pdf</p>
+                <p class="verify-sub" id="verifyKycFile">aadhaar_card.pdf</p>
               </div>
               <span class="status-pill mint">Verified ✓</span>
             </div>
@@ -298,28 +298,28 @@
             <div class="detail-field">
               <span class="detail-label">Full Name</span>
               <div class="detail-value-row">
-                <span class="detail-value">Aarav Sharma</span>
+                <span class="detail-value" id="detailFullName">Aarav Sharma</span>
               </div>
             </div>
 
             <div class="detail-field">
               <span class="detail-label">Email Address</span>
               <div class="detail-value-row">
-                <span class="detail-value">aarav@email.com</span>
+                <span class="detail-value" id="detailEmail">aarav@email.com</span>
               </div>
             </div>
 
             <div class="detail-field">
               <span class="detail-label">Date of Birth</span>
               <div class="detail-value-row">
-                <span class="detail-value">15 / 08 / 2004</span>
+                <span class="detail-value" id="detailDob">15 / 08 / 2004</span>
               </div>
             </div>
 
             <div class="detail-field">
               <span class="detail-label">Account Role</span>
               <div class="detail-value-row">
-                <span class="detail-value">Borrower</span>
+                <span class="detail-value" id="detailRole">Borrower</span>
                 <button type="button" class="p-link-green" style="background:none;border:none;cursor:pointer;"
                   id="switchRoleBtn">Switch to Lender</button>
               </div>
@@ -399,6 +399,7 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="js/supabase.js"></script>
   <script src="js/global.js"></script>
+  <script src="js/profile.js"></script>
 </body>
 
 </html>

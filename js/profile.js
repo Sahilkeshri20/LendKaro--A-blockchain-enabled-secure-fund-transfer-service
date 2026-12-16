@@ -1,0 +1,195 @@
+let currentProfile = null;
+const CACHE_KEY = 'lendkaro_user_cache';
+//  Formatting Helpers
+function getInitials(name) {
+  if (!name) return 'LK';
+  const parts = name.trim().split(/\s+/);
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+  return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+}
+
+function shortenAddress(addr) {
+  if (!addr) return 'Not Connected';
+  return addr.slice(0, 6) + '...' + addr.slice(-4);
+}
+
+function formatDob(dobStr) {
+  if (!dobStr) return 'Not Provided';
+  const parts = dobStr.split('-');
+  if (parts.length !== 3) return dobStr;
+  return `${parts[2]} / ${parts[1]} / ${parts[0]}`;
+}
+
+function extractFileName(path) {
+  if (!path) return 'Not Uploaded';
+  const filePart = path.split('/').pop();
+  return filePart.replace(/^\d+_/, '');
+}
+
+//  UI & Navbar data update
+function updateRoleUI(role) {
+  const isLender = role === 'lender';
+  const roleLabel = isLender ? 'Lender' : 'Borrower';
+
+  document.getElementById('profileRoleBadge').textContent = `Verified ${roleLabel}`;
+  document.getElementById('detailRole').textContent = roleLabel;
+  document.getElementById('switchRoleBtn').textContent = isLender
+    ? 'Switch to Borrower'
+    : 'Switch to Lender';
+
+  if (window.LendKaro) {
+    window.LendKaro.setRole(role);
+  }
+}
+
+function renderProfile(profile) {
+  const initials = getInitials(profile.full_name);
+  const shortWallet = shortenAddress(profile.wallet_address);
+
+  // Left Identity Card
+  document.getElementById('profileAvatarInitials').textContent = initials;
+  document.getElementById('profileDisplayName').textContent = profile.full_name;
+  document.getElementById('profileWalletShort').textContent = shortWallet;
+  const hasWallet = Boolean(profile.wallet_address);
+  const copyBtn = document.getElementById('copyWalletBtn');
+  const walletDot = document.getElementById('profileWalletShort').previousElementSibling;
+
+  if (copyBtn) {
+    copyBtn.style.display = hasWallet ? 'inline-flex' : 'none';
+  }
+  if (walletDot) {
+    walletDot.style.backgroundColor = hasWallet ? '#00D09C' : '#94A3B8';
+  }
+  // Account Verification Card
+  document.getElementById('verifyEmailText').textContent = profile.email;
+  document.getElementById('verifyKycFile').textContent = extractFileName(profile.gov_id_path);
+
+  // Personal Details Card
+  document.getElementById('detailFullName').textContent = profile.full_name;
+  document.getElementById('detailEmail').textContent = profile.email;
+  document.getElementById('detailDob').textContent = formatDob(profile.dob);
+
+  // Navbar Sync
+  const navWallet = document.getElementById('navWalletAddress');
+  if (navWallet) navWallet.textContent = shortWallet;
+
+  const profileBtn = document.getElementById('profileBtn');
+  if (profileBtn) {
+    profileBtn.textContent = initials;
+    profileBtn.title = profile.full_name;
+  }
+
+  const ddName = document.querySelector('.profile-dd-name');
+  if (ddName) ddName.textContent = profile.full_name;
+
+  const ddEmail = document.querySelector('.profile-dd-email');
+  if (ddEmail) ddEmail.textContent = profile.email;
+
+  // Role badges & switch button sync
+  updateRoleUI(profile.role || 'borrower');
+}
+async function loadUserProfile() {
+  //  Active session check (Auth Guard)
+  const { data: { session } } = await supabaseClient.auth.getSession();
+
+  if (!session || !session.user) {
+    window.location.href = 'login.html';
+    return;
+  }
+
+  //  fetch data from supabase
+  const { data: profile, error } = await supabaseClient
+    .from('profiles')
+    .select('id, full_name, email, dob, role, wallet_address, gov_id_path')
+    .eq('id', session.user.id)
+    .single();
+
+  if (error) {
+    console.error('Profile fetch failed:', error);
+    return;
+  }
+
+  currentProfile = profile;
+  localStorage.setItem(CACHE_KEY, JSON.stringify(profile));
+  renderProfile(profile);
+  console.log('Loaded Profile:', currentProfile);
+  renderProfile(profile);
+}
+// 0ms Instant Paint (cache se, bina network wait kiye)
+try {
+  const cachedProfile = JSON.parse(localStorage.getItem(CACHE_KEY));
+  if (cachedProfile) {
+    currentProfile = cachedProfile;
+    renderProfile(cachedProfile);
+  }
+} catch (e) {
+  localStorage.removeItem(CACHE_KEY);
+}
+// 0ms Instant Paint 
+try {
+  const cachedProfile = JSON.parse(localStorage.getItem(CACHE_KEY));
+  if (cachedProfile) {
+    currentProfile = cachedProfile;
+    renderProfile(cachedProfile);
+  }
+} catch (e) {
+  localStorage.removeItem(CACHE_KEY);
+}
+document.addEventListener('DOMContentLoaded', loadUserProfile);
+
+//  Copy Wallet Address
+const copyWalletBtn = document.getElementById('copyWalletBtn');
+
+if (copyWalletBtn) {
+  copyWalletBtn.addEventListener('click', async function () {
+    if (!currentProfile || !currentProfile.wallet_address) {
+      window.LendKaro?.showToast('No wallet connected yet', 'warn');
+      return;
+    }
+
+    try {
+      await navigator.clipboard.writeText(currentProfile.wallet_address);
+      copyWalletBtn.textContent = 'Copied!';
+      window.LendKaro?.showToast('Wallet address copied');
+
+      setTimeout(function () {
+        copyWalletBtn.textContent = 'Copy';
+      }, 1500);
+    } catch (err) {
+      console.error('Copy failed:', err);
+      window.LendKaro?.showToast('Failed to copy address', 'error');
+    }
+  });
+}
+
+//  Live Role Switch (Supabase)
+const switchRoleBtn = document.getElementById('switchRoleBtn');
+
+if (switchRoleBtn) {
+  switchRoleBtn.addEventListener('click', async function () {
+    if (!currentProfile) return;
+
+    const newRole = currentProfile.role === 'lender' ? 'borrower' : 'lender';
+    switchRoleBtn.disabled = true;
+
+    try {
+      const { error } = await supabaseClient
+        .from('profiles')
+        .update({ role: newRole })
+        .eq('id', currentProfile.id);
+
+      if (error) throw error;
+
+      currentProfile.role = newRole;
+      updateRoleUI(newRole);
+
+      const label = newRole === 'lender' ? 'Lender' : 'Borrower';
+      window.LendKaro?.showToast('Switched role to ' + label);
+    } catch (err) {
+      console.error('Role switch failed:', err);
+      window.LendKaro?.showToast('Could not switch role: ' + err.message, 'error');
+    } finally {
+      switchRoleBtn.disabled = false;
+    }
+  });
+}

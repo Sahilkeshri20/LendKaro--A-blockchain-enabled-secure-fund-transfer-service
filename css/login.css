@@ -57,7 +57,7 @@
   font-weight: 500;
   color: var(--text-muted);
   cursor: pointer;
-  transition: background-color 0.15s ease, color 0.15s ease;
+ transition: background-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
 }
 
 .role-btn.active {

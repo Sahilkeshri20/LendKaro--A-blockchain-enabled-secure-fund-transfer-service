@@ -204,3 +204,98 @@ document.addEventListener('DOMContentLoaded', () => {
   initNotifications();
   initLogout();
 });
+
+// Global Auth Guard + Zero-Flash Navbar Sync
+(function initGlobalUserSync() {
+  const CACHE_KEY = 'lendkaro_user_cache';
+
+  // Public pages par auth guard skip karo (infinite redirect rokne ke liye)
+  const currentPage = window.location.pathname.split('/').pop();
+  const publicPages = ['', 'index.html', 'login.html', 'register.html'];
+  if (publicPages.includes(currentPage)) return;
+
+  function makeInitials(name) {
+    if (!name) return 'LK';
+    const parts = name.trim().split(/\s+/);
+    if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+    return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+  }
+
+  function shortAddr(addr) {
+    if (!addr) return 'Not Connected';
+    return addr.slice(0, 6) + '...' + addr.slice(-4);
+  }
+
+  function paintNavbar(profile) {
+    if (!profile) return;
+    const initials = makeInitials(profile.full_name);
+
+    const navWallet = document.getElementById('navWalletAddress');
+if (navWallet) {
+  navWallet.textContent = shortAddr(profile.wallet_address);
+  const navDot = navWallet.previousElementSibling;
+  if (navDot) {
+    navDot.style.backgroundColor = profile.wallet_address ? '#00D09C' : '#94A3B8';
+  }
+  const navPill = navWallet.parentElement;
+if (navPill) {
+  navPill.style.backgroundColor = profile.wallet_address ? '' : '#F1F5F9';
+  navPill.style.borderColor = profile.wallet_address ? '' : '#E2E8F0';
+  navPill.style.color = profile.wallet_address ? '' : '#64748B';
+}
+}
+
+    const profileBtn = document.getElementById('profileBtn');
+    if (profileBtn) {
+      profileBtn.textContent = initials;
+      profileBtn.title = profile.full_name || '';
+    }
+
+    const ddName = document.querySelector('.profile-dd-name');
+    if (ddName) ddName.textContent = profile.full_name || 'User';
+
+    const ddEmail = document.querySelector('.profile-dd-email');
+    if (ddEmail) ddEmail.textContent = profile.email || '';
+
+    if (profile.role && window.LendKaro?.setRole) {
+      window.LendKaro.setRole(profile.role);
+    }
+  }
+
+  // 1. 0ms Instant Paint (localStorage cache se)
+  try {
+    const cached = JSON.parse(localStorage.getItem(CACHE_KEY));
+    if (cached) paintNavbar(cached);
+  } catch (e) {
+    localStorage.removeItem(CACHE_KEY);
+  }
+
+  // 2. Background mein Supabase se session + fresh data verify karo
+  async function verifyAndRefreshUser() {
+    if (typeof supabaseClient === 'undefined') return;
+
+    const { data: { session } } = await supabaseClient.auth.getSession();
+
+    if (!session || !session.user) {
+      localStorage.removeItem(CACHE_KEY);
+      window.location.href = 'login.html';
+      return;
+    }
+
+    const { data: profile, error } = await supabaseClient
+      .from('profiles')
+      .select('id, full_name, email, dob, role, wallet_address, gov_id_path')
+      .eq('id', session.user.id)
+      .single();
+
+    if (error || !profile) {
+      console.error('Global profile sync failed:', error);
+      return;
+    }
+
+    localStorage.setItem(CACHE_KEY, JSON.stringify(profile));
+    paintNavbar(profile);
+  }
+
+  document.addEventListener('DOMContentLoaded', verifyAndRefreshUser);
+})();
