@@ -332,9 +332,51 @@
       </div>
     </section>
   </main>
+  <!-- Raise New Query Modal -->
+  <div class="lk-modal-overlay" id="raiseQueryModal" hidden>
+    <div class="lk-modal-card" role="dialog" aria-modal="true" aria-labelledby="queryModalTitle">
+      <div class="lk-modal-header">
+        <h3 id="queryModalTitle">Raise New Support Query</h3>
+        <button type="button" class="lk-modal-close" id="closeQueryModalBtn" aria-label="Close">&times;</button>
+      </div>
+
+      <form id="raiseQueryForm" novalidate>
+        <div class="lk-form-group">
+          <label for="querySubject">Subject</label>
+          <input type="text" id="querySubject" placeholder="e.g., Issue with KYC upload or wallet sync" required />
+        </div>
+
+        <div class="lk-form-group">
+          <label for="queryCategory">Category</label>
+          <select id="queryCategory">
+            <option value="General">General</option>
+            <option value="Wallet & MetaMask">Wallet &amp; MetaMask</option>
+            <option value="Loan & Repayment">Loan &amp; Repayment</option>
+            <option value="KYC & Verification">KYC &amp; Verification</option>
+            <option value="Technical Issue">Technical Issue</option>
+          </select>
+        </div>
+
+        <div class="lk-form-group">
+          <label for="queryMessage">Describe Your Issue</label>
+          <textarea id="queryMessage" rows="4" placeholder="Share details so our team can help you quickly..."
+            required></textarea>
+        </div>
+
+        <p class="lk-form-error" id="raiseQueryError"></p>
+
+        <div class="lk-modal-actions">
+          <button type="button" class="lk-btn-secondary" id="cancelQueryModalBtn">Cancel</button>
+          <button type="submit" class="lk-btn-primary" id="submitQueryBtn">Submit Query</button>
+        </div>
+      </form>
+    </div>
+  </div>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="js/supabase.js"></script>
   <script src="js/global.js"></script>
+  <script src="js/support.js"></script>
 </body>
+
 
 </html>

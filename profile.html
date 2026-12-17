@@ -134,16 +134,16 @@
         <div class="nav-dropdown-wrap">
           <button type="button" class="avatar-circle avatar-btn is-open" id="profileBtn" title="Aarav Sharma"
             aria-label="Account menu" aria-expanded="false" aria-controls="profileDropdown">
-            AS
+            LK
           </button>
 
           <div class="profile-dropdown hidden" id="profileDropdown" role="menu">
             <div class="profile-dd-head">
               <div class="profile-dd-name-row">
-                <span class="profile-dd-name">Aarav Sharma</span>
+                <span class="profile-dd-name">-</span>
                 <span class="profile-role-pill">Borrower</span>
               </div>
-              <p class="profile-dd-email">aarav@email.com</p>
+              <p class="profile-dd-email">-</p>
             </div>
 
             <div class="profile-dd-menu">
@@ -212,9 +212,9 @@
       <aside class="profile-col-left">
         <!-- 1. Identity Card -->
         <section class="p-card identity-card" aria-label="User Identity">
-          <div class="avatar-lg" id="profileAvatarInitials">AS</div>
-          <h2 class="identity-name" id="profileDisplayName">Aarav Sharma</h2>
-          <span class="identity-role-badge" id="profileRoleBadge">Verified Borrower</span>
+          <div class="avatar-lg" id="profileAvatarInitials">LK</div>
+          <h2 class="identity-name" id="profileDisplayName">-</h2>
+          <span class="identity-role-badge" id="profileRoleBadge">Verified User</span>
 
           <!-- Trust Score -->
           <div class="trust-box">
@@ -232,7 +232,7 @@
           <div class="wallet-copy-box">
             <span class="wallet-copy-left">
               <span class="status-dot"></span>
-              <span id="profileWalletShort">0x71C...89A</span>
+              <span id="profileWalletShort">-</span>
             </span>
             <button type="button" class="copy-icon-btn" id="copyWalletBtn">Copy</button>
           </div>
@@ -260,7 +260,7 @@
             <div class="verify-top">
               <div>
                 <p class="verify-label">Email Address</p>
-                <p class="verify-sub" id="verifyEmailText">aarav@email.com</p>
+                <p class="verify-sub" id="verifyEmailText">-</p>
               </div>
               <span class="status-pill amber" id="emailVerifyBadge">Unverified</span>
             </div>
@@ -274,7 +274,7 @@
             <div class="verify-top">
               <div>
                 <p class="verify-label">Government ID (KYC)</p>
-                <p class="verify-sub" id="verifyKycFile">aadhaar_card.pdf</p>
+                <p class="verify-sub" id="verifyKycFile">-</p>
               </div>
               <span class="status-pill mint">Verified ✓</span>
             </div>
@@ -298,28 +298,28 @@
             <div class="detail-field">
               <span class="detail-label">Full Name</span>
               <div class="detail-value-row">
-                <span class="detail-value" id="detailFullName">Aarav Sharma</span>
+                <span class="detail-value" id="detailFullName">-</span>
               </div>
             </div>
 
             <div class="detail-field">
               <span class="detail-label">Email Address</span>
               <div class="detail-value-row">
-                <span class="detail-value" id="detailEmail">aarav@email.com</span>
+                <span class="detail-value" id="detailEmail">-</span>
               </div>
             </div>
 
             <div class="detail-field">
               <span class="detail-label">Date of Birth</span>
               <div class="detail-value-row">
-                <span class="detail-value" id="detailDob">15 / 08 / 2004</span>
+                <span class="detail-value" id="detailDob">-</span>
               </div>
             </div>
 
             <div class="detail-field">
               <span class="detail-label">Account Role</span>
               <div class="detail-value-row">
-                <span class="detail-value" id="detailRole">Borrower</span>
+                <span class="detail-value" id="detailRole">-</span>
                 <button type="button" class="p-link-green" style="background:none;border:none;cursor:pointer;"
                   id="switchRoleBtn">Switch to Lender</button>
               </div>
@@ -396,10 +396,70 @@
       </div>
     </div>
   </main>
+  <!-- Edit Profile Modal -->
+  <div class="lk-modal-overlay" id="editProfileModal" hidden>
+    <div class="lk-modal-card" role="dialog" aria-modal="true" aria-labelledby="editModalTitle">
+      <div class="lk-modal-header">
+        <h3 id="editModalTitle">Edit Personal Details</h3>
+        <button type="button" class="lk-modal-close" id="closeEditModalBtn" aria-label="Close">&times;</button>
+      </div>
+
+      <form id="editProfileForm" novalidate>
+        <div class="lk-form-group">
+          <label for="editFullName">Full Name</label>
+          <input type="text" id="editFullName" placeholder="Enter your full name" required />
+        </div>
+
+        <div class="lk-form-group">
+          <label for="editDob">Date of Birth</label>
+          <input type="date" id="editDob" required />
+        </div>
+
+        <p class="lk-form-error" id="editProfileError"></p>
+
+        <div class="lk-modal-actions">
+          <button type="button" class="lk-btn-secondary" id="cancelEditModalBtn">Cancel</button>
+          <button type="submit" class="lk-btn-primary" id="saveProfileBtn">Save Changes</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Change Password Modal -->
+  <div class="lk-modal-overlay" id="changePasswordModal" hidden>
+    <div class="lk-modal-card" role="dialog" aria-modal="true" aria-labelledby="passwordModalTitle">
+      <div class="lk-modal-header">
+        <h3 id="passwordModalTitle">Change Password</h3>
+        <button type="button" class="lk-modal-close" id="closePasswordModalBtn" aria-label="Close">&times;</button>
+      </div>
+
+      <form id="changePasswordForm" novalidate>
+        <div class="lk-form-group">
+          <label for="newPasswordInput">New Password</label>
+          <input type="password" id="newPasswordInput" placeholder="Minimum 8 characters" required />
+        </div>
+
+        <div class="lk-form-group">
+          <label for="confirmPasswordInput">Confirm New Password</label>
+          <input type="password" id="confirmPasswordInput" placeholder="Re-enter new password" required />
+        </div>
+
+        <p class="lk-form-error" id="changePasswordError"></p>
+
+        <div class="lk-modal-actions">
+          <button type="button" class="lk-btn-secondary" id="cancelPasswordModalBtn">Cancel</button>
+          <button type="submit" class="lk-btn-primary" id="savePasswordBtn">Update Password</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="js/supabase.js"></script>
   <script src="js/global.js"></script>
   <script src="js/profile.js"></script>
+
 </body>
 
 </html>

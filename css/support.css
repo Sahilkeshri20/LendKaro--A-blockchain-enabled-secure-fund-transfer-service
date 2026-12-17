@@ -365,10 +365,181 @@
   line-height: 1.6;
   color: var(--text-secondary, #475569);
 }
+   /* Dynamic Ticket Table Pills */
+.ticket-id-cell {
+  font-weight: 600;
+  color: #0f172a;
+  white-space: nowrap;
+}
+
+.ticket-subject-cell {
+  font-weight: 500;
+  color: #1e293b;
+}
+
+.ticket-date-cell {
+  color: #64748b;
+  white-space: nowrap;
+}
+
+.ticket-cat-pill {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 500;
+  background: #f1f5f9;
+  color: #334155;
+}
+
+.ticket-status-pill {
+  display: inline-block;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
+.ticket-status-pill.status-open {
+  background: #fef3c7;
+  color: #b45309;
+}
+
+.ticket-status-pill.status-progress {
+  background: #e0f2fe;
+  color: #0369a1;
+}
+
+.ticket-status-pill.status-resolved {
+  background: #dcfce7;
+  color: #15803d;
+}
 
 /* =========================================
-   Responsive Breakpoints
-========================================= */
+   Raise Query Modal
+   ========================================= */
+.lk-modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  z-index: 1000;
+}
+
+.lk-modal-overlay[hidden] {
+  display: none;
+}
+
+.lk-modal-card {
+  width: 100%;
+  max-width: 460px;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 14px;
+  padding: 22px 24px;
+  box-shadow: 0 18px 40px rgba(15, 23, 42, 0.14);
+}
+
+.lk-modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 18px;
+}
+
+.lk-modal-header h3 {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 600;
+  color: #0f172a;
+}
+
+.lk-modal-close {
+  background: none;
+  border: none;
+  font-size: 1.4rem;
+  line-height: 1;
+  color: #64748b;
+  cursor: pointer;
+}
+
+.lk-form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 14px;
+}
+
+.lk-form-group label {
+  font-size: 0.84rem;
+  font-weight: 500;
+  color: #334155;
+}
+
+.lk-form-group input,
+.lk-form-group select,
+.lk-form-group textarea {
+  padding: 10px 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  font-size: 0.92rem;
+  font-family: inherit;
+  color: #0f172a;
+  background: #ffffff;
+  outline: none;
+  resize: vertical;
+}
+
+.lk-form-group input:focus,
+.lk-form-group select:focus,
+.lk-form-group textarea:focus {
+  border-color: #00d09c;
+  box-shadow: 0 0 0 3px rgba(0, 208, 156, 0.15);
+}
+
+.lk-form-error {
+  min-height: 18px;
+  margin: 0 0 12px;
+  font-size: 0.82rem;
+  color: #dc2626;
+}
+
+.lk-modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+.lk-btn-secondary {
+  padding: 9px 16px;
+  background: #f1f5f9;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  font-size: 0.88rem;
+  font-weight: 500;
+  color: #334155;
+  cursor: pointer;
+}
+
+.lk-btn-primary {
+  padding: 9px 18px;
+  background: #00d09c;
+  border: none;
+  border-radius: 8px;
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: #ffffff;
+  cursor: pointer;
+}
+
+.lk-btn-primary:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+   /* Responsive Breakpoints */
 
 @media (max-width: 960px) {
   .support-split {

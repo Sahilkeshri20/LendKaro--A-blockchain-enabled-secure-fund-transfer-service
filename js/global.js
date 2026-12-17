@@ -109,11 +109,11 @@ function initNotifications() {
 
     const unreadCount = cards.filter((c) => c.classList.contains('unread')).length;
     if (unreadCount === 0) {
-  badge.setAttribute('data-open', 'false');
-} else {
-  badge.setAttribute('data-open', 'true');
-  badgeCount.textContent = unreadCount > 9 ? '9+' : unreadCount;
-}
+      badge.setAttribute('data-open', 'false');
+    } else {
+      badge.setAttribute('data-open', 'true');
+      badgeCount.textContent = unreadCount > 9 ? '9+' : unreadCount;
+    }
 
     // Active tab ke hisaab se cards show/hide
     let visibleCount = 0;
@@ -189,6 +189,8 @@ function initLogout() {
   ['navLogoutBtn', 'pageLogoutBtn'].forEach((id) => {
     document.getElementById(id)?.addEventListener('click', async () => {
       if (window.supabaseClient) {
+        localStorage.removeItem('lendkaro_user_cache');
+        localStorage.removeItem('lendkaro_role');
         await window.supabaseClient.auth.signOut();
       }
       localStorage.removeItem('lendkaro_role');
@@ -231,19 +233,19 @@ document.addEventListener('DOMContentLoaded', () => {
     const initials = makeInitials(profile.full_name);
 
     const navWallet = document.getElementById('navWalletAddress');
-if (navWallet) {
-  navWallet.textContent = shortAddr(profile.wallet_address);
-  const navDot = navWallet.previousElementSibling;
-  if (navDot) {
-    navDot.style.backgroundColor = profile.wallet_address ? '#00D09C' : '#94A3B8';
-  }
-  const navPill = navWallet.parentElement;
-if (navPill) {
-  navPill.style.backgroundColor = profile.wallet_address ? '' : '#F1F5F9';
-  navPill.style.borderColor = profile.wallet_address ? '' : '#E2E8F0';
-  navPill.style.color = profile.wallet_address ? '' : '#64748B';
-}
-}
+    if (navWallet) {
+      navWallet.textContent = shortAddr(profile.wallet_address);
+      const navDot = navWallet.previousElementSibling;
+      if (navDot) {
+        navDot.style.backgroundColor = profile.wallet_address ? '#00D09C' : '#94A3B8';
+      }
+      const navPill = navWallet.parentElement;
+      if (navPill) {
+        navPill.style.backgroundColor = profile.wallet_address ? '' : '#F1F5F9';
+        navPill.style.borderColor = profile.wallet_address ? '' : '#E2E8F0';
+        navPill.style.color = profile.wallet_address ? '' : '#64748B';
+      }
+    }
 
     const profileBtn = document.getElementById('profileBtn');
     if (profileBtn) {
