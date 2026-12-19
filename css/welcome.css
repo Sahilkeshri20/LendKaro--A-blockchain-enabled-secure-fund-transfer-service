@@ -52,7 +52,33 @@
   border-radius: 10px;
   box-shadow: 0 8px 20px rgba(0, 208, 156, 0.25);
 }
+/* Hero Fade-Up Transition */
+@keyframes fadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
 
+.hero-animate {
+  animation: fadeUp 0.65s ease-out backwards;
+}
+
+.hero-delay-1 { animation-delay: 0.12s; }
+.hero-delay-2 { animation-delay: 0.24s; }
+.hero-delay-3 { animation-delay: 0.36s; }
+
+.hero-animate {
+  animation: fadeUp 0.65s ease-out both;
+}
+
+.hero-delay-1 { animation-delay: 0.12s; }
+.hero-delay-2 { animation-delay: 0.24s; }
+.hero-delay-3 { animation-delay: 0.36s; }
 /* overflow handling */
 @media (max-width: 768px) {
   .hero {

@@ -183,6 +183,14 @@ if (raiseQueryForm) {
 
       closeQueryModal();
       await loadSupportTickets();
+      await window.LendKaro?.createNotification({
+        category: 'important',
+        source: 'Support',
+        icon_type: 'mint',
+        message: `Support ticket raised: "${subject}"`,
+        sub_text: `${category} • Status: Open`,
+        link_url: 'support.html'
+      });
       window.LendKaro?.showToast('Support ticket raised successfully');
     } catch (err) {
       console.error('Failed to submit ticket:', err);

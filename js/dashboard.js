@@ -2,13 +2,27 @@ const lenderBtn = document.getElementById("switchLenderBtn");
 const borrowerBtn = document.getElementById("switchBorrowerBtn");
 const lenderCtaBtn = document.getElementById("lenderCtaBtn");
 const borrowerCtaBtn = document.getElementById("borrowerCtaBtn");
+const dashTitle = document.getElementById("dashTitle");
 const dashSubtitle = document.getElementById("dashSubtitle");
 
 const lenderView = document.getElementById("lenderView");
 const borrowerView = document.getElementById("borrowerView");
 
-function applyDashboardRole(role) {
-  const isBorrower = role === "borrower";
+const DASH_CACHE_KEY = "lendkaro_user_cache";
+let dashUserId = null;
+let manualRoleOverride = false;
+
+function setGreeting(fullName) {
+  if (!dashTitle) return;
+  const firstName = (fullName || "").trim().split(/\s+/)[0];
+  dashTitle.innerHTML = firstName
+    ? `Welcome back, <span class="dash-user-name">${firstName.replace(/</g, "&lt;")}</span>`
+    : "Welcome back";
+}
+
+async function applyDashboardRole(role, persistToDb = false) {
+  const normalizedRole = String(role || "lender").toLowerCase() === "borrower" ? "borrower" : "lender";
+  const isBorrower = normalizedRole === "borrower";
 
   lenderView.classList.toggle("hidden", isBorrower);
   borrowerView.classList.toggle("hidden", !isBorrower);
@@ -25,14 +39,85 @@ function applyDashboardRole(role) {
     ? "Monitor your active loans, collateral health, and upcoming repayment dues"
     : "Track your active loans, upcoming Sepolia escrow payouts, and portfolio yield";
 
-  window.LendKaro.setRole(role);
+  window.LendKaro.setRole(normalizedRole);
+
+  if (persistToDb) {
+    manualRoleOverride = true;
+
+    try {
+      const cached = JSON.parse(localStorage.getItem(DASH_CACHE_KEY)) || {};
+      cached.role = normalizedRole;
+      localStorage.setItem(DASH_CACHE_KEY, JSON.stringify(cached));
+    } catch (e) {}
+
+    if (typeof supabaseClient !== "undefined") {
+      // Agar dashUserId abhi load nahi hua toh turant session se nikalo
+      if (!dashUserId) {
+        const { data: { session } } = await supabaseClient.auth.getSession();
+        dashUserId = session?.user?.id || null;
+      }
+
+      if (dashUserId) {
+        const { error } = await supabaseClient
+          .from("profiles")
+          .update({ role: normalizedRole })
+          .eq("id", dashUserId);
+
+        if (error) {
+          console.error("Failed to sync role:", error);
+          window.LendKaro?.showToast("Role save failed: " + error.message, "error");
+        } else {
+          window.LendKaro?.showToast(
+            isBorrower ? "Switched to Borrower View" : "Switched to Lender View"
+          );
+        }
+      }
+    }
+  }
 }
 
-borrowerBtn.addEventListener("click", () => applyDashboardRole("borrower"));
-lenderBtn.addEventListener("click", () => applyDashboardRole("lender"));
+borrowerBtn.addEventListener("click", () => applyDashboardRole("borrower", true));
+lenderBtn.addEventListener("click", () => applyDashboardRole("lender", true));
 
-// Restore role on reload
-applyDashboardRole(window.LendKaro.getRole());
+lenderCtaBtn?.addEventListener("click", () => {
+  window.location.href = "marketplace.html";
+});
+
+// 1. Instant Paint from cache
+try {
+  const cached = JSON.parse(localStorage.getItem(DASH_CACHE_KEY));
+  if (cached?.full_name) setGreeting(cached.full_name);
+  applyDashboardRole(cached?.role || window.LendKaro.getRole(), false);
+} catch (e) {
+  applyDashboardRole(window.LendKaro.getRole(), false);
+}
+
+// 2. Sync fresh name & role from Supabase
+async function syncDashboardUser() {
+  if (typeof supabaseClient === "undefined") return;
+
+  const { data: { session } } = await supabaseClient.auth.getSession();
+  if (!session?.user) return;
+
+  dashUserId = session.user.id;
+
+  const { data: profile, error } = await supabaseClient
+    .from("profiles")
+    .select("full_name, role")
+    .eq("id", dashUserId)
+    .single();
+
+  if (error || !profile) return;
+
+  setGreeting(profile.full_name);
+
+  // Sirf tab DB role apply karo jab user ne abhi manually click na kiya ho
+  if (!manualRoleOverride && profile.role) {
+    applyDashboardRole(profile.role, false);
+  }
+}
+
+document.addEventListener("DOMContentLoaded", syncDashboardUser);
 
 // Pending / Active / Rejected Tabs Logic
 function setupTabs(viewBox) {  //funtion change ui for lender and borrower

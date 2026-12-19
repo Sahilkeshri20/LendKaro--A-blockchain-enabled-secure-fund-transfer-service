@@ -80,52 +80,143 @@ function initNavbarDropdowns() {
   });
 }
 
-// 3. Notification Panel Logic (Single Source of Truth + Event Delegation)
+// 3. Notification Panel Logic (Live Supabase Sync)
 function initNotifications() {
   const popover = document.getElementById('notifPopover');
   if (!popover) return;
 
   const feed = document.getElementById('notifFeed');
-  const emptyState = document.getElementById('notifEmptyState');
   const badge = document.getElementById('notifBadge');
   const badgeCount = document.getElementById('notifCount');
   const tabs = popover.querySelectorAll('.notif-tab');
+  const markAllReadBtn = document.getElementById('markAllReadBtn');
+  const clearAllNotifBtn = document.getElementById('clearAllNotifBtn');
 
+  let notifUserId = null;
+  let allNotifications = [];
   let activeTab = 'all';
 
-  const syncNotifications = () => {
-    const cards = [...feed.querySelectorAll('.notif-card')];
+  // Helpers
+  const escapeHtml = (str) =>
+    String(str || '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+
+  const formatTimeAgo = (isoStr) => {
+    if (!isoStr) return '';
+    const diffSec = Math.max(0, Math.floor((Date.now() - new Date(isoStr).getTime()) / 1000));
+    if (diffSec < 60) return 'Just now';
+    const diffMin = Math.floor(diffSec / 60);
+    if (diffMin < 60) return `${diffMin}m ago`;
+    const diffHr = Math.floor(diffMin / 60);
+    if (diffHr < 24) return `${diffHr}h ago`;
+    return `${Math.floor(diffHr / 24)}d ago`;
+  };
+
+  const getIconMeta = (item) => {
+    if (item.icon_type === 'amber') return { cls: 'amber', sym: '!' };
+    if (item.category === 'offers') return { cls: 'mint', sym: '%' };
+    return { cls: 'mint', sym: '✓' };
+  };
+
+  // UI Sync (Badge + Tab Counters + Cards)
+  const renderNotifications = () => {
     const counts = {
-      all: cards.length,
-      important: cards.filter((c) => c.dataset.category === 'important').length,
-      offers: cards.filter((c) => c.dataset.category === 'offers').length
+      all: allNotifications.length,
+      important: allNotifications.filter((n) => n.category === 'important').length,
+      offers: allNotifications.filter((n) => n.category === 'offers').length
     };
 
-    // Tab counters update
     tabs.forEach((tab) => {
       const countEl = tab.querySelector('.notif-tab-count');
       if (countEl) countEl.textContent = counts[tab.dataset.tab] ?? 0;
     });
 
-    const unreadCount = cards.filter((c) => c.classList.contains('unread')).length;
-    if (unreadCount === 0) {
-      badge.setAttribute('data-open', 'false');
-    } else {
-      badge.setAttribute('data-open', 'true');
-      badgeCount.textContent = unreadCount > 9 ? '9+' : unreadCount;
+    const unreadCount = allNotifications.filter((n) => !n.is_read).length;
+    if (badge && badgeCount) {
+      if (unreadCount === 0) {
+        badge.setAttribute('data-open', 'false');
+      } else {
+        badge.setAttribute('data-open', 'true');
+        badgeCount.textContent = unreadCount > 9 ? '9+' : String(unreadCount);
+      }
     }
 
-    // Active tab ke hisaab se cards show/hide
-    let visibleCount = 0;
-    cards.forEach((card) => {
-      const match = activeTab === 'all' || card.dataset.category === activeTab;
-      card.classList.toggle('hidden', !match);
-      if (match) visibleCount++;
-    });
+    const visible =
+      activeTab === 'all'
+        ? allNotifications
+        : allNotifications.filter((n) => n.category === activeTab);
 
-    if (emptyState) {
-      emptyState.classList.toggle('hidden', visibleCount > 0);
+    if (visible.length === 0) {
+      feed.innerHTML = `
+        <div class="notif-empty" id="notifEmptyState">
+          All caught up! No new notifications.
+        </div>
+      `;
+      return;
     }
+
+    feed.innerHTML = visible
+      .map((item) => {
+        const icon = getIconMeta(item);
+        let subBoxHtml = '';
+
+        if (item.sub_text && item.link_url) {
+          subBoxHtml = `
+            <a href="${escapeHtml(item.link_url)}" class="notif-subbox">
+              <span>${escapeHtml(item.sub_text)}</span>
+              <span class="notif-arrow">›</span>
+            </a>
+          `;
+        } else if (item.sub_text) {
+          subBoxHtml = `
+            <div class="notif-subbox">
+              <span class="notif-subbox-strong">${escapeHtml(item.sub_text)}</span>
+            </div>
+          `;
+        }
+
+        return `
+          <article class="notif-card ${item.is_read ? '' : 'unread'}" data-id="${item.id}" data-category="${escapeHtml(item.category)}">
+            <div class="notif-card-top">
+              <div class="notif-icon ${icon.cls}" aria-hidden="true">${icon.sym}</div>
+              <p class="notif-text">${escapeHtml(item.message)}</p>
+              <div class="notif-meta">
+                <span class="notif-source">${escapeHtml(item.source || 'System')}</span>
+                <span class="notif-time">${formatTimeAgo(item.created_at)}</span>
+              </div>
+            </div>
+            ${subBoxHtml}
+          </article>
+        `;
+      })
+      .join('');
+  };
+
+  // Load from Supabase
+  const loadNotifications = async () => {
+    if (typeof supabaseClient === 'undefined') return;
+
+    const { data: { session } } = await supabaseClient.auth.getSession();
+    if (!session || !session.user) return;
+
+    notifUserId = session.user.id;
+
+    const { data, error } = await supabaseClient
+      .from('notifications')
+      .select('id, category, source, icon_type, message, sub_text, link_url, is_read, created_at')
+      .order('created_at', { ascending: false })
+      .limit(30);
+
+    if (error) {
+      console.error('Failed to load notifications:', error);
+      return;
+    }
+
+    allNotifications = data || [];
+    renderNotifications();
   };
 
   // Tab switch
@@ -136,52 +227,113 @@ function initNotifications() {
         t.classList.toggle('active', t === tab);
         t.setAttribute('aria-selected', String(t === tab));
       });
-      syncNotifications();
+      renderNotifications();
     });
   });
 
-  // Event Delegation: Card buttons (Decline / Confirm Lock) aur Read state
-  feed.addEventListener('click', (e) => {
-    const card = e.target.closest('.notif-card');
-    if (!card) return;
+  // Single card click -> mark as read in UI + DB
+  feed.addEventListener('click', async (e) => {
+    const card = e.target.closest('.notif-card.unread');
+    if (!card || !notifUserId) return;
 
-    const btn = e.target.closest('button');
-    if (btn) {
-      const action = btn.textContent.trim();
-      card.classList.remove('unread');
-      card.querySelector('.notif-actions')?.remove();
-      window.LendKaro.showToast(
-        action === 'Confirm Lock'
-          ? 'Escrow lock confirmed for #MK-108'
-          : 'Request declined',
-        action === 'Confirm Lock' ? 'success' : 'warn'
-      );
-      syncNotifications();
-      return;
-    }
+    const notifId = card.dataset.id;
+    const item = allNotifications.find((n) => n.id === notifId);
+    if (!item) return;
 
-    // Normal card click -> mark single card as read
-    if (card.classList.contains('unread')) {
-      card.classList.remove('unread');
-      syncNotifications();
-    }
+    item.is_read = true;
+    renderNotifications();
+
+    const { error } = await supabaseClient
+      .from('notifications')
+      .update({ is_read: true })
+      .eq('id', notifId)
+      .eq('user_id', notifUserId);
+
+    if (error) console.error('Failed to mark notification read:', error);
   });
 
   // Footer: Mark all as read
-  document.getElementById('markAllReadBtn')?.addEventListener('click', () => {
-    feed.querySelectorAll('.notif-card.unread').forEach((c) => c.classList.remove('unread'));
-    syncNotifications();
+  markAllReadBtn?.addEventListener('click', async () => {
+    if (!notifUserId || !allNotifications.some((n) => !n.is_read)) return;
+
+    allNotifications.forEach((n) => { n.is_read = true; });
+    renderNotifications();
+
+    const { error } = await supabaseClient
+      .from('notifications')
+      .update({ is_read: true })
+      .eq('user_id', notifUserId)
+      .eq('is_read', false);
+
+    if (error) {
+      console.error('Failed to mark all read:', error);
+      await loadNotifications();
+      return;
+    }
+
     window.LendKaro.showToast('All notifications marked as read');
   });
 
   // Footer: Clear all
-  document.getElementById('clearAllNotifBtn')?.addEventListener('click', () => {
-    feed.querySelectorAll('.notif-card').forEach((c) => c.remove());
-    syncNotifications();
+  clearAllNotifBtn?.addEventListener('click', async () => {
+    if (!notifUserId || allNotifications.length === 0) return;
+
+    const { error } = await supabaseClient
+      .from('notifications')
+      .delete()
+      .eq('user_id', notifUserId);
+
+    if (error) {
+      console.error('Failed to clear notifications:', error);
+      window.LendKaro.showToast('Could not clear notifications', 'error');
+      return;
+    }
+
+    allNotifications = [];
+    renderNotifications();
     window.LendKaro.showToast('Notifications cleared', 'warn');
   });
 
-  syncNotifications();
+  // Shared helper: kisi bhi page se nayi live notification insert karne ke liye
+  window.LendKaro.refreshNotifications = loadNotifications;
+  window.LendKaro.createNotification = async ({
+    category = 'important',
+    source = 'System',
+    icon_type = 'mint',
+    message,
+    sub_text = null,
+    link_url = null
+  }) => {
+    if (!message || typeof supabaseClient === 'undefined') return;
+
+    let uid = notifUserId;
+    if (!uid) {
+      const { data: { session } } = await supabaseClient.auth.getSession();
+      uid = session?.user?.id || null;
+    }
+    if (!uid) return;
+
+    const { error } = await supabaseClient.from('notifications').insert({
+      user_id: uid,
+      category,
+      source,
+      icon_type,
+      message,
+      sub_text,
+      link_url
+    });
+
+    if (error) {
+      console.error('Failed to create notification:', error);
+      return;
+    }
+
+    await loadNotifications();
+  };
+
+  // Hardcoded HTML dummy cards turant clear karke Supabase se real data load karo
+  renderNotifications();
+  loadNotifications();
 }
 
 // 4. Shared Logout Handler (Navbar & Profile dono buttons ke liye)

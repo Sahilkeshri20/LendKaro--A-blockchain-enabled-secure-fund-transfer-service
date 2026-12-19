@@ -487,6 +487,67 @@
       </section>
     </div>
   </main>
+  <!-- Create Loan Offer Modal -->
+<div class="lk-modal-overlay" id="createOfferModal" hidden>
+  <div class="lk-modal-card" role="dialog" aria-modal="true" aria-labelledby="createOfferTitle">
+    <div class="lk-modal-header">
+      <h3 id="createOfferTitle">Create Loan Offer</h3>
+      <button type="button" class="lk-modal-close" id="closeOfferModalBtn" aria-label="Close">&times;</button>
+    </div>
+
+    <form id="createOfferForm" novalidate>
+      <div class="lk-form-row">
+        <div class="lk-form-group">
+          <label for="offerAmount">Loan Amount (ETH)</label>
+          <input type="number" id="offerAmount" step="0.05" min="0.05" placeholder="e.g., 1.00" required />
+        </div>
+
+        <div class="lk-form-group">
+          <label for="offerApr">Interest Rate (% APR)</label>
+          <input type="number" id="offerApr" step="0.1" min="0" max="50" placeholder="e.g., 7.5" required />
+        </div>
+      </div>
+
+      <div class="lk-form-row">
+        <div class="lk-form-group">
+          <label for="offerDuration">Duration</label>
+          <select id="offerDuration">
+            <option value="15">15 Days</option>
+            <option value="30" selected>30 Days</option>
+            <option value="60">60 Days</option>
+            <option value="90">90 Days</option>
+          </select>
+        </div>
+
+        <div class="lk-form-group">
+          <label for="offerCollateral">Collateral Required</label>
+          <select id="offerCollateral">
+            <option value="125">125% ETH</option>
+            <option value="150" selected>150% ETH</option>
+            <option value="175">175% ETH</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="lk-form-group">
+        <label for="offerMinScore">Minimum Trust Score (0–100)</label>
+        <input type="number" id="offerMinScore" min="0" max="100" value="70" required />
+      </div>
+
+      <div class="lk-form-group">
+        <label for="offerNotes">Terms / Notes (Optional)</label>
+        <textarea id="offerNotes" rows="2" placeholder="e.g., Instant escrow release, flexible early repayment"></textarea>
+      </div>
+
+      <p class="lk-form-error" id="createOfferError"></p>
+
+      <div class="lk-modal-actions">
+        <button type="button" class="lk-btn-secondary" id="cancelOfferModalBtn">Cancel</button>
+        <button type="submit" class="lk-btn-primary" id="publishOfferBtn">Publish Offer</button>
+      </div>
+    </form>
+  </div>
+</div>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="js/supabase.js"></script>
   <script src="js/global.js"></script>

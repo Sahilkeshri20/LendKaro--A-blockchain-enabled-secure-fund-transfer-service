@@ -1,26 +1,11 @@
-// Task 1: DOM Elements & Inline Error Helper
 const loginForm = document.getElementById('loginForm');
 const loginEmail = document.getElementById('loginEmail');
 const loginPassword = document.getElementById('loginPassword');
 const loginBtn = document.getElementById('loginBtn');
 const loginError = document.getElementById('loginError');
 
-// Role Switcher (Borrower / Lender)
-let selectedRole = 'borrower';
-const roleButtons = document.querySelectorAll('.role-btn');
+const CACHE_KEY = 'lendkaro_user_cache';
 
-roleButtons.forEach(function (btn) {
-  btn.addEventListener('click', function () {
-    roleButtons.forEach((b) => {
-      b.classList.remove('active');
-      b.setAttribute('aria-selected', 'false');
-    });
-
-    btn.classList.add('active');
-    btn.setAttribute('aria-selected', 'true');
-    selectedRole = btn.dataset.role;
-  });
-});
 function showError(msg) {
   if (loginError) {
     loginError.textContent = msg;
@@ -37,10 +22,9 @@ function clearError() {
   }
 }
 
-// Auto-Redirect 
+// Auto-Redirect if already logged in
 async function checkExistingSession() {
   const { data: { session } } = await supabaseClient.auth.getSession();
-
   if (session && session.user) {
     window.location.href = 'dashboard.html';
   }
@@ -48,7 +32,7 @@ async function checkExistingSession() {
 
 checkExistingSession();
 
-//  Form Submit -> Supabase Auth -> Dashboard
+// Form Submit -> Supabase Auth -> Fetch Saved Profile Role -> Dashboard
 loginForm.addEventListener('submit', async function (e) {
   e.preventDefault();
   clearError();
@@ -66,17 +50,33 @@ loginForm.addEventListener('submit', async function (e) {
   loginBtn.textContent = 'Logging in...';
 
   try {
-    const { error: authError } = await supabaseClient.auth.signInWithPassword({
+    const { data: authData, error: authError } = await supabaseClient.auth.signInWithPassword({
       email: email,
       password: password
     });
 
     if (authError) throw authError;
 
-    // dashboard redirect
-    localStorage.setItem('lendkaro_role', selectedRole);
-    window.location.href = 'dashboard.html';
+    // Purana cache clear karke is user ka asli profile & role fetch karo
+    localStorage.removeItem(CACHE_KEY);
+    localStorage.removeItem('lendkaro_role');
 
+    const { data: profile } = await supabaseClient
+      .from('profiles')
+      .select('id, full_name, email, dob, role, wallet_address, gov_id_path')
+      .eq('id', authData.user.id)
+      .single();
+
+    if (profile) {
+      const normalizedRole = String(profile.role || 'lender').toLowerCase() === 'borrower'
+        ? 'borrower'
+        : 'lender';
+      profile.role = normalizedRole;
+      localStorage.setItem(CACHE_KEY, JSON.stringify(profile));
+      localStorage.setItem('lendkaro_role', normalizedRole);
+    }
+
+    window.location.href = 'dashboard.html';
   } catch (err) {
     console.error('Login failed:', err);
     showError(err.message || 'Invalid email or password.');

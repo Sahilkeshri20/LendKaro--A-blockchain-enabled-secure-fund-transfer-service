@@ -24,7 +24,9 @@
   color: var(--text-main, #1E293B);
   letter-spacing: -0.01em;
 }
-
+.dash-user-name {
+  color: var(--primary-hover, #00B386);
+}
 .dash-subtitle {
   margin-top: 4px;
   font-size: 13px;
