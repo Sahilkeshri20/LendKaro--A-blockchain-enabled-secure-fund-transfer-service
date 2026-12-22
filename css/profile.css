@@ -91,9 +91,7 @@
   color: var(--text-main, #1E293B);
 }
 
-/* 
-   Left Column: Identity Card
- */
+/*  Left Column: Identity Card */
 
 .identity-card {
   display: flex;
@@ -249,9 +247,7 @@
   border-color: #FCA5A5;
 }
 
-/* 
-   Left Column: Account Verification Card
- */
+/*Left Column: Account Verification Card */
 
 .verify-item {
   display: flex;
@@ -268,7 +264,7 @@
   padding-bottom: 0;
 }
 
-.verify-item + .verify-item {
+.verify-item+.verify-item {
   border-top: 1px solid var(--bg-subtle, #F1F5F9);
 }
 
@@ -320,9 +316,7 @@
   font-size: 12px;
 }
 
-/* 
-   Right Column: Personal Details (2x2 Grid)
- */
+/* Right Column: Personal Details (2x2 Grid) */
 
 .details-grid {
   display: grid;
@@ -366,9 +360,7 @@
   font-size: 12.5px;
 }
 
-/* 
-   Right Column: Balance & Next Due (2 Cards)
-*/
+/* Right Column: Balance & Next Due (2 Cards) */
 
 .summary-row {
   display: grid;
@@ -436,9 +428,7 @@
   font-size: 12px;
 }
 
-/* 
-   Right Column: Offers Availed Table
- */
+/* Right Column: Offers Availed Table */
 
 .offers-table-wrap {
   overflow-x: auto;
@@ -493,9 +483,7 @@
   color: var(--text-main, #1E293B);
 }
 
-/* 
-   Responsive Breakpoints
- */
+/* Responsive Breakpoints */
 
 @media (max-width: 1024px) {
   .profile-grid {
@@ -504,6 +492,7 @@
 }
 
 @media (max-width: 640px) {
+
   .details-grid,
   .summary-row {
     grid-template-columns: 1fr;
@@ -513,9 +502,8 @@
     flex-wrap: wrap;
   }
 }
-/* =========================================
-   Profile Modals (Edit Profile & Password)
-   ========================================= */
+
+/* Profile Modals (Edit Profile & Password) */
 .lk-modal-overlay {
   position: fixed;
   inset: 0;

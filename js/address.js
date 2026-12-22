@@ -1,7 +1,6 @@
 const crypto = require('crypto');
 const ALPHABET = '123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz';
 
-// Apna 40-hex PKH yahan paste karo
 const pkh = '3168211a57b71221ea82f4cf0d233f7e9423966b';
 
 // 1. Version byte '00' aage jodo (21 bytes)

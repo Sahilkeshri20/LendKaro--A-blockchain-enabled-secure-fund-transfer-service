@@ -48,10 +48,9 @@ async function applyDashboardRole(role, persistToDb = false) {
       const cached = JSON.parse(localStorage.getItem(DASH_CACHE_KEY)) || {};
       cached.role = normalizedRole;
       localStorage.setItem(DASH_CACHE_KEY, JSON.stringify(cached));
-    } catch (e) {}
+    } catch (e) { }
 
     if (typeof supabaseClient !== "undefined") {
-      // Agar dashUserId abhi load nahi hua toh turant session se nikalo
       if (!dashUserId) {
         const { data: { session } } = await supabaseClient.auth.getSession();
         dashUserId = session?.user?.id || null;
@@ -111,7 +110,6 @@ async function syncDashboardUser() {
 
   setGreeting(profile.full_name);
 
-  // Sirf tab DB role apply karo jab user ne abhi manually click na kiya ho
   if (!manualRoleOverride && profile.role) {
     applyDashboardRole(profile.role, false);
   }
@@ -121,30 +119,30 @@ document.addEventListener("DOMContentLoaded", syncDashboardUser);
 
 // Pending / Active / Rejected Tabs Logic
 function setupTabs(viewBox) {  //funtion change ui for lender and borrower
-    const tabs = viewBox.querySelectorAll('.req-tab');
-    const panels = viewBox.querySelectorAll('.req-list');
+  const tabs = viewBox.querySelectorAll('.req-tab');
+  const panels = viewBox.querySelectorAll('.req-list');
 
-    tabs.forEach(function (clickedTab) {  // funtion for pending/active/rejected ui 
-        clickedTab.addEventListener('click', function () {
-            tabs.forEach(function (t) {   //remove all ,
-                t.classList.remove('active');
-                t.setAttribute('aria-selected', 'false');
-            });
-            clickedTab.classList.add('active');  //then set one
-            clickedTab.setAttribute('aria-selected', 'true');
+  tabs.forEach(function (clickedTab) {  // funtion for pending/active/rejected ui 
+    clickedTab.addEventListener('click', function () {
+      tabs.forEach(function (t) {   //remove all ,
+        t.classList.remove('active');
+        t.setAttribute('aria-selected', 'false');
+      });
+      clickedTab.classList.add('active');  //then set one
+      clickedTab.setAttribute('aria-selected', 'true');
 
-            panels.forEach(function (panel) {
-                panel.classList.add('hidden');
-            });
+      panels.forEach(function (panel) {
+        panel.classList.add('hidden');
+      });
 
-            const targetId = clickedTab.dataset.target;
-            const targetPanel = document.getElementById(targetId);
+      const targetId = clickedTab.dataset.target;
+      const targetPanel = document.getElementById(targetId);
 
-            if (targetPanel) {
-                targetPanel.classList.remove('hidden');
-            }
-        });
+      if (targetPanel) {
+        targetPanel.classList.remove('hidden');
+      }
     });
+  });
 }
 
 setupTabs(lenderView);
@@ -153,16 +151,16 @@ setupTabs(borrowerView);
 // Tab Counts Auto-Sync Helper
 
 function updateTabCounts(viewBox) {
-    const tabs = viewBox.querySelectorAll('.req-tab');
+  const tabs = viewBox.querySelectorAll('.req-tab');
 
-    tabs.forEach(function (tab) {
-        const panel = document.getElementById(tab.dataset.target);
-        const countBadge = tab.querySelector('.req-tab-count');
+  tabs.forEach(function (tab) {
+    const panel = document.getElementById(tab.dataset.target);
+    const countBadge = tab.querySelector('.req-tab-count');
 
-        if (panel && countBadge) {
-            countBadge.textContent = panel.querySelectorAll('.req-item').length;
-        }
-    });
+    if (panel && countBadge) {
+      countBadge.textContent = panel.querySelectorAll('.req-item').length;
+    }
+  });
 }
 
 updateTabCounts(lenderView);
@@ -175,25 +173,25 @@ const lenderActive = document.getElementById('lenderActive');
 const lenderRejected = document.getElementById('lenderRejected');
 
 lenderPending.addEventListener('click', function (e) {
-    const clickedBtn = e.target.closest('button');
-    if (!clickedBtn) return; // Agar button ke bahar khaali jagah click hua toh ruk jao
+  const clickedBtn = e.target.closest('button');
+  if (!clickedBtn) return; // Agar button ke bahar khaali jagah click hua toh ruk jao
 
-    const card = clickedBtn.closest('.req-item');
-    const rightBox = card.querySelector('.req-right');
-    const wallet = card.querySelector('.req-wallet').textContent;
+  const card = clickedBtn.closest('.req-item');
+  const rightBox = card.querySelector('.req-right');
+  const wallet = card.querySelector('.req-wallet').textContent;
 
-    // Case 1: APPROVE button clicked
-    if (clickedBtn.classList.contains('btn-primary')) {
-        rightBox.innerHTML = '<span class="d-pill mint">Approved</span>';
-        lenderActive.prepend(card);
-        updateTabCounts(lenderView);
-        window.LendKaro.showToast('Approved loan for ' + wallet, 'success');
-    }
-    // Case 2: REJECT button clicked
-    else if (clickedBtn.classList.contains('btn-danger-soft')) {
-        rightBox.innerHTML = '<span class="d-pill gray">Rejected</span>';
-        lenderRejected.prepend(card);
-        updateTabCounts(lenderView);
-        window.LendKaro.showToast('Rejected request from ' + wallet, 'warn');
-    }
+  // Case 1: APPROVE button clicked
+  if (clickedBtn.classList.contains('btn-primary')) {
+    rightBox.innerHTML = '<span class="d-pill mint">Approved</span>';
+    lenderActive.prepend(card);
+    updateTabCounts(lenderView);
+    window.LendKaro.showToast('Approved loan for ' + wallet, 'success');
+  }
+  // Case 2: REJECT button clicked
+  else if (clickedBtn.classList.contains('btn-danger-soft')) {
+    rightBox.innerHTML = '<span class="d-pill gray">Rejected</span>';
+    lenderRejected.prepend(card);
+    updateTabCounts(lenderView);
+    window.LendKaro.showToast('Rejected request from ' + wallet, 'warn');
+  }
 });

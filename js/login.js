@@ -57,7 +57,6 @@ loginForm.addEventListener('submit', async function (e) {
 
     if (authError) throw authError;
 
-    // Purana cache clear karke is user ka asli profile & role fetch karo
     localStorage.removeItem(CACHE_KEY);
     localStorage.removeItem('lendkaro_role');
 

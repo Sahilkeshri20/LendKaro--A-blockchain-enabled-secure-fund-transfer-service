@@ -24,9 +24,11 @@
   color: var(--text-main, #1E293B);
   letter-spacing: -0.01em;
 }
+
 .dash-user-name {
   color: var(--primary-hover, #00B386);
 }
+
 .dash-subtitle {
   margin-top: 4px;
   font-size: 13px;
@@ -430,21 +432,17 @@
 
 /* Lender Portfolio Donut: 72.6% Lent | 14.8% Wallet | 6.1% Interest | 6.5% Pending */
 .donut-ring.lender-donut {
-  background: conic-gradient(
-    #00D09C 0% 72.6%,
-    #94A3B8 72.6% 87.4%,
-    #059669 87.4% 93.5%,
-    #F59E0B 93.5% 100%
-  );
+  background: conic-gradient(#00D09C 0% 72.6%,
+      #94A3B8 72.6% 87.4%,
+      #059669 87.4% 93.5%,
+      #F59E0B 93.5% 100%);
 }
 
 /* Borrower Repayment Donut: 34.9% Repaid | 58.1% Remaining | 7.0% Interest */
 .donut-ring.borrower-donut {
-  background: conic-gradient(
-    #00D09C 0% 34.9%,
-    #334155 34.9% 93%,
-    #F59E0B 93% 100%
-  );
+  background: conic-gradient(#00D09C 0% 34.9%,
+      #334155 34.9% 93%,
+      #F59E0B 93% 100%);
 }
 
 .donut-hole {
@@ -503,11 +501,25 @@
   flex-shrink: 0;
 }
 
-.dot-mint { background-color: #00D09C; }
-.dot-emerald { background-color: #059669; }
-.dot-slate { background-color: #94A3B8; }
-.dot-dark { background-color: #334155; }
-.dot-amber { background-color: #F59E0B; }
+.dot-mint {
+  background-color: #00D09C;
+}
+
+.dot-emerald {
+  background-color: #059669;
+}
+
+.dot-slate {
+  background-color: #94A3B8;
+}
+
+.dot-dark {
+  background-color: #334155;
+}
+
+.dot-amber {
+  background-color: #F59E0B;
+}
 
 .legend-val {
   font-weight: 600;

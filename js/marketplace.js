@@ -1,6 +1,4 @@
-// =========================================
 // Marketplace State & Helpers
-// =========================================
 const USER_TRUST_SCORE = 82;
 
 let currentUserId = null;
@@ -37,9 +35,7 @@ function formatOfferId(num) {
   return '#MK-' + (100 + Number(num || 0));
 }
 
-// =========================================
 // Filter, Sort & Render Offers
-// =========================================
 function getFilteredOffers() {
   let list = allOffers.filter((offer) => {
     const amt = Number(offer.amount_eth);
@@ -133,8 +129,8 @@ function renderOffers() {
       <div class="card mp-empty-state">
         <h3>No matching loan offers found</h3>
         <p>${allOffers.length === 0
-          ? 'No offers have been listed yet. Click "+ Create Loan Offer" to list the first one!'
-          : 'Try adjusting your filters or click Reset to view all available offers.'}</p>
+        ? 'No offers have been listed yet. Click "+ Create Loan Offer" to list the first one!'
+        : 'Try adjusting your filters or click Reset to view all available offers.'}</p>
       </div>
     `;
     return;
@@ -197,9 +193,7 @@ function renderOffers() {
   }).join('');
 }
 
-// =========================================
 // Fetch Live Offers from Supabase
-// =========================================
 async function loadMarketplaceOffers() {
   if (typeof supabaseClient === 'undefined') return;
 
@@ -231,9 +225,7 @@ async function loadMarketplaceOffers() {
   renderOffers();
 }
 
-// =========================================
 // Filter, Sort & Card Action Listeners
-// =========================================
 function syncChipUI() {
   document.querySelectorAll('.chip-grid').forEach((groupEl) => {
     const group = groupEl.dataset.filterGroup;
@@ -245,7 +237,6 @@ function syncChipUI() {
 }
 
 function initMarketplaceControls() {
-  // Default: hardcoded narrow chips clear karo taaki saare live offers dikhein
   syncChipUI();
 
   // Filter chips (click active chip again to deselect)

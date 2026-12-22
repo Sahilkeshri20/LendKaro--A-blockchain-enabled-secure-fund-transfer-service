@@ -1,13 +1,11 @@
-/*
-   LendKaro — Loan Marketplace Page
- */
+/* LendKaro — Loan Marketplace Page */
 
 .mp-page {
   padding-top: 32px;
   padding-bottom: 56px;
 }
 
-/* 1. Top Page Header */
+/*  Top Page Header */
 .page-header {
   display: flex;
   justify-content: space-between;
@@ -34,7 +32,7 @@
   white-space: nowrap;
 }
 
-/* 2. Main 2-Column Grid (300px sidebar + 24px gap + 956px content = 1280px) */
+/*  Main 2-Column Grid (300px sidebar + 24px gap + 956px content = 1280px) */
 .mp-layout {
   display: grid;
   grid-template-columns: 300px minmax(0, 1fr);
@@ -428,9 +426,8 @@
   height: 38px;
   font-size: 13px;
 }
-/* =========================================
-   Dynamic Marketplace States & Own Offer
-   ========================================= */
+
+/* Dynamic Marketplace States & Own Offer */
 .mp-empty-state {
   grid-column: 1 / -1;
   text-align: center;
@@ -468,9 +465,8 @@
 .btn-danger-outline:hover {
   background: #ffe4e6;
 }
-/* =========================================
-   Create Loan Offer Modal
-   ========================================= */
+
+/* Create Loan Offer Modal */
 .lk-modal-overlay {
   position: fixed;
   inset: 0;
@@ -604,6 +600,7 @@
     grid-template-columns: 1fr;
   }
 }
+
 /*  RESPONSIVE  */
 @media (max-width: 1100px) {
   .offers-grid {

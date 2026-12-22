@@ -1,8 +1,6 @@
 let currentUserId = null;
 
-// =========================================
 // Formatting Helpers
-// =========================================
 function formatTicketId(num) {
   return '#LK-' + (1000 + Number(num));
 }
@@ -32,9 +30,7 @@ function getStatusClass(status) {
   return 'status-open';
 }
 
-// =========================================
 // Render Tickets into Table
-// =========================================
 function renderTickets(tickets) {
   const tbody = document.getElementById('supportTicketsBody');
   const countPill = document.getElementById('ticketCountPill');
@@ -73,9 +69,7 @@ function renderTickets(tickets) {
   }).join('');
 }
 
-// =========================================
 // Fetch User's Tickets from Supabase
-// =========================================
 async function loadSupportTickets() {
   const { data: { session } } = await supabaseClient.auth.getSession();
   if (!session || !session.user) return;
@@ -98,9 +92,7 @@ async function loadSupportTickets() {
 
 document.addEventListener('DOMContentLoaded', loadSupportTickets);
 
-// =========================================
-// Section 3: Raise New Query Modal & Submit
-// =========================================
+//  Raise New Query Modal & Submit
 const raiseQueryBtn = document.getElementById('raiseQueryBtn');
 const raiseQueryModal = document.getElementById('raiseQueryModal');
 const closeQueryModalBtn = document.getElementById('closeQueryModalBtn');

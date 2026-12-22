@@ -1,6 +1,7 @@
 let currentProfile = null;
 const CACHE_KEY = 'lendkaro_user_cache';
-//  Formatting Helpers
+
+// Formatting Helpers
 function getInitials(name) {
   if (!name) return 'LK';
   const parts = name.trim().split(/\s+/);
@@ -26,9 +27,18 @@ function extractFileName(path) {
   return filePart.replace(/^\d+_/, '');
 }
 
-//  UI & Navbar data update
+function getUrlAuthError() {
+  const searchParams = new URLSearchParams(window.location.search);
+  const hashParams = new URLSearchParams(window.location.hash.replace(/^#/, ''));
+  return hashParams.get('error_description') || searchParams.get('error_description') || null;
+}
+
+// =========================================
+// UI & Navbar Sync
+// =========================================
 function updateRoleUI(role) {
-  const isLender = role === 'lender';
+  const normalizedRole = String(role || 'borrower').toLowerCase() === 'lender' ? 'lender' : 'borrower';
+  const isLender = normalizedRole === 'lender';
   const roleLabel = isLender ? 'Lender' : 'Borrower';
 
   document.getElementById('profileRoleBadge').textContent = `Verified ${roleLabel}`;
@@ -38,7 +48,22 @@ function updateRoleUI(role) {
     : 'Switch to Lender';
 
   if (window.LendKaro) {
-    window.LendKaro.setRole(role);
+    window.LendKaro.setRole(normalizedRole);
+  }
+}
+
+function updateEmailVerifyUI(isVerified) {
+  const badge = document.getElementById('emailVerifyBadge');
+  const btn = document.getElementById('verifyEmailBtn');
+
+  if (badge) {
+    badge.textContent = isVerified ? 'Verified ✓' : 'Unverified';
+    badge.classList.toggle('mint', isVerified);
+    badge.classList.toggle('amber', !isVerified);
+  }
+
+  if (btn) {
+    btn.classList.toggle('hidden', isVerified);
   }
 }
 
@@ -50,6 +75,7 @@ function renderProfile(profile) {
   document.getElementById('profileAvatarInitials').textContent = initials;
   document.getElementById('profileDisplayName').textContent = profile.full_name;
   document.getElementById('profileWalletShort').textContent = shortWallet;
+
   const hasWallet = Boolean(profile.wallet_address);
   const copyBtn = document.getElementById('copyWalletBtn');
   const walletDot = document.getElementById('profileWalletShort').previousElementSibling;
@@ -60,9 +86,11 @@ function renderProfile(profile) {
   if (walletDot) {
     walletDot.style.backgroundColor = hasWallet ? '#00D09C' : '#94A3B8';
   }
+
   // Account Verification Card
   document.getElementById('verifyEmailText').textContent = profile.email;
   document.getElementById('verifyKycFile').textContent = extractFileName(profile.gov_id_path);
+  updateEmailVerifyUI(Boolean(profile.email_verified));
 
   // Personal Details Card
   document.getElementById('detailFullName').textContent = profile.full_name;
@@ -88,8 +116,57 @@ function renderProfile(profile) {
   // Role badges & switch button sync
   updateRoleUI(profile.role || 'borrower');
 }
+
+// =========================================
+// Email Verification Return Handler (?verify_email=1)
+// =========================================
+async function handleEmailVerificationReturn(session, profile) {
+  const urlParams = new URLSearchParams(window.location.search);
+  const authError = getUrlAuthError();
+
+  if (authError) {
+    window.LendKaro?.showToast('Verification link expired or invalid. Please try again.', 'error');
+    window.history.replaceState({}, document.title, window.location.pathname);
+    return profile;
+  }
+
+  if (urlParams.get('verify_email') === '1') {
+    if (!profile.email_verified) {
+      const { error } = await supabaseClient
+        .from('profiles')
+        .update({ email_verified: true })
+        .eq('id', session.user.id);
+
+      if (error) {
+        console.error('Failed to mark email verified:', error);
+        window.LendKaro?.showToast('Could not save email verification status', 'error');
+      } else {
+        profile.email_verified = true;
+        window.LendKaro?.showToast('Email verified successfully!');
+
+        // Background bell notification
+        window.LendKaro?.createNotification({
+          category: 'important',
+          source: 'Security',
+          icon_type: 'mint',
+          message: 'Your email address has been verified successfully',
+          sub_text: profile.email,
+          link_url: 'profile.html'
+        });
+      }
+    }
+
+    // URL clean karo taaki reload par dobara trigger na ho
+    window.history.replaceState({}, document.title, window.location.pathname);
+  }
+
+  return profile;
+}
+
+// =========================================
+// Load Profile from Supabase
+// =========================================
 async function loadUserProfile() {
-  //  Active session check (Auth Guard)
   const { data: { session } } = await supabaseClient.auth.getSession();
 
   if (!session || !session.user) {
@@ -97,10 +174,9 @@ async function loadUserProfile() {
     return;
   }
 
-  //  fetch data from supabase
   const { data: profile, error } = await supabaseClient
     .from('profiles')
-    .select('id, full_name, email, dob, role, wallet_address, gov_id_path')
+    .select('id, full_name, email, dob, role, wallet_address, gov_id_path, email_verified')
     .eq('id', session.user.id)
     .single();
 
@@ -109,12 +185,13 @@ async function loadUserProfile() {
     return;
   }
 
-  currentProfile = profile;
-  localStorage.setItem(CACHE_KEY, JSON.stringify(profile));
-  renderProfile(profile);
-  console.log('Loaded Profile:', currentProfile);
-  renderProfile(profile);
+  const finalProfile = await handleEmailVerificationReturn(session, profile);
+
+  currentProfile = finalProfile;
+  localStorage.setItem(CACHE_KEY, JSON.stringify(finalProfile));
+  renderProfile(finalProfile);
 }
+
 // 0ms Instant Paint (cache se, bina network wait kiye)
 try {
   const cachedProfile = JSON.parse(localStorage.getItem(CACHE_KEY));
@@ -125,19 +202,53 @@ try {
 } catch (e) {
   localStorage.removeItem(CACHE_KEY);
 }
-// 0ms Instant Paint 
-try {
-  const cachedProfile = JSON.parse(localStorage.getItem(CACHE_KEY));
-  if (cachedProfile) {
-    currentProfile = cachedProfile;
-    renderProfile(cachedProfile);
-  }
-} catch (e) {
-  localStorage.removeItem(CACHE_KEY);
-}
+
 document.addEventListener('DOMContentLoaded', loadUserProfile);
 
-//  Copy Wallet Address
+// =========================================
+// Verify Email Button (Magic Link Flow)
+// =========================================
+const verifyEmailBtn = document.getElementById('verifyEmailBtn');
+
+if (verifyEmailBtn) {
+  verifyEmailBtn.addEventListener('click', async function () {
+    if (!currentProfile || !currentProfile.email || currentProfile.email_verified) return;
+
+    const redirectUrl = `${window.location.origin}${window.location.pathname}?verify_email=1`;
+
+    verifyEmailBtn.disabled = true;
+    verifyEmailBtn.textContent = 'Sending link...';
+
+    try {
+      const { error } = await supabaseClient.auth.signInWithOtp({
+        email: currentProfile.email,
+        options: {
+          shouldCreateUser: false,
+          emailRedirectTo: redirectUrl
+        }
+      });
+
+      if (error) throw error;
+
+      verifyEmailBtn.textContent = 'Verification Link Sent';
+      window.LendKaro?.showToast('Verification link sent! Check your inbox or spam folder.');
+    } catch (err) {
+      console.error('Verify email error:', err);
+      const msg = (err.message || '').toLowerCase();
+      const friendlyMsg = msg.includes('rate limit')
+        ? 'Email limit reached (2/hr on free tier). Please wait a bit and retry.'
+        : (err.message || 'Could not send verification email.');
+
+      window.LendKaro?.showToast(friendlyMsg, 'error');
+      verifyEmailBtn.disabled = false;
+      verifyEmailBtn.textContent = 'Verify Email';
+    }
+  });
+}
+
+// =========================================
+// Copy Wallet Address
+// =========================================
 const copyWalletBtn = document.getElementById('copyWalletBtn');
 
 if (copyWalletBtn) {
@@ -162,14 +273,17 @@ if (copyWalletBtn) {
   });
 }
 
-//  Live Role Switch (Supabase)
+// =========================================
+// Live Role Switch (Supabase)
+// =========================================
 const switchRoleBtn = document.getElementById('switchRoleBtn');
 
 if (switchRoleBtn) {
   switchRoleBtn.addEventListener('click', async function () {
     if (!currentProfile) return;
 
-    const newRole = currentProfile.role === 'lender' ? 'borrower' : 'lender';
+    const currentRole = String(currentProfile.role || 'borrower').toLowerCase();
+    const newRole = currentRole === 'lender' ? 'borrower' : 'lender';
     switchRoleBtn.disabled = true;
 
     try {
@@ -240,7 +354,6 @@ if (editProfileForm) {
     const updatedName = editFullNameInput.value.trim();
     const updatedDob = editDobInput.value;
 
-    // 1. Validation
     if (updatedName.length < 2) {
       editProfileError.textContent = 'Please enter a valid full name (at least 2 characters).';
       return;
@@ -250,7 +363,6 @@ if (editProfileForm) {
       return;
     }
 
-    // 2. Agar kuch change hi nahi hua toh extra DB call bachao
     if (updatedName === currentProfile.full_name && updatedDob === (currentProfile.dob || '')) {
       closeEditModal();
       return;
@@ -271,7 +383,6 @@ if (editProfileForm) {
 
       if (error) throw error;
 
-      // 3. Local state + cache + poora UI (cards + navbar) update karo
       currentProfile.full_name = updatedName;
       currentProfile.dob = updatedDob;
       localStorage.setItem(CACHE_KEY, JSON.stringify(currentProfile));
@@ -333,9 +444,8 @@ if (changePasswordForm) {
     const newPassword = newPasswordInput.value;
     const confirmPassword = confirmPasswordInput.value;
 
-    // 1. Validation checks
     if (newPassword.length < 8) {
-      changePasswordError.textContent = 'Password must be at least 6 characters long.';
+      changePasswordError.textContent = 'Password must be at least 8 characters long.';
       return;
     }
 
@@ -349,7 +459,6 @@ if (changePasswordForm) {
     changePasswordError.textContent = '';
 
     try {
-      // 2. Supabase Auth mein logged-in user ka password update karo
       const { error } = await supabaseClient.auth.updateUser({
         password: newPassword
       });

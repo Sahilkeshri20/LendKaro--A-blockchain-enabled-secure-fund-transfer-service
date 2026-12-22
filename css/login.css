@@ -57,7 +57,7 @@
   font-weight: 500;
   color: var(--text-muted);
   cursor: pointer;
- transition: background-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+  transition: background-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
 }
 
 .role-btn.active {
@@ -161,18 +161,16 @@
   background-color: #F3F4F6;
   border-radius: 24px;
   overflow: hidden;
-  /* Image ya slides ke corners 24px radius ke andar hi katenge */
   position: relative;
-  /* Future slideshow ke arrows/dots iske andar absolute set honge */
 }
 
-/* Jab kal/parso ad image daalunga, bina stretch hue poora box cover karegi */
 .promo-slot img {
   width: 100%;
   height: 100%;
   object-fit: cover;
   display: block;
 }
+
 .form-error {
   padding: 10px 14px;
   border-radius: var(--radius-md);
@@ -183,7 +181,8 @@
   font-weight: 500;
   margin-bottom: 14px;
 }
-/* Choti screens par right banner hide karke form clean rakhna */
+
+/* Responsive adjustment*/
 @media (max-width: 960px) {
   .login-layout {
     grid-template-columns: 1fr;

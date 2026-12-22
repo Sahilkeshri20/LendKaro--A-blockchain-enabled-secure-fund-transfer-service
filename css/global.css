@@ -1,7 +1,5 @@
-/* 
-   LendKaro — Global Design System
-   Shared across Welcome, Login, Register
-*/
+/*   LendKaro — Global Design System
+   Shared across Welcome, Login, Register */
 
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
 
@@ -161,11 +159,13 @@ select {
 .btn-secondary:hover {
   background-color: var(--bg-page);
 }
+
 .btn:disabled {
   opacity: 0.65;
   cursor: not-allowed;
   pointer-events: none;
 }
+
 /* 7. Reusable Card & Pill Badge */
 .card {
   background-color: var(--bg-card);
@@ -192,7 +192,7 @@ select {
 }
 
 /* 
-   8. App Navbar Actions (Shared: Marketplace, Transactions, Support)
+   8. App Navbar Actions (Shared: Dashboard, Marketplace, Transactions, Support)
  */
 
 .wallet-pill {
@@ -251,9 +251,7 @@ select {
   cursor: pointer;
 }
 
-/* 
-   9. Transitions.dev — Notification Badge
-*/
+/* Transitions — Notification Badge */
 
 :root {
   --badge-slide-dur: 260ms;
@@ -335,11 +333,9 @@ select {
   }
 }
 
-/* 
-   10A. Notification Popover (Bell Click Toggle)
- */
+/*  Notification Popover (Bell Click Toggle) */
 
-/* Bell icon jab popover open ho (JS mein .is-open toggle karenge) */
+/* when bell popover open */
 .icon-btn.is-open {
   background-color: var(--primary-soft);
   border-color: var(--primary-border);
@@ -354,7 +350,6 @@ select {
   position: absolute;
   top: calc(100% + 14px);
   right: -48px;
-  /* Right edge ko AS avatar ke saath align rakhta hai */
   width: 400px;
   max-height: 520px;
   background-color: var(--bg-card);
@@ -591,7 +586,7 @@ a.notif-subbox:hover {
   line-height: 1;
 }
 
-/* Empty State (jab Clear all click hoga) */
+/* Empty State */
 .notif-empty {
   padding: 48px 20px;
   text-align: center;
@@ -642,7 +637,7 @@ a.notif-subbox:hover {
   }
 }
 
-/* Profile Dropdown (AS Avatar Click Toggle)*/
+/* Profile Dropdown */
 
 .avatar-btn {
   border: 2px solid transparent;
@@ -779,6 +774,7 @@ a.notif-subbox:hover {
 .profile-dd-logout:hover {
   background-color: #FEF2F2;
 }
+
 /*  Smooth Popover Animation & Toast System */
 
 @keyframes popIn {
@@ -786,6 +782,7 @@ a.notif-subbox:hover {
     opacity: 0;
     transform: translateY(-6px) scale(0.98);
   }
+
   to {
     opacity: 1;
     transform: translateY(0) scale(1);
