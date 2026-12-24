@@ -26,9 +26,9 @@
       </nav>
 
       <div class="nav-actions">
-        <div class="wallet-pill" id="navWalletPill">
+        <div class="wallet-pill" id="navWalletPill" role="button" tabindex="0" style="cursor:pointer;" title="Click to connect MetaMask">
           <span class="status-dot"></span>
-          <span id="navWalletAddress">Not Connected</span>
+          <span id="navWalletAddress">Connect Wallet</span>
         </div>
 
         <!-- Notification Bell + Popover -->
@@ -955,8 +955,7 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="js/supabase.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/ethers@6/dist/ethers.umd.min.js"></script>
-  <script src="js/web3.js"></script>
-  <script src="js/global.js"></script>
+  <script type="module" src="js/global.js"></script>
   <script src="js/dashboard.js"></script>
 </body>
 

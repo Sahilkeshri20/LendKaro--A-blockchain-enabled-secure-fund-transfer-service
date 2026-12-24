@@ -1,3 +1,4 @@
+import { connectWallet, checkWalletConnection, listenWalletEvents } from './web3.js';
 /*    LendKaro — Shared Frontend Logic 
    Handles: Toast, Role Sync, Navbar Dropdowns, Notifications */
 
@@ -379,25 +380,34 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!addr) return 'Not Connected';
     return addr.slice(0, 6) + '...' + addr.slice(-4);
   }
+  function paintWalletPill(walletData) {
+    const navWallet = document.getElementById('navWalletAddress');
+    const navPill = document.getElementById('navWalletPill');
+    if (!navWallet || !navPill) return;
 
+    const address = walletData?.address || null;
+    window.LendKaro.wallet = walletData || null;
+
+    navWallet.textContent = address ? shortAddr(address) : 'Connect Wallet';
+    navPill.title = address
+      ? `${address} (${walletData.balanceEth} ETH)`
+      : 'Click to connect MetaMask';
+
+    const navDot = navWallet.previousElementSibling;
+    if (navDot) {
+      navDot.style.backgroundColor = address ? '#00D09C' : '#94A3B8';
+    }
+    navPill.style.backgroundColor = address ? '' : '#F1F5F9';
+    navPill.style.borderColor = address ? '' : '#E2E8F0';
+    navPill.style.color = address ? '' : '#64748B';
+
+    window.dispatchEvent(new CustomEvent('lendkaro:walletChanged', { detail: walletData || null }));
+  }
   function paintNavbar(profile) {
     if (!profile) return;
     const initials = makeInitials(profile.full_name);
 
-    const navWallet = document.getElementById('navWalletAddress');
-    if (navWallet) {
-      navWallet.textContent = shortAddr(profile.wallet_address);
-      const navDot = navWallet.previousElementSibling;
-      if (navDot) {
-        navDot.style.backgroundColor = profile.wallet_address ? '#00D09C' : '#94A3B8';
-      }
-      const navPill = navWallet.parentElement;
-      if (navPill) {
-        navPill.style.backgroundColor = profile.wallet_address ? '' : '#F1F5F9';
-        navPill.style.borderColor = profile.wallet_address ? '' : '#E2E8F0';
-        navPill.style.color = profile.wallet_address ? '' : '#64748B';
-      }
-    }
+
 
     const profileBtn = document.getElementById('profileBtn');
     if (profileBtn) {
@@ -451,5 +461,26 @@ document.addEventListener('DOMContentLoaded', () => {
     paintNavbar(profile);
   }
 
-  document.addEventListener('DOMContentLoaded', verifyAndRefreshUser);
+  async function initWallet() {
+    const navPill = document.getElementById('navWalletPill');
+    paintWalletPill(null);
+
+    navPill?.addEventListener('click', async () => {
+      if (window.LendKaro.wallet) return;
+      const data = await connectWallet();
+      if (data) paintWalletPill(data);
+    });
+
+    const existingWallet = await checkWalletConnection();
+    paintWalletPill(existingWallet);
+
+    listenWalletEvents((updatedWallet) => {
+      paintWalletPill(updatedWallet);
+    });
+  }
+
+  document.addEventListener('DOMContentLoaded', () => {
+    verifyAndRefreshUser();
+    initWallet();
+  });
 })();
