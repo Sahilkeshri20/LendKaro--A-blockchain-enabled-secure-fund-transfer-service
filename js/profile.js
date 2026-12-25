@@ -1,3 +1,12 @@
+import {
+  fetchAllLoans,
+  getUserReputation,
+  repayLoanOnChain,
+  getReadableError
+} from './web3.js';
+
+let activeWallet = null;
+let nextDueLoan = null;
 let currentProfile = null;
 const CACHE_KEY = 'lendkaro_user_cache';
 
@@ -69,23 +78,10 @@ function updateEmailVerifyUI(isVerified) {
 
 function renderProfile(profile) {
   const initials = getInitials(profile.full_name);
-  const shortWallet = shortenAddress(profile.wallet_address);
 
   // Left Identity Card
   document.getElementById('profileAvatarInitials').textContent = initials;
   document.getElementById('profileDisplayName').textContent = profile.full_name;
-  document.getElementById('profileWalletShort').textContent = shortWallet;
-
-  const hasWallet = Boolean(profile.wallet_address);
-  const copyBtn = document.getElementById('copyWalletBtn');
-  const walletDot = document.getElementById('profileWalletShort').previousElementSibling;
-
-  if (copyBtn) {
-    copyBtn.style.display = hasWallet ? 'inline-flex' : 'none';
-  }
-  if (walletDot) {
-    walletDot.style.backgroundColor = hasWallet ? '#00D09C' : '#94A3B8';
-  }
 
   // Account Verification Card
   document.getElementById('verifyEmailText').textContent = profile.email;
@@ -97,10 +93,7 @@ function renderProfile(profile) {
   document.getElementById('detailEmail').textContent = profile.email;
   document.getElementById('detailDob').textContent = formatDob(profile.dob);
 
-  // Navbar Sync
-  const navWallet = document.getElementById('navWalletAddress');
-  if (navWallet) navWallet.textContent = shortWallet;
-
+  // Navbar Sync (Avatar & Dropdown only — wallet pill global.js sambhalega)
   const profileBtn = document.getElementById('profileBtn');
   if (profileBtn) {
     profileBtn.textContent = initials;
@@ -117,9 +110,7 @@ function renderProfile(profile) {
   updateRoleUI(profile.role || 'borrower');
 }
 
-// =========================================
-// Email Verification Return Handler (?verify_email=1)
-// =========================================
+// Email Verification Return Handler 
 async function handleEmailVerificationReturn(session, profile) {
   const urlParams = new URLSearchParams(window.location.search);
   const authError = getUrlAuthError();
@@ -246,14 +237,13 @@ if (verifyEmailBtn) {
   });
 }
 
-// =========================================
 // Copy Wallet Address
-// =========================================
 const copyWalletBtn = document.getElementById('copyWalletBtn');
 
 if (copyWalletBtn) {
   copyWalletBtn.addEventListener('click', async function () {
-    if (!currentProfile || !currentProfile.wallet_address) {
+    const addrToCopy = activeWallet?.address || currentProfile?.wallet_address;
+    if (!addrToCopy) {
       window.LendKaro?.showToast('No wallet connected yet', 'warn');
       return;
     }
@@ -476,3 +466,208 @@ if (changePasswordForm) {
     }
   });
 }
+// =========================================
+// Section 5: Live Web3 Sync (Sepolia)
+// =========================================
+function sameAddr(a, b) {
+  return Boolean(a && b && a.toLowerCase() === b.toLowerCase());
+}
+
+function fmtEth(val, decimals = 4) {
+  return Number(val || 0).toFixed(decimals);
+}
+
+function formatDueDate(dueSec) {
+  if (!dueSec) return '—';
+  return new Date(dueSec * 1000).toLocaleDateString('en-IN', {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric'
+  });
+}
+
+function paintProfileWalletBox(walletData) {
+  const shortEl = document.getElementById('profileWalletShort');
+  const copyBtn = document.getElementById('copyWalletBtn');
+  const walletDot = shortEl?.previousElementSibling;
+  const addr = walletData?.address || null;
+
+  if (shortEl) shortEl.textContent = shortenAddress(addr);
+  if (copyBtn) copyBtn.style.display = addr ? 'inline-flex' : 'none';
+  if (walletDot) walletDot.style.backgroundColor = addr ? '#00D09C' : '#94A3B8';
+}
+
+function paintTrustScore(repaid, defaulted, isConnected) {
+  const score = isConnected ? Math.min(100, Math.max(0, 80 + repaid * 5 - defaulted * 15)) : 0;
+  const valEl = document.querySelector('.trust-val');
+  const trackEl = document.querySelector('.trust-bar-track');
+  const fillEl = document.querySelector('.trust-bar-fill');
+  const hintEl = document.querySelector('.trust-hint');
+
+  if (valEl) valEl.textContent = isConnected ? `${score} / 100` : '— / 100';
+  if (trackEl) trackEl.setAttribute('aria-valuenow', String(score));
+  if (fillEl) fillEl.style.width = `${score}%`;
+  if (hintEl) {
+    hintEl.textContent = isConnected
+      ? `On-chain record: ${repaid} repaid, ${defaulted} defaulted on Sepolia`
+      : 'Connect MetaMask to sync your on-chain Trust Score';
+  }
+}
+
+function paintWalletAndDues(walletData, loans) {
+  const cards = document.querySelectorAll('.summary-row .stat-card');
+  const balanceCard = cards[0];
+  const dueCard = cards[1];
+  const myAddr = walletData?.address || null;
+
+  const myBorrowerLoans = myAddr
+    ? loans.filter((l) => sameAddr(l.borrower, myAddr))
+    : [];
+  const activeBorrowed = myBorrowerLoans.filter((l) => l.status === 'Funded');
+  const lockedCollateral = myBorrowerLoans
+    .filter((l) => l.status === 'Open' || l.status === 'Funded')
+    .reduce((sum, l) => sum + Number(l.collateralEth), 0);
+
+  // Card 1: Wallet Balance & Locked Collateral
+  if (balanceCard) {
+    const big = balanceCard.querySelector('.stat-big');
+    const footSpan = balanceCard.querySelector('.stat-foot span');
+    if (big) big.textContent = myAddr ? `${walletData.balanceEth} ETH` : '0.0000 ETH';
+    if (footSpan) {
+      footSpan.innerHTML = `Locked Collateral: <strong>${fmtEth(lockedCollateral)} ETH</strong>`;
+    }
+  }
+
+  // Card 2: Next Repayment Due
+  nextDueLoan = [...activeBorrowed].sort((a, b) => a.dueDate - b.dueDate)[0] || null;
+
+  if (dueCard) {
+    const pill = dueCard.querySelector('.stat-top .status-pill');
+    const big = dueCard.querySelector('.stat-big');
+    const footSpan = dueCard.querySelector('.stat-foot span');
+    const repayBtn = document.getElementById('repayNowBtn');
+
+    if (nextDueLoan) {
+      const daysLeft = Math.ceil((nextDueLoan.dueDate * 1000 - Date.now()) / 86400000);
+      if (pill) {
+        pill.textContent = nextDueLoan.isDefaultable ? 'Overdue' : `Due in ${Math.max(0, daysLeft)}d`;
+        pill.className = `status-pill ${nextDueLoan.isDefaultable ? 'amber' : 'mint'}`;
+      }
+      if (big) big.textContent = `${fmtEth(nextDueLoan.remainingEth)} ETH`;
+      if (footSpan) {
+        footSpan.innerHTML = `Loan <strong>#LK-${nextDueLoan.id}</strong> • ${formatDueDate(nextDueLoan.dueDate)}`;
+      }
+      if (repayBtn) {
+        repayBtn.style.display = 'inline-flex';
+        repayBtn.disabled = false;
+        repayBtn.textContent = 'Repay Now';
+      }
+    } else {
+      if (pill) {
+        pill.textContent = myAddr ? 'All Clear' : 'Offline';
+        pill.className = 'status-pill gray';
+      }
+      if (big) big.textContent = '0.0000 ETH';
+      if (footSpan) {
+        footSpan.innerHTML = myAddr ? 'No active repayments due' : 'Connect wallet to check dues';
+      }
+      if (repayBtn) repayBtn.style.display = 'none';
+    }
+  }
+
+  // Table: Offers Availed (User's Borrower Loans)
+  const tbody = document.querySelector('.offers-table tbody');
+  if (tbody) {
+    if (!myAddr) {
+      tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;color:#64748B;">Connect MetaMask to view your on-chain loans.</td></tr>`;
+    } else if (myBorrowerLoans.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;color:#64748B;">No loans availed yet. Browse the Marketplace to request one.</td></tr>`;
+    } else {
+      tbody.innerHTML = [...myBorrowerLoans]
+        .reverse()
+        .map((l) => {
+          const pillCls =
+            l.status === 'Funded' ? 'mint' : l.status === 'Open' ? 'amber' : 'gray';
+          const lenderText =
+            l.lender === '0x0000000000000000000000000000000000000000'
+              ? 'Waiting...'
+              : shortenAddress(l.lender);
+
+          return `
+            <tr>
+              <td class="offer-id">#LK-${l.id}</td>
+              <td>${lenderText}</td>
+              <td class="offer-amt">${fmtEth(l.amtEth)} ETH</td>
+              <td>${l.interestPercent}% / ${l.durationDays}D</td>
+              <td><span class="status-pill ${pillCls}">${l.status}</span></td>
+            </tr>
+          `;
+        })
+        .join('');
+    }
+  }
+}
+
+async function syncProfileBlockchain(walletData) {
+  activeWallet = walletData || null;
+  paintProfileWalletBox(activeWallet);
+
+  if (!activeWallet?.address) {
+    paintTrustScore(0, 0, false);
+    paintWalletAndDues(null, []);
+    return;
+  }
+
+  try {
+    const [loans, rep] = await Promise.all([
+      fetchAllLoans(),
+      getUserReputation(activeWallet.address)
+    ]);
+
+    paintTrustScore(rep.repaid, rep.defaulted, true);
+    paintWalletAndDues(activeWallet, loans);
+  } catch (err) {
+    console.error('Profile Web3 sync failed:', err);
+    window.LendKaro?.showToast(getReadableError(err), 'error');
+  }
+}
+
+// Repay Now Button Handler
+const repayNowBtn = document.getElementById('repayNowBtn');
+repayNowBtn?.addEventListener('click', async () => {
+  if (!nextDueLoan) return;
+
+  const input = prompt(
+    `Enter ETH amount to repay for Loan #LK-${nextDueLoan.id} (Remaining: ${nextDueLoan.remainingEth} ETH):`,
+    nextDueLoan.remainingEth
+  );
+  if (input === null) return;
+
+  const paymentEth = input.trim();
+  if (!paymentEth || Number(paymentEth) <= 0 || Number.isNaN(Number(paymentEth))) {
+    window.LendKaro?.showToast('Please enter a valid ETH amount', 'warn');
+    return;
+  }
+
+  repayNowBtn.disabled = true;
+  repayNowBtn.textContent = 'Processing...';
+
+  try {
+    await repayLoanOnChain(nextDueLoan.id, paymentEth);
+    window.LendKaro?.showToast(`Repayment confirmed for Loan #LK-${nextDueLoan.id}!`);
+    await syncProfileBlockchain(activeWallet);
+  } catch (err) {
+    console.error('Profile repay failed:', err);
+    window.LendKaro?.showToast(getReadableError(err), 'error');
+    repayNowBtn.disabled = false;
+    repayNowBtn.textContent = 'Repay Now';
+  }
+});
+
+window.addEventListener('lendkaro:walletChanged', (e) => {
+  syncProfileBlockchain(e.detail);
+});
+
+if (window.LendKaro?.wallet) {
+  syncProfileBlockchain(window.LendKaro.wallet);
+} 

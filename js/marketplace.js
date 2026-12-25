@@ -1,5 +1,11 @@
+import {
+  requestLoanOnChain,
+  getUserReputation,
+  getReadableError
+} from './web3.js';
+
 // Marketplace State & Helpers
-const USER_TRUST_SCORE = 82;
+let USER_TRUST_SCORE = 80;
 
 let currentUserId = null;
 let currentUserProfile = null;
@@ -161,7 +167,7 @@ function renderOffers() {
         </div>
 
         <div class="offer-main">
-          <h2 class="offer-amount">${Number(offer.amount_eth).toFixed(2)} ETH</h2>
+          <h2 class="offer-amount">${Number(offer.amount_eth).toFixed(4)} ETH</h2>
           <p class="offer-sub">Min. Trust Score: ${offer.min_trust_score}/100 • Instant Escrow</p>
         </div>
 
@@ -343,7 +349,50 @@ function initMarketplaceControls() {
     }
 
     if (action === 'apply') {
-      window.LendKaro?.showToast('Escrow borrowing activates in Web3 MetaMask phase', 'warn');
+      const connectedWallet = window.LendKaro?.wallet?.address;
+      if (!connectedWallet) {
+        window.LendKaro?.showToast('Please connect your MetaMask wallet first', 'warn');
+        return;
+      }
+
+      if (offer.lender_wallet && offer.lender_wallet.toLowerCase() === connectedWallet.toLowerCase()) {
+        window.LendKaro?.showToast('You cannot borrow from your own wallet', 'warn');
+        return;
+      }
+
+      const amtEth = Number(offer.amount_eth);
+      const interestInt = Math.round(Number(offer.interest_rate));
+      const durationDays = Number(offer.duration_days);
+      const collateralEth = Number(((amtEth * Number(offer.collateral_ratio)) / 100).toFixed(6));
+
+      const ok = confirm(
+        `Lock ${collateralEth} ETH collateral on Sepolia to request ${amtEth} ETH @ ${interestInt}% interest for ${durationDays} days?`
+      );
+      if (!ok) return;
+
+      btn.disabled = true;
+      btn.textContent = 'Locking Collateral...';
+
+      try {
+        await requestLoanOnChain(amtEth, interestInt, durationDays, collateralEth);
+        window.LendKaro?.showToast('Loan request live on Sepolia! Check Dashboard → Pending');
+
+        window.LendKaro?.createNotification({
+          category: 'important',
+          source: 'Escrow',
+          icon_type: 'mint',
+          message: `Borrow request submitted (${amtEth} ETH) with ${collateralEth} ETH collateral locked`,
+          sub_text: `${interestInt}% Interest • ${durationDays} Days`,
+          link_url: 'dashboard.html'
+        });
+
+        btn.textContent = 'Requested ✓';
+      } catch (err) {
+        console.error('requestLoanOnChain failed:', err);
+        window.LendKaro?.showToast(getReadableError(err), 'error');
+        btn.disabled = false;
+        btn.textContent = 'Apply / Borrow';
+      }
       return;
     }
 
@@ -376,9 +425,38 @@ document.addEventListener('DOMContentLoaded', () => {
   initMarketplaceControls();
   loadMarketplaceOffers();
 });
-// =========================================
-// Section 3: Create Loan Offer Modal & Publish
-// =========================================
+
+async function syncOnChainTrustScore(walletData) {
+  const foot = document.querySelector('.trust-footnote');
+
+  if (!walletData?.address) {
+    USER_TRUST_SCORE = 80;
+    if (foot) foot.textContent = 'Connect wallet to sync on-chain Trust Score';
+    renderOffers();
+    return;
+  }
+
+  try {
+    const { repaid, defaulted } = await getUserReputation(walletData.address);
+    USER_TRUST_SCORE = Math.min(100, Math.max(0, 80 + repaid * 5 - defaulted * 15));
+    if (foot) {
+      foot.textContent = `On-chain Trust Score (${USER_TRUST_SCORE}/100 • ${repaid} Repaid, ${defaulted} Default)`;
+    }
+    renderOffers();
+  } catch (err) {
+    console.error('Trust score sync failed:', err);
+  }
+}
+
+window.addEventListener('lendkaro:walletChanged', (e) => {
+  syncOnChainTrustScore(e.detail);
+});
+
+if (window.LendKaro?.wallet) {
+  syncOnChainTrustScore(window.LendKaro.wallet);
+}
+
+//  Create Loan Offer Modal & Publish
 const createOfferBtn = document.getElementById('createOfferBtn');
 const createOfferModal = document.getElementById('createOfferModal');
 const closeOfferModalBtn = document.getElementById('closeOfferModalBtn');
@@ -462,8 +540,7 @@ if (createOfferForm) {
     }
 
     const lenderName = currentUserProfile?.full_name || 'Verified Lender';
-    const lenderWallet = currentUserProfile?.wallet_address || null;
-
+    const lenderWallet = window.LendKaro?.wallet?.address || currentUserProfile?.wallet_address || null;
     publishOfferBtn.disabled = true;
     publishOfferBtn.textContent = 'Publishing...';
     createOfferError.textContent = '';

@@ -25,9 +25,9 @@
 
       <div class="nav-actions">
         <!-- Connected Wallet Pill -->
-        <div class="wallet-pill" id="navWalletPill">
+        <div class="wallet-pill" id="navWalletPill" role="button" tabindex="0" style="cursor: pointer;" title="Click to connect MetaMask">
           <span class="status-dot"></span>
-          <span id="navWalletAddress">0x71C...89A</span>
+          <span id="navWalletAddress">Connect Wallet</span>
         </div>
 
         <!-- Notification Bell + Popover -->
@@ -39,98 +39,39 @@
               <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
               <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
             </svg>
-            <span class="t-badge" id="notifBadge" data-open="true">
-              <span class="t-badge-dot" id="notifCount">3</span>
+            <span class="t-badge" id="notifBadge" data-open="false">
+              <span class="t-badge-dot" id="notifCount">0</span>
             </span>
           </button>
 
           <div class="notif-popover hidden" id="notifPopover" role="region" aria-label="Notifications">
-            <!-- Header -->
             <div class="notif-head">
               <h2 class="notif-title">Notifications</h2>
             </div>
 
-            <!-- 3 Filter Tabs -->
             <div class="notif-tabs" role="tablist" aria-label="Notification filters">
               <button type="button" class="notif-tab active" data-tab="all" role="tab" aria-selected="true">
                 <span>All</span>
-                <span class="notif-tab-count">3</span>
+                <span class="notif-tab-count">0</span>
               </button>
 
               <button type="button" class="notif-tab" data-tab="important" role="tab" aria-selected="false">
                 <span>Important</span>
-                <span class="notif-tab-count">2</span>
+                <span class="notif-tab-count">0</span>
               </button>
 
               <button type="button" class="notif-tab" data-tab="offers" role="tab" aria-selected="false">
                 <span>Offers</span>
-                <span class="notif-tab-count">1</span>
+                <span class="notif-tab-count">0</span>
               </button>
             </div>
 
-            <!-- Notification Cards -->
             <div class="notif-feed" id="notifFeed">
-              <!-- Card 1: Unread + Actionable (Important) -->
-              <article class="notif-card unread" data-category="important">
-                <div class="notif-card-top">
-                  <div class="notif-icon mint" aria-hidden="true">✓</div>
-                  <p class="notif-text">
-                    <strong>0x92A...41F</strong> accepted your borrow request on <strong>#MK-108</strong>
-                  </p>
-                  <div class="notif-meta">
-                    <span class="notif-source">Escrow</span>
-                    <span class="notif-time">15m ago</span>
-                  </div>
-                </div>
-                <div class="notif-actions">
-                  <button type="button" class="btn btn-secondary">Decline</button>
-                  <button type="button" class="btn btn-primary">Confirm Lock</button>
-                </div>
-              </article>
-
-              <!-- Card 2: Urgent Repayment Alert (Important) -->
-              <article class="notif-card" data-category="important">
-                <div class="notif-card-top">
-                  <div class="notif-icon amber" aria-hidden="true">!</div>
-                  <p class="notif-text">
-                    Upcoming repayment reminder for <strong>Loan #LK-104</strong>
-                  </p>
-                  <div class="notif-meta">
-                    <span class="notif-source">Repayment</span>
-                    <span class="notif-time">2h ago</span>
-                  </div>
-                </div>
-                <div class="notif-subbox">
-                  <span class="notif-subbox-strong">0.25 ETH • Sepolia Escrow</span>
-                  <span class="notif-due-pill">Due in 2d</span>
-                </div>
-              </article>
-
-              <!-- Card 3: Trust Score Perk (Offers) -->
-              <article class="notif-card" data-category="offers">
-                <div class="notif-card-top">
-                  <div class="notif-icon mint" aria-hidden="true">%</div>
-                  <p class="notif-text">
-                    <strong>Trust Score Perk:</strong> Lower 120% collateral unlocked
-                  </p>
-                  <div class="notif-meta">
-                    <span class="notif-source">Offers</span>
-                    <span class="notif-time">1d ago</span>
-                  </div>
-                </div>
-                <a href="marketplace.html" class="notif-subbox">
-                  <span>Browse 6.8% APR verified offers</span>
-                  <span class="notif-arrow">›</span>
-                </a>
-              </article>
-
-              <!-- Clear All Empty State -->
-              <div class="notif-empty hidden" id="notifEmptyState">
+              <div class="notif-empty" id="notifEmptyState">
                 All caught up! No new notifications.
               </div>
             </div>
 
-            <!-- Footer -->
             <div class="notif-foot">
               <button type="button" class="notif-foot-btn primary" id="markAllReadBtn">Mark all as read</button>
               <button type="button" class="notif-foot-btn muted" id="clearAllNotifBtn">Clear all</button>
@@ -141,20 +82,20 @@
         <!-- User Avatar -->
         <!-- Profile Avatar + Dropdown -->
         <div class="nav-dropdown-wrap">
-          <button type="button" class="avatar-circle avatar-btn" id="profileBtn" title="Aarav Sharma"
+          <div class="nav-dropdown-wrap">
+          <button type="button" class="avatar-circle avatar-btn" id="profileBtn" title="Account"
             aria-label="Account menu" aria-expanded="false" aria-controls="profileDropdown">
-            AS
+            -
           </button>
 
           <div class="profile-dropdown hidden" id="profileDropdown" role="menu">
             <div class="profile-dd-head">
               <div class="profile-dd-name-row">
-                <span class="profile-dd-name">Aarav Sharma</span>
+                <span class="profile-dd-name">-</span>
                 <span class="profile-role-pill">Borrower</span>
               </div>
-              <p class="profile-dd-email">aarav@email.com</p>
+              <p class="profile-dd-email">-</p>
             </div>
-
             <div class="profile-dd-menu">
               <a href="profile.html" class="profile-dd-item" role="menuitem">
                 <span class="profile-dd-item-left">
@@ -276,30 +217,28 @@
       <section class="card sidebar-card">
         <div class="card-head">
           <h2 class="card-title">Trust Milestones</h2>
-          <span class="milestone-summary">2/4</span>
+          <span class="milestone-summary">-</span>
         </div>
 
         <div class="milestone-list">
-          <!-- Milestone 1 -->
           <div class="milestone-item">
             <div class="milestone-top">
               <span class="milestone-name">3 On-Time Repayments</span>
-              <span class="milestone-stat">2/3</span>
+              <span class="milestone-stat">-</span>
             </div>
             <div class="progress-track">
-              <div class="progress-fill" style="width: 66.6%;"></div>
+              <div class="progress-fill" style="width: 0%;"></div>
             </div>
             <p class="milestone-hint">Unlocks lower collateral ratio</p>
           </div>
 
-          <!-- Milestone 2 -->
           <div class="milestone-item">
             <div class="milestone-top">
               <span class="milestone-name">Zero Late Dues</span>
-              <span class="milestone-stat">100%</span>
+              <span class="milestone-stat">-</span>
             </div>
             <div class="progress-track">
-              <div class="progress-fill" style="width: 100%;"></div>
+              <div class="progress-fill" style="width: 0%;"></div>
             </div>
             <p class="milestone-hint">Boosts your LendKaro Trust Score</p>
           </div>
@@ -324,41 +263,19 @@
         </div>
       </div>
 
-      <!-- Upcoming Repayments (3-Column Grid) -->
+    <!-- Upcoming Repayments (3-Column Grid) -->
       <section class="upcoming-section">
         <h2 class="section-label">Upcoming Repayments</h2>
 
         <div class="repayments-grid" id="upcomingRepaymentsGrid">
           <article class="card repayment-card">
             <div class="repayment-head">
-              <h3 class="loan-id-title">Loan #LK-104</h3>
-              <span class="due-date">Due 2 Jan 2027</span>
+              <h3 class="loan-id-title">Syncing Sepolia...</h3>
+              <span class="due-date">—</span>
             </div>
             <div class="repayment-footer">
               <span class="network-chip">Sepolia</span>
-              <span class="repayment-amount">0.25 ETH</span>
-            </div>
-          </article>
-
-          <article class="card repayment-card">
-            <div class="repayment-head">
-              <h3 class="loan-id-title">Loan #LK-105</h3>
-              <span class="due-date">Due 2 Jan 2027</span>
-            </div>
-            <div class="repayment-footer">
-              <span class="network-chip">Sepolia</span>
-              <span class="repayment-amount">0.25 ETH</span>
-            </div>
-          </article>
-
-          <article class="card repayment-card">
-            <div class="repayment-head">
-              <h3 class="loan-id-title">Loan #LK-106</h3>
-              <span class="due-date">Due 2 Jan 2027</span>
-            </div>
-            <div class="repayment-footer">
-              <span class="network-chip">Sepolia</span>
-              <span class="repayment-amount">0.25 ETH</span>
+              <span class="repayment-amount">—</span>
             </div>
           </article>
         </div>
@@ -400,7 +317,7 @@
             </thead>
             <tbody id="txTableBody">
               <tr class="empty-row">
-                <td colspan="6">Connect MetaMask to load your Sepolia on-chain transactions.</td>
+                <td colspan="6">Loading Sepolia transactions...</td>
               </tr>
             </tbody>
           </table>
@@ -412,7 +329,7 @@
   <script src="js/supabase.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/ethers@6/dist/ethers.umd.min.js"></script>
   <script type="module" src="js/global.js"></script>
-  <script src="js/transactions.js"></script>
+  <script type="module" src="js/transactions.js"></script>
 </body>
 
 </html>

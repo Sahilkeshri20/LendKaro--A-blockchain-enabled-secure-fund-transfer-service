@@ -26,7 +26,8 @@
       </nav>
 
       <div class="nav-actions">
-        <div class="wallet-pill" id="navWalletPill" role="button" tabindex="0" style="cursor:pointer;" title="Click to connect MetaMask">
+        <div class="wallet-pill" id="navWalletPill" role="button" tabindex="0" style="cursor:pointer;"
+          title="Click to connect MetaMask">
           <span class="status-dot"></span>
           <span id="navWalletAddress">Connect Wallet</span>
         </div>
@@ -182,37 +183,37 @@
         <article class="kpi-card">
           <div class="kpi-top">
             <span class="kpi-label">Total Lent Out</span>
-            <span class="d-pill mint">4 Active</span>
+            <span class="d-pill gray">Syncing</span>
           </div>
-          <p class="kpi-value">4.50 ETH</p>
-          <p class="kpi-meta">Deployed across <strong>4 borrowers</strong></p>
+          <p class="kpi-value">—</p>
+          <p class="kpi-meta">Syncing Sepolia data...</p>
         </article>
 
         <article class="kpi-card">
           <div class="kpi-top">
             <span class="kpi-label">Interest Earned</span>
-            <span class="d-pill mint">8.2% Avg APR</span>
+            <span class="d-pill gray">Sepolia</span>
           </div>
-          <p class="kpi-value accent">+0.38 ETH</p>
-          <p class="kpi-meta"><strong>+0.11 ETH</strong> accrued this month</p>
+          <p class="kpi-value accent">—</p>
+          <p class="kpi-meta">Syncing Sepolia data...</p>
         </article>
 
         <article class="kpi-card">
           <div class="kpi-top">
             <span class="kpi-label">Upcoming Inflow</span>
-            <span class="d-pill amber">In 2 Days</span>
+            <span class="d-pill gray">Syncing</span>
           </div>
-          <p class="kpi-value">0.54 ETH</p>
-          <p class="kpi-meta">Next from <strong>0x92A...41F</strong> (#LK-204)</p>
+          <p class="kpi-value">—</p>
+          <p class="kpi-meta">Checking active loans...</p>
         </article>
 
         <article class="kpi-card">
           <div class="kpi-top">
             <span class="kpi-label">Pending Requests</span>
-            <span class="d-pill amber">Action Needed</span>
+            <span class="d-pill gray">Syncing</span>
           </div>
-          <p class="kpi-value">3 Requests</p>
-          <p class="kpi-meta">Total ask: <strong>1.45 ETH</strong> on Sepolia</p>
+          <p class="kpi-value">—</p>
+          <p class="kpi-meta">Checking open requests...</p>
         </article>
       </section>
 
@@ -231,171 +232,31 @@
           <div class="req-tabs" role="tablist" aria-label="Lender loan status">
             <button type="button" class="req-tab active" data-target="lenderPending" role="tab" aria-selected="true">
               <span>Pending</span>
-              <span class="req-tab-count">3</span>
+              <span class="req-tab-count">0</span>
             </button>
             <button type="button" class="req-tab" data-target="lenderActive" role="tab" aria-selected="false">
               <span>Active</span>
-              <span class="req-tab-count">4</span>
+              <span class="req-tab-count">0</span>
             </button>
             <button type="button" class="req-tab" data-target="lenderRejected" role="tab" aria-selected="false">
-              <span>Rejected</span>
-              <span class="req-tab-count">2</span>
+              <span>Closed</span>
+              <span class="req-tab-count">0</span>
             </button>
           </div>
 
           <!-- Tab Panel 1: Pending Requests -->
           <div class="req-list" id="lenderPending">
-            <article class="req-item">
-              <div class="req-left">
-                <div class="req-top-line">
-                  <span class="req-wallet">0x92A...41F</span>
-                  <span class="req-id-tag">#RQ-312</span>
-                  <span class="d-pill mint">Trust 86/100</span>
-                  <span class="d-pill gray">125% Collateral</span>
-                </div>
-                <div class="req-specs">
-                  <span>Amount: <strong>0.60 ETH</strong></span>
-                  <span>APR: <strong>7.5%</strong></span>
-                  <span>Tenure: <strong>30 Days</strong></span>
-                </div>
-              </div>
-              <div class="req-right">
-                <button type="button" class="btn-danger-soft">Reject</button>
-                <button type="button" class="btn btn-primary btn-dash-sm">Approve</button>
-              </div>
-            </article>
-
-            <article class="req-item">
-              <div class="req-left">
-                <div class="req-top-line">
-                  <span class="req-wallet">0x48B...9E2</span>
-                  <span class="req-id-tag">#RQ-309</span>
-                  <span class="d-pill mint">Trust 79/100</span>
-                  <span class="d-pill gray">150% Collateral</span>
-                </div>
-                <div class="req-specs">
-                  <span>Amount: <strong>0.50 ETH</strong></span>
-                  <span>APR: <strong>8.0%</strong></span>
-                  <span>Tenure: <strong>45 Days</strong></span>
-                </div>
-              </div>
-              <div class="req-right">
-                <button type="button" class="btn-danger-soft">Reject</button>
-                <button type="button" class="btn btn-primary btn-dash-sm">Approve</button>
-              </div>
-            </article>
-
-            <article class="req-item">
-              <div class="req-left">
-                <div class="req-top-line">
-                  <span class="req-wallet">0x6F1...2D8</span>
-                  <span class="req-id-tag">#RQ-305</span>
-                  <span class="d-pill amber">Trust 68/100</span>
-                  <span class="d-pill gray">150% Collateral</span>
-                </div>
-                <div class="req-specs">
-                  <span>Amount: <strong>0.35 ETH</strong></span>
-                  <span>APR: <strong>9.0%</strong></span>
-                  <span>Tenure: <strong>15 Days</strong></span>
-                </div>
-              </div>
-              <div class="req-right">
-                <button type="button" class="btn-danger-soft">Reject</button>
-                <button type="button" class="btn btn-primary btn-dash-sm">Approve</button>
-              </div>
-            </article>
+            <div style="padding:20px;text-align:center;color:#64748B;">Syncing Sepolia loans...</div>
           </div>
 
-          <!-- Tab Panel 2: Active Loans  -->
+          <!-- Tab Panel 2: Active Loans -->
           <div class="req-list hidden" id="lenderActive">
-            <article class="req-item">
-              <div class="req-left">
-                <div class="req-top-line">
-                  <span class="req-wallet">0x92A...41F</span>
-                  <span class="req-id-tag">#LK-204</span>
-                  <span class="d-pill mint">On Track</span>
-                </div>
-                <div class="req-specs">
-                  <span>Lent: <strong>1.50 ETH</strong></span>
-                  <span>Return: <strong>1.61 ETH</strong></span>
-                  <span>Next Due: <strong>15 Dec</strong></span>
-                </div>
-                <div class="loan-progress-wrap">
-                  <div class="loan-progress-track">
-                    <div class="loan-progress-fill" style="width: 66%;"></div>
-                  </div>
-                  <span class="loan-progress-text">66% Repaid</span>
-                </div>
-              </div>
-              <div class="req-right">
-                <a href="transactions.html" class="btn btn-secondary btn-dash-sm"
-                  style="display:inline-flex;align-items:center;text-decoration:none;">View Escrow</a>
-              </div>
-            </article>
-
-            <article class="req-item">
-              <div class="req-left">
-                <div class="req-top-line">
-                  <span class="req-wallet">0xC14...7A0</span>
-                  <span class="req-id-tag">#LK-198</span>
-                  <span class="d-pill mint">On Track</span>
-                </div>
-                <div class="req-specs">
-                  <span>Lent: <strong>1.20 ETH</strong></span>
-                  <span>Return: <strong>1.28 ETH</strong></span>
-                  <span>Next Due: <strong>21 Dec</strong></span>
-                </div>
-                <div class="loan-progress-wrap">
-                  <div class="loan-progress-track">
-                    <div class="loan-progress-fill" style="width: 40%;"></div>
-                  </div>
-                  <span class="loan-progress-text">40% Repaid</span>
-                </div>
-              </div>
-              <div class="req-right">
-                <a href="transactions.html" class="btn btn-secondary btn-dash-sm"
-                  style="display:inline-flex;align-items:center;text-decoration:none;">View Escrow</a>
-              </div>
-            </article>
+            <div style="padding:20px;text-align:center;color:#64748B;">Syncing Sepolia loans...</div>
           </div>
 
-          <!-- Tab Panel 3: Rejected Requests  -->
+          <!-- Tab Panel 3: Closed Loans -->
           <div class="req-list hidden" id="lenderRejected">
-            <article class="req-item">
-              <div class="req-left">
-                <div class="req-top-line">
-                  <span class="req-wallet">0x3B9...8C1</span>
-                  <span class="req-id-tag">#RQ-291</span>
-                  <span class="d-pill red">Low Trust Score</span>
-                </div>
-                <div class="req-specs">
-                  <span>Requested: <strong>1.00 ETH</strong></span>
-                  <span>Score: <strong>48/100</strong></span>
-                  <span>Declined: <strong>10 Dec</strong></span>
-                </div>
-              </div>
-              <div class="req-right">
-                <span class="d-pill gray">Rejected</span>
-              </div>
-            </article>
-
-            <article class="req-item">
-              <div class="req-left">
-                <div class="req-top-line">
-                  <span class="req-wallet">0x8A2...11E</span>
-                  <span class="req-id-tag">#RQ-284</span>
-                  <span class="d-pill red">Insufficient Collateral</span>
-                </div>
-                <div class="req-specs">
-                  <span>Requested: <strong>0.75 ETH</strong></span>
-                  <span>Offered: <strong>105% ETH</strong></span>
-                  <span>Declined: <strong>06 Dec</strong></span>
-                </div>
-              </div>
-              <div class="req-right">
-                <span class="d-pill gray">Rejected</span>
-              </div>
-            </article>
+            <div style="padding:20px;text-align:center;color:#64748B;">Syncing Sepolia loans...</div>
           </div>
         </div>
 
@@ -588,37 +449,37 @@
         <article class="kpi-card">
           <div class="kpi-top">
             <span class="kpi-label">Total Borrowed</span>
-            <span class="d-pill mint">2 Active</span>
+            <span class="d-pill gray">Syncing</span>
           </div>
-          <p class="kpi-value">0.80 ETH</p>
-          <p class="kpi-meta">Remaining principal: <strong>0.50 ETH</strong></p>
+          <p class="kpi-value">—</p>
+          <p class="kpi-meta">Syncing Sepolia data...</p>
         </article>
 
         <article class="kpi-card">
           <div class="kpi-top">
             <span class="kpi-label">Locked Collateral</span>
-            <span class="d-pill mint">125% Healthy</span>
+            <span class="d-pill gray">Escrow</span>
           </div>
-          <p class="kpi-value">1.00 ETH</p>
-          <p class="kpi-meta">Secured in <strong>Sepolia Escrow</strong></p>
+          <p class="kpi-value">—</p>
+          <p class="kpi-meta">Checking Sepolia escrow...</p>
         </article>
 
         <article class="kpi-card">
           <div class="kpi-top">
             <span class="kpi-label">Next Repayment Due</span>
-            <span class="d-pill amber">Due in 2d</span>
+            <span class="d-pill gray">Syncing</span>
           </div>
-          <p class="kpi-value">0.25 ETH</p>
-          <p class="kpi-meta">Loan <strong>#LK-104</strong> • 15 Dec</p>
+          <p class="kpi-value">—</p>
+          <p class="kpi-meta">Checking upcoming dues...</p>
         </article>
 
         <article class="kpi-card">
           <div class="kpi-top">
             <span class="kpi-label">Pending Applications</span>
-            <span class="d-pill gray">In Review</span>
+            <span class="d-pill gray">Syncing</span>
           </div>
-          <p class="kpi-value">2 Requests</p>
-          <p class="kpi-meta">Awaiting lender confirmation</p>
+          <p class="kpi-value">—</p>
+          <p class="kpi-meta">Checking open requests...</p>
         </article>
       </section>
 
@@ -636,128 +497,31 @@
           <div class="req-tabs" role="tablist" aria-label="Borrower loan status">
             <button type="button" class="req-tab active" data-target="borrowerActive" role="tab" aria-selected="true">
               <span>Active</span>
-              <span class="req-tab-count">2</span>
+              <span class="req-tab-count">0</span>
             </button>
             <button type="button" class="req-tab" data-target="borrowerPending" role="tab" aria-selected="false">
               <span>Pending</span>
-              <span class="req-tab-count">2</span>
+              <span class="req-tab-count">0</span>
             </button>
             <button type="button" class="req-tab" data-target="borrowerRejected" role="tab" aria-selected="false">
-              <span>Rejected</span>
-              <span class="req-tab-count">1</span>
+              <span>History</span>
+              <span class="req-tab-count">0</span>
             </button>
           </div>
 
           <!-- Tab Panel 1: Active Loans -->
           <div class="req-list" id="borrowerActive">
-            <article class="req-item">
-              <div class="req-left">
-                <div class="req-top-line">
-                  <span class="req-wallet">Lender: 0x92A...41F</span>
-                  <span class="req-id-tag">#LK-104</span>
-                  <span class="d-pill amber">Due in 2d</span>
-                </div>
-                <div class="req-specs">
-                  <span>Principal: <strong>0.50 ETH</strong></span>
-                  <span>APR: <strong>7.5%</strong></span>
-                  <span>Collateral: <strong>0.625 ETH</strong></span>
-                </div>
-                <div class="loan-progress-wrap">
-                  <div class="loan-progress-track">
-                    <div class="loan-progress-fill" style="width: 50%;"></div>
-                  </div>
-                  <span class="loan-progress-text">0.25 / 0.50 ETH Repaid</span>
-                </div>
-              </div>
-              <div class="req-right">
-                <button type="button" class="btn btn-primary btn-dash-sm">Repay Now</button>
-              </div>
-            </article>
-
-            <article class="req-item">
-              <div class="req-left">
-                <div class="req-top-line">
-                  <span class="req-wallet">Lender: 0x48B...9E2</span>
-                  <span class="req-id-tag">#LK-112</span>
-                  <span class="d-pill mint">Healthy</span>
-                </div>
-                <div class="req-specs">
-                  <span>Principal: <strong>0.30 ETH</strong></span>
-                  <span>APR: <strong>8.0%</strong></span>
-                  <span>Next Due: <strong>28 Dec</strong></span>
-                </div>
-                <div class="loan-progress-wrap">
-                  <div class="loan-progress-track">
-                    <div class="loan-progress-fill" style="width: 17%;"></div>
-                  </div>
-                  <span class="loan-progress-text">0.05 / 0.30 ETH Repaid</span>
-                </div>
-              </div>
-              <div class="req-right">
-                <button type="button" class="btn btn-secondary btn-dash-sm">View Escrow</button>
-              </div>
-            </article>
+            <div style="padding:20px;text-align:center;color:#64748B;">Syncing Sepolia loans...</div>
           </div>
 
-          <!-- Tab Panel 2: Pending Applications  -->
+          <!-- Tab Panel 2: Pending Applications -->
           <div class="req-list hidden" id="borrowerPending">
-            <article class="req-item">
-              <div class="req-left">
-                <div class="req-top-line">
-                  <span class="req-wallet">Offer #MK-108</span>
-                  <span class="req-id-tag">0x92A...41F</span>
-                  <span class="d-pill amber">Waiting Approval</span>
-                </div>
-                <div class="req-specs">
-                  <span>Requested: <strong>0.40 ETH</strong></span>
-                  <span>APR: <strong>7.5%</strong></span>
-                  <span>Tenure: <strong>30 Days</strong></span>
-                </div>
-              </div>
-              <div class="req-right">
-                <button type="button" class="btn-danger-soft">Cancel Request</button>
-              </div>
-            </article>
-
-            <article class="req-item">
-              <div class="req-left">
-                <div class="req-top-line">
-                  <span class="req-wallet">Offer #MK-111</span>
-                  <span class="req-id-tag">0x6F1...2D8</span>
-                  <span class="d-pill amber">Waiting Approval</span>
-                </div>
-                <div class="req-specs">
-                  <span>Requested: <strong>0.25 ETH</strong></span>
-                  <span>APR: <strong>9.2%</strong></span>
-                  <span>Tenure: <strong>15 Days</strong></span>
-                </div>
-              </div>
-              <div class="req-right">
-                <button type="button" class="btn-danger-soft">Cancel Request</button>
-              </div>
-            </article>
+            <div style="padding:20px;text-align:center;color:#64748B;">Syncing Sepolia loans...</div>
           </div>
 
-          <!-- Tab Panel 3: Rejected Applications  -->
+          <!-- Tab Panel 3: History -->
           <div class="req-list hidden" id="borrowerRejected">
-            <article class="req-item">
-              <div class="req-left">
-                <div class="req-top-line">
-                  <span class="req-wallet">Offer #MK-102</span>
-                  <span class="req-id-tag">0xC14...7A0</span>
-                  <span class="d-pill red">Min. Trust Score 85 Required</span>
-                </div>
-                <div class="req-specs">
-                  <span>Requested: <strong>1.00 ETH</strong></span>
-                  <span>Your Score: <strong>82/100</strong></span>
-                  <span>Date: <strong>08 Dec</strong></span>
-                </div>
-              </div>
-              <div class="req-right">
-                <a href="marketplace.html" class="btn btn-secondary btn-dash-sm"
-                  style="display:inline-flex;align-items:center;text-decoration:none;">Find Match</a>
-              </div>
-            </article>
+            <div style="padding:20px;text-align:center;color:#64748B;">Syncing Sepolia loans...</div>
           </div>
         </div>
 
@@ -956,7 +720,7 @@
   <script src="js/supabase.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/ethers@6/dist/ethers.umd.min.js"></script>
   <script type="module" src="js/global.js"></script>
-  <script src="js/dashboard.js"></script>
+  <script type="module" src="js/dashboard.js"></script>
 </body>
 
 </html>

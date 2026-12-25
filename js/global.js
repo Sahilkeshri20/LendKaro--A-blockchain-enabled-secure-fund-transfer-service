@@ -343,6 +343,7 @@ function initLogout() {
     document.getElementById(id)?.addEventListener('click', async () => {
       if (window.supabaseClient) {
         localStorage.removeItem('lendkaro_user_cache');
+        localStorage.removeItem('lendkaro_wallet_cache');
         localStorage.removeItem('lendkaro_role');
         await window.supabaseClient.auth.signOut();
       }
@@ -363,7 +364,7 @@ document.addEventListener('DOMContentLoaded', () => {
 // Global Auth Guard + Zero-Flash Navbar Sync
 (function initGlobalUserSync() {
   const CACHE_KEY = 'lendkaro_user_cache';
-
+  const WALLET_CACHE_KEY = 'lendkaro_wallet_cache';
   // Public pages par auth guard skip karo (infinite redirect rokne ke liye)
   const currentPage = window.location.pathname.split('/').pop();
   const publicPages = ['', 'index.html', 'login.html', 'register.html'];
@@ -380,14 +381,12 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!addr) return 'Not Connected';
     return addr.slice(0, 6) + '...' + addr.slice(-4);
   }
-  function paintWalletPill(walletData) {
+  function paintWalletPillUI(walletData) {
     const navWallet = document.getElementById('navWalletAddress');
     const navPill = document.getElementById('navWalletPill');
     if (!navWallet || !navPill) return;
 
     const address = walletData?.address || null;
-    window.LendKaro.wallet = walletData || null;
-
     navWallet.textContent = address ? shortAddr(address) : 'Connect Wallet';
     navPill.title = address
       ? `${address} (${walletData.balanceEth} ETH)`
@@ -400,6 +399,20 @@ document.addEventListener('DOMContentLoaded', () => {
     navPill.style.backgroundColor = address ? '' : '#F1F5F9';
     navPill.style.borderColor = address ? '' : '#E2E8F0';
     navPill.style.color = address ? '' : '#64748B';
+  }
+
+  function paintWalletPill(walletData) {
+    window.LendKaro.wallet = walletData || null;
+    paintWalletPillUI(walletData);
+
+    if (walletData?.address) {
+      localStorage.setItem(
+        WALLET_CACHE_KEY,
+        JSON.stringify({ address: walletData.address, balanceEth: walletData.balanceEth })
+      );
+    } else {
+      localStorage.removeItem(WALLET_CACHE_KEY);
+    }
 
     window.dispatchEvent(new CustomEvent('lendkaro:walletChanged', { detail: walletData || null }));
   }
@@ -461,9 +474,20 @@ document.addEventListener('DOMContentLoaded', () => {
     paintNavbar(profile);
   }
 
-  async function initWallet() {
+ async function initWallet() {
     const navPill = document.getElementById('navWalletPill');
-    paintWalletPill(null);
+
+    try {
+      const cachedWallet = JSON.parse(localStorage.getItem(WALLET_CACHE_KEY));
+      if (cachedWallet?.address) {
+        paintWalletPillUI(cachedWallet);
+      } else {
+        paintWalletPillUI(null);
+      }
+    } catch (e) {
+      localStorage.removeItem(WALLET_CACHE_KEY);
+      paintWalletPillUI(null);
+    }
 
     navPill?.addEventListener('click', async () => {
       if (window.LendKaro.wallet) return;

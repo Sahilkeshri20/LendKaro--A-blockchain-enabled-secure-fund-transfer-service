@@ -220,3 +220,35 @@ export async function claimCollateralOnChain(loanId) {
     const tx = await c.claimCollateral(BigInt(loanId));
     return await tx.wait();
 }
+export async function fetchContractEvents(maxLookbackBlocks = 50000) {
+    const c = requireContract();
+    try {
+        const latestBlock = await provider.getBlockNumber();
+        const fromBlock = Math.max(0, latestBlock - maxLookbackBlocks);
+        const logs = await c.queryFilter("*", fromBlock, "latest");
+
+        const uniqueBlocks = [...new Set(logs.map((l) => l.blockNumber))];
+        const blockMap = new Map();
+
+        await Promise.all(
+            uniqueBlocks.map(async (bn) => {
+                try {
+                    const blk = await provider.getBlock(bn);
+                    if (blk) blockMap.set(bn, Number(blk.timestamp));
+                } catch {}
+            })
+        );
+
+        return logs.map((log) => ({
+            txHash: log.transactionHash,
+            blockNumber: log.blockNumber,
+            timestamp: blockMap.get(log.blockNumber) || null,
+            eventName: log.fragment?.name || log.eventName || "ContractEvent",
+            args: log.args ? Array.from(log.args) : [],
+            namedArgs: log.args || {},
+        }));
+    } catch (err) {
+        console.warn("Contract event query skipped:", err);
+        return [];
+    }
+}
