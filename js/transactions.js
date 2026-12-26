@@ -39,7 +39,18 @@ function setText(id, text) {
   const el = document.getElementById(id);
   if (el) el.textContent = text;
 }
-
+function getStatusBadge(status) {
+  const styles = {
+    Open: "background:#FEF3C7;color:#B45309;",
+    Funded: "background:#ECFDF5;color:#059669;",
+    Repaid: "background:#E0F2FE;color:#0369A1;",
+    Confirmed: "background:#ECFDF5;color:#059669;",
+    Defaulted: "background:#FEE2E2;color:#DC2626;",
+    Cancelled: "background:#F1F5F9;color:#64748B;"
+  };
+  const styleAttr = styles[status] ? ` style="${styles[status]}"` : "";
+  return `<span class="badge-green"${styleAttr}>${status}</span>`;
+}
 // 1. Sidebar: Wallet & Escrow + Balance With Pending
 function renderBalances(walletData, loans) {
   const myAddr = walletData?.address || null;
@@ -281,8 +292,8 @@ function renderTxTable() {
     tbody.innerHTML = `
       <tr class="empty-row">
         <td colspan="6">${allTxRows.length === 0
-          ? "No on-chain lending activity found for this wallet yet."
-          : "No transactions match your current search or filter."}</td>
+        ? "No on-chain lending activity found for this wallet yet."
+        : "No transactions match your current search or filter."}</td>
       </tr>`;
     return;
   }
@@ -298,8 +309,7 @@ function renderTxTable() {
         <td>${r.dateText}</td>
         <td>${r.type}</td>
         <td><strong>${r.loanId}</strong></td>
-        <td><span class="badge-green">${r.status}</span></td>
-        <td class="align-right"><strong>${r.amountEth} ETH</strong></td>
+        <td>${getStatusBadge(r.status)}</td>        <td class="align-right"><strong>${r.amountEth} ETH</strong></td>
       </tr>
     `)
     .join("");

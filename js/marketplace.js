@@ -3,13 +3,21 @@ import {
   getUserReputation,
   getReadableError
 } from './web3.js';
-
+function fmtEth(val) {
+  const n = Number(val);
+  if (!Number.isFinite(n) || n === 0) return '0.00';
+  const rounded = Number(n.toFixed(4));
+  const str = String(rounded);
+  const decimals = str.includes('.') ? str.split('.')[1].length : 0;
+  return decimals < 2 ? rounded.toFixed(2) : str;
+}
 // Marketplace State & Helpers
 let USER_TRUST_SCORE = 80;
 
 let currentUserId = null;
 let currentUserProfile = null;
 let allOffers = [];
+let offersLoaded = false;
 
 const filters = {
   quickAmount: null,
@@ -167,7 +175,7 @@ function renderOffers() {
         </div>
 
         <div class="offer-main">
-          <h2 class="offer-amount">${Number(offer.amount_eth).toFixed(4)} ETH</h2>
+          <h2 class="offer-amount">${fmtEth(offer.amount_eth)} ETH ETH</h2>
           <p class="offer-sub">Min. Trust Score: ${offer.min_trust_score}/100 • Instant Escrow</p>
         </div>
 
@@ -228,6 +236,7 @@ async function loadMarketplaceOffers() {
   }
 
   allOffers = data || [];
+  offersLoaded = true;
   renderOffers();
 }
 
@@ -432,7 +441,7 @@ async function syncOnChainTrustScore(walletData) {
   if (!walletData?.address) {
     USER_TRUST_SCORE = 80;
     if (foot) foot.textContent = 'Connect wallet to sync on-chain Trust Score';
-    renderOffers();
+    if (offersLoaded) renderOffers();
     return;
   }
 
@@ -442,7 +451,7 @@ async function syncOnChainTrustScore(walletData) {
     if (foot) {
       foot.textContent = `On-chain Trust Score (${USER_TRUST_SCORE}/100 • ${repaid} Repaid, ${defaulted} Default)`;
     }
-    renderOffers();
+   if(offersLoaded) renderOffers();
   } catch (err) {
     console.error('Trust score sync failed:', err);
   }
@@ -511,8 +520,8 @@ if (createOfferForm) {
       createOfferError.textContent = 'Enter a valid loan amount greater than 0 ETH.';
       return;
     }
-    if (isNaN(apr) || apr < 0 || apr > 50) {
-      createOfferError.textContent = 'Enter a valid APR between 0% and 50%.';
+    if (isNaN(apr) || apr < 0 || apr > 50 || !Number.isInteger(apr)) {
+      createOfferError.textContent = 'Enter a whole number APR between 0% and 50%.';
       return;
     }
     if (isNaN(minScore) || minScore < 0 || minScore > 100) {
@@ -578,8 +587,7 @@ if (createOfferForm) {
         category: 'offers',
         source: 'Offers',
         icon_type: 'mint',
-        message: `Your loan offer ${offerCode} (${amount.toFixed(2)} ETH @ ${apr.toFixed(1)}% APR) is live`,
-        sub_text: `${duration} Days • ${collateral}% Collateral`,
+        message: `Your loan offer ${offerCode} (${fmtEth(amount)} ETH @ ${apr}% APR) is live`, sub_text: `${duration} Days • ${collateral}% Collateral`,
         link_url: 'marketplace.html'
       });
     } catch (err) {

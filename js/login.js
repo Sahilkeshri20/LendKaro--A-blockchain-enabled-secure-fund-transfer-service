@@ -5,7 +5,10 @@ const loginBtn = document.getElementById('loginBtn');
 const loginError = document.getElementById('loginError');
 
 const CACHE_KEY = 'lendkaro_user_cache';
-
+if (new URLSearchParams(window.location.search).get('expired') === '1') {
+  window.LendKaro?.showToast('Session expired due to inactivity. Please log in again.', 'warn');
+  window.history.replaceState({}, document.title, window.location.pathname);
+}
 function showError(msg) {
   if (loginError) {
     loginError.textContent = msg;
@@ -26,6 +29,7 @@ function clearError() {
 async function checkExistingSession() {
   const { data: { session } } = await supabaseClient.auth.getSession();
   if (session && session.user) {
+    localStorage.setItem('lendkaro_last_active', String(Date.now()));
     window.location.href = 'dashboard.html';
   }
 }
