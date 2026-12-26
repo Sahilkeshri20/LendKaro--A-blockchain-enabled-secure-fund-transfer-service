@@ -1,6 +1,7 @@
 import {
   fetchAllLoans,
   getUserReputation,
+  fetchContractEvents,
   fundLoanOnChain,
   repayLoanOnChain,
   cancelLoanOnChain,
@@ -175,7 +176,7 @@ function updateTabCounts(viewBox) {
 updateTabCounts(lenderView);
 updateTabCounts(borrowerView);
 
-// 4. Real On-Chain Loan Actions (Fund, Repay, Cancel, Claim)
+//  Real On-Chain Loan Actions (Fund, Repay, Cancel, Claim)
 async function handleLoanAction(e) {
   const btn = e.target.closest("button[data-action][data-loan-id]");
   if (!btn) return;
@@ -231,9 +232,10 @@ async function handleLoanAction(e) {
 lenderView.addEventListener("click", handleLoanAction);
 borrowerView.addEventListener("click", handleLoanAction);
 
-// 5. Live Blockchain State & Sync
+//  Live Blockchain State & Sync
 let activeWallet = null;
 let allLoans = [];
+let allEvents = [];
 let userReputation = { repaid: 0, defaulted: 0 };
 
 function shortAddr(addr) {
@@ -279,6 +281,276 @@ function setKpiCard(card, pillText, pillClass, valueText, metaHtml) {
   if (val) val.textContent = valueText;
   if (meta) meta.innerHTML = metaHtml;
 }
+function updateDonutChart(viewBox, centerText, slices) {
+  const wrap = viewBox.querySelector(".donut-wrap");
+  if (!wrap) return;
+
+  const ring = wrap.querySelector(".donut-ring");
+  const centerVal = wrap.querySelector(".donut-center-val");
+  const rows = wrap.querySelectorAll(".donut-legend .legend-row");
+
+  if (centerVal) centerVal.textContent = centerText;
+
+  const total = slices.reduce((sum, s) => sum + Math.max(0, Number(s.value) || 0), 0);
+
+  let currentPct = 0;
+  const gradientStops = [];
+
+  slices.forEach((slice, idx) => {
+    const val = Math.max(0, Number(slice.value) || 0);
+    const pct = total > 0 ? (val / total) * 100 : 0;
+    const row = rows[idx];
+
+    if (row) {
+      const valEl = row.querySelector(".legend-val");
+      if (valEl) {
+        valEl.innerHTML = `${fmtEth(val)} ETH <span class="legend-pct">${pct.toFixed(1)}%</span>`;
+      }
+
+      const dot = row.querySelector(".legend-dot");
+      const color = dot ? getComputedStyle(dot).backgroundColor : "#00D09C";
+      if (pct > 0) {
+        const start = currentPct;
+        currentPct += pct;
+        gradientStops.push(`${color} ${start.toFixed(2)}% ${currentPct.toFixed(2)}%`);
+      }
+    }
+  });
+
+  if (ring) {
+    ring.style.background =
+      gradientStops.length > 0 ? `conic-gradient(${gradientStops.join(", ")})` : "#E2E8F0";
+  }
+}
+function getDayMon(sec) {
+  if (!sec) return { day: "—", mon: "—" };
+  const d = new Date(sec * 1000);
+  return {
+    day: String(d.getDate()).padStart(2, "0"),
+    mon: d.toLocaleDateString("en-IN", { month: "short" })
+  };
+}
+
+function formatRelTime(sec) {
+  if (!sec) return "On-chain";
+  const diffSec = Math.max(0, Math.floor(Date.now() / 1000 - sec));
+  if (diffSec < 60) return "Just now";
+  const diffMin = Math.floor(diffSec / 60);
+  if (diffMin < 60) return `${diffMin}m ago`;
+  const diffHr = Math.floor(diffMin / 60);
+  if (diffHr < 24) return `${diffHr}h ago`;
+  return `${Math.floor(diffHr / 24)}d ago`;
+}
+
+function buildRoleActivities(role, myAddr) {
+  const isLender = role === "lender";
+  const roleLoans = allLoans.filter((l) =>
+    isLender ? sameAddr(l.lender, myAddr) : sameAddr(l.borrower, myAddr)
+  );
+  const loanMap = new Map(roleLoans.map((l) => [l.id, l]));
+
+  // 1. Pehle live Sepolia event logs se recent 5 activities banao
+  const items = [];
+  for (const ev of [...allEvents].reverse()) {
+    const rawId = ev.namedArgs?.loanId ?? ev.namedArgs?.id ?? ev.args?.[0];
+    const parsedId = rawId !== undefined && /^\d+$/.test(String(rawId)) ? Number(rawId) : null;
+    const loan = parsedId !== null ? loanMap.get(parsedId) : null;
+    if (!loan) continue;
+
+    const nameLower = String(ev.eventName || "").toLowerCase();
+    const prettyName = String(ev.eventName || "Activity").replace(/([a-z])([A-Z])/g, "$1 $2");
+
+    let amountEth = loan.amtEth;
+    const weiVal =
+      ev.namedArgs?.amount ??
+      ev.namedArgs?.amt ??
+      ev.args?.find((a) => typeof a === "bigint" && a >= 1000000000000n);
+    if (typeof weiVal === "bigint" && window.ethers?.formatEther) {
+      amountEth = window.ethers.formatEther(weiVal);
+    }
+
+    let iconCls = "warn";
+    let iconSym = "•";
+    let amtText = `${fmtEth(amountEth)} ETH`;
+    let isPositive = false;
+
+    if (nameLower.includes("repa")) {
+      iconCls = isLender ? "in" : "out";
+      iconSym = isLender ? "↓" : "↑";
+      amtText = `${isLender ? "+" : "-"}${fmtEth(amountEth)} ETH`;
+      isPositive = isLender;
+    } else if (nameLower.includes("fund")) {
+      iconCls = isLender ? "out" : "in";
+      iconSym = isLender ? "↑" : "↓";
+      amtText = `${isLender ? "-" : "+"}${fmtEth(amountEth)} ETH`;
+      isPositive = !isLender;
+    } else if (nameLower.includes("cancel") || nameLower.includes("default") || nameLower.includes("claim")) {
+      iconCls = "rej";
+      iconSym = "×";
+    } else if (nameLower.includes("request") || nameLower.includes("create")) {
+      iconCls = "warn";
+      iconSym = "+";
+    }
+
+    items.push({
+      iconCls,
+      iconSym,
+      title: `${prettyName} — Loan #LK-${loan.id}`,
+      meta: `${isLender ? "Borrower" : "Lender"} ${shortAddr(isLender ? loan.borrower : loan.lender)}`,
+      txUrl: `https://sepolia.etherscan.io/tx/${ev.txHash}`,
+      amtText,
+      isPositive,
+      timeText: formatRelTime(ev.timestamp)
+    });
+
+    if (items.length >= 5) break;
+  }
+
+  if (items.length > 0) return items;
+
+  // 2. Fallback: agar event logs na milen toh on-chain loan states se recent 5 dikhao
+  return [...roleLoans]
+    .reverse()
+    .slice(0, 5)
+    .map((l) => {
+      let iconCls = "warn";
+      let iconSym = "+";
+      let title = `Borrow Request — Loan #LK-${l.id}`;
+      let amtText = `${fmtEth(l.amtEth)} ETH`;
+      let isPositive = false;
+
+      if (l.status === "Funded") {
+        iconCls = isLender ? "out" : "in";
+        iconSym = isLender ? "↑" : "↓";
+        title = isLender
+          ? `Funded Loan #LK-${l.id} (${shortAddr(l.borrower)})`
+          : `Loan Disbursed #LK-${l.id} (${shortAddr(l.lender)})`;
+        amtText = `${isLender ? "-" : "+"}${fmtEth(l.amtEth)} ETH`;
+        isPositive = !isLender;
+      } else if (l.status === "Repaid") {
+        iconCls = isLender ? "in" : "out";
+        iconSym = isLender ? "↓" : "✓";
+        title = isLender
+          ? `Repayment Received — Loan #LK-${l.id}`
+          : `Loan Repaid & Collateral Released — #LK-${l.id}`;
+        amtText = `${isLender ? "+" : ""}${fmtEth(l.totalToRepayEth)} ETH`;
+        isPositive = isLender;
+      } else if (l.status === "Defaulted" || l.status === "Cancelled") {
+        iconCls = "rej";
+        iconSym = "×";
+        title = `${l.status} — Loan #LK-${l.id}`;
+      }
+
+      return {
+        iconCls,
+        iconSym,
+        title,
+        meta: `${l.interestPercent}% Interest • ${l.durationDays} Days`,
+        txUrl: "transactions.html",
+        amtText,
+        isPositive,
+        timeText: l.status
+      };
+    });
+}
+
+function renderRow3Widgets(viewBox, role, activeList) {
+  const scheduleBox = viewBox.querySelector(".schedule-list");
+  const activityBox = viewBox.querySelector(".activity-list");
+  const myAddr = activeWallet?.address;
+  const isLender = role === "lender";
+
+  // 1. Upcoming Schedule (Next 3)
+  if (scheduleBox) {
+    if (!myAddr) {
+      scheduleBox.innerHTML = getEmptyState("Connect MetaMask to view schedule.");
+    } else if (!activeList.length) {
+      scheduleBox.innerHTML = getEmptyState(
+        isLender ? "No upcoming inflows scheduled." : "No upcoming repayments due."
+      );
+    } else {
+      const nextThree = [...activeList].sort((a, b) => a.dueDate - b.dueDate).slice(0, 3);
+      scheduleBox.innerHTML = nextThree
+        .map((l) => {
+          const { day, mon } = getDayMon(l.dueDate);
+          const counterparty = shortAddr(isLender ? l.borrower : l.lender);
+
+          if (isLender) {
+            return `
+              <div class="schedule-item">
+                <div class="schedule-left">
+                  <div class="date-chip">
+                    <span class="date-chip-day">${day}</span>
+                    <span class="date-chip-mon">${mon}</span>
+                  </div>
+                  <div>
+                    <p class="schedule-info-title">${counterparty} • Loan #LK-${l.id}</p>
+                    <p class="schedule-info-sub">Principal + ${l.interestPercent}% • ${l.durationDays}D Tenure</p>
+                  </div>
+                </div>
+                <div class="schedule-right">
+                  <span class="schedule-amt inflow">+${fmtEth(l.remainingEth)} ETH</span>
+                </div>
+              </div>`;
+          }
+
+          return `
+            <div class="schedule-item">
+              <div class="schedule-left">
+                <div class="date-chip">
+                  <span class="date-chip-day">${day}</span>
+                  <span class="date-chip-mon">${mon}</span>
+                </div>
+                <div>
+                  <p class="schedule-info-title">Loan #LK-${l.id} • ${counterparty}</p>
+                  <p class="schedule-info-sub">${l.isDefaultable ? "Overdue • " : ""}Unlocks ${fmtEth(l.collateralEth)} ETH collateral</p>
+                </div>
+              </div>
+              <div class="schedule-right">
+                <span class="schedule-amt">${fmtEth(l.remainingEth)} ETH</span>
+                <button type="button" class="btn btn-primary btn-dash-sm" data-action="repay" data-loan-id="${l.id}">Repay</button>
+              </div>
+            </div>`;
+        })
+        .join("");
+    }
+  }
+
+  // 2. Recent 5 Activities
+  if (activityBox) {
+    if (!myAddr) {
+      activityBox.innerHTML = getEmptyState("Connect MetaMask to view recent activities.");
+      return;
+    }
+
+    const acts = buildRoleActivities(role, myAddr);
+    if (!acts.length) {
+      activityBox.innerHTML = getEmptyState("No on-chain activity recorded for this role yet.");
+      return;
+    }
+
+    activityBox.innerHTML = acts
+      .map((a) => {
+        const isExt = a.txUrl.startsWith("http");
+        const linkAttrs = isExt ? `target="_blank" rel="noopener noreferrer"` : "";
+        return `
+          <div class="activity-row">
+            <div class="activity-left">
+              <div class="act-icon ${a.iconCls}" aria-hidden="true">${a.iconSym}</div>
+              <div>
+                <p class="act-title">${a.title}</p>
+                <p class="act-meta">${a.meta} • <a href="${a.txUrl}" ${linkAttrs} class="act-tx-link">Sepolia ↗</a></p>
+              </div>
+            </div>
+            <div class="activity-right">
+              <p class="act-amount ${a.isPositive ? "positive" : ""}">${a.amtText}</p>
+              <p class="act-time">${a.timeText}</p>
+            </div>
+          </div>`;
+      })
+      .join("");
+  }
+}
 
 function renderLenderDashboard() {
   const myAddr = activeWallet?.address;
@@ -299,6 +571,13 @@ function renderLenderDashboard() {
     pendingBox.innerHTML = getEmptyState("Connect MetaMask to view open loan requests.");
     activeBox.innerHTML = getEmptyState("Connect MetaMask to view your funded loans.");
     closedBox.innerHTML = getEmptyState("No closed loans yet.");
+    updateDonutChart(lenderView, "0.0000 ETH", [
+      { value: 0 },
+      { value: 0 },
+      { value: 0 },
+      { value: 0 }
+    ]);
+    renderRow3Widgets(lenderView, "lender", []);
     updateTabCounts(lenderView);
     return;
   }
@@ -439,7 +718,20 @@ function renderLenderDashboard() {
       })
       .join("")
     : getEmptyState("No repaid or defaulted loans yet.");
+  const walletEth = Number(activeWallet?.balanceEth || 0);
+  const pendingEscrowInterest = myActive.reduce(
+    (s, l) => s + Math.max(0, Number(l.totalToRepayEth) - Number(l.amtEth)),
+    0
+  );
+  const lenderTotalVal = totalLent + walletEth + interestEarned + pendingEscrowInterest;
 
+  updateDonutChart(lenderView, `${fmtEth(lenderTotalVal)} ETH`, [
+    { value: totalLent },             // 1. Active Lent Principal
+    { value: walletEth },             // 2. Available Wallet
+    { value: interestEarned },        // 3. Interest Earned
+    { value: pendingEscrowInterest }  // 4. Pending Escrow (expected yield)
+  ]);
+  renderRow3Widgets(lenderView, "lender", myActive);
   updateTabCounts(lenderView);
 }
 
@@ -461,6 +753,16 @@ function renderBorrowerDashboard() {
     activeBox.innerHTML = getEmptyState("Connect MetaMask to view your active loans.");
     pendingBox.innerHTML = getEmptyState("Connect MetaMask to view your pending requests.");
     closedBox.innerHTML = getEmptyState("No loan history yet.");
+    updateDonutChart(borrowerView, "0.0000 ETH", [
+      { value: 0 },
+      { value: 0 },
+      { value: 0 }
+    ]);
+    const healthRatioEl = borrowerView.querySelector(".health-ratio");
+    const healthFillEl = borrowerView.querySelector(".health-box .loan-progress-fill");
+    if (healthRatioEl) healthRatioEl.textContent = "—";
+    if (healthFillEl) healthFillEl.style.width = "0%";
+    renderRow3Widgets(borrowerView, "borrower", []);
     updateTabCounts(borrowerView);
     return;
   }
@@ -598,7 +900,32 @@ function renderBorrowerDashboard() {
       })
       .join("")
     : getEmptyState("No past loan history yet.");
+  const totalPayable = myActive.reduce((s, l) => s + Number(l.totalToRepayEth), 0);
+  const totalRepaid = myActive.reduce((s, l) => s + Number(l.amtRepaidEth), 0);
+  const remainingPrincipal = Math.max(0, totalBorrowed - totalRepaid);
+  const interestPayable = Math.max(0, totalPayable - totalRepaid - remainingPrincipal);
 
+  updateDonutChart(borrowerView, `${fmtEth(totalPayable)} ETH`, [
+    { value: totalRepaid },         // 1. Principal Repaid
+    { value: remainingPrincipal },  // 2. Remaining Principal
+    { value: interestPayable }      // 3. Interest Payable
+  ]);
+
+  // Collateral Health Ratio Bar
+  const activeCollateral = myActive.reduce((s, l) => s + Number(l.collateralEth), 0);
+  const healthRatioEl = borrowerView.querySelector(".health-ratio");
+  const healthFillEl = borrowerView.querySelector(".health-box .loan-progress-fill");
+
+  if (totalRemaining > 0) {
+    const ratioPct = Math.round((activeCollateral / totalRemaining) * 100);
+    const label = ratioPct >= 125 ? "Safe" : ratioPct >= 100 ? "Moderate" : "Low";
+    if (healthRatioEl) healthRatioEl.textContent = `${ratioPct}% ${label}`;
+    if (healthFillEl) healthFillEl.style.width = `${Math.min(100, Math.round((ratioPct / 150) * 100))}%`;
+  } else {
+    if (healthRatioEl) healthRatioEl.textContent = "No Active Debt";
+    if (healthFillEl) healthFillEl.style.width = "0%";
+  }
+  renderRow3Widgets(borrowerView, "borrower", myActive);
   updateTabCounts(borrowerView);
 }
 
@@ -618,13 +945,15 @@ async function syncBlockchainDashboard(walletData) {
   }
 
   try {
-    const [loans, rep] = await Promise.all([
+    const [loans, rep, events] = await Promise.all([
       fetchAllLoans(),
-      getUserReputation(activeWallet.address)
+      getUserReputation(activeWallet.address),
+      fetchContractEvents()
     ]);
 
     allLoans = loans;
     userReputation = rep;
+    allEvents= events;
     renderDashboard();
 
     console.log("[Dashboard] Live Sepolia Loans:", allLoans);

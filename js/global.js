@@ -332,22 +332,23 @@ function initNotifications() {
     await loadNotifications();
   };
 
-  // Hardcoded HTML dummy cards turant clear karke Supabase se real data load karo
+  
   renderNotifications();
   loadNotifications();
 }
 
-// 4. Shared Logout Handler (Navbar & Profile dono buttons ke liye)
+//  Shared Logout Handler (Navbar & Profile dono buttons ke liye)
 function initLogout() {
   ['navLogoutBtn', 'pageLogoutBtn'].forEach((id) => {
     document.getElementById(id)?.addEventListener('click', async () => {
-      if (window.supabaseClient) {
         localStorage.removeItem('lendkaro_user_cache');
         localStorage.removeItem('lendkaro_wallet_cache');
         localStorage.removeItem('lendkaro_role');
-        await window.supabaseClient.auth.signOut();
-      }
-      localStorage.removeItem('lendkaro_role');
+        localStorage.removeItem('lendkaro_last_active');
+        if (window.supabaseClient) {
+          await window.supabaseClient.auth.signOut();
+        }
+      
       window.location.href = 'login.html';
     });
   });
@@ -365,11 +366,44 @@ document.addEventListener('DOMContentLoaded', () => {
 (function initGlobalUserSync() {
   const CACHE_KEY = 'lendkaro_user_cache';
   const WALLET_CACHE_KEY = 'lendkaro_wallet_cache';
-  // Public pages par auth guard skip karo (infinite redirect rokne ke liye)
+  const LAST_ACTIVE_KEY = 'lendkaro_last_active';
+  const SESSION_TIMEOUT_MS = 30 * 60 * 1000;
+
   const currentPage = window.location.pathname.split('/').pop();
   const publicPages = ['', 'index.html', 'login.html', 'register.html'];
   if (publicPages.includes(currentPage)) return;
+  let isLoggingOut = false;
 
+  function isSessionExpired() {
+    const lastActive = Number(localStorage.getItem(LAST_ACTIVE_KEY));
+    if (!lastActive) return false;
+    return Date.now() - lastActive > SESSION_TIMEOUT_MS;
+  }
+
+  async function forceSessionTimeout() {
+    if (isLoggingOut) return;
+    isLoggingOut = true;
+
+    localStorage.removeItem(CACHE_KEY);
+    localStorage.removeItem(WALLET_CACHE_KEY);
+    localStorage.removeItem(LAST_ACTIVE_KEY);
+    localStorage.removeItem('lendkaro_role');
+
+    if (window.supabaseClient) {
+      try {
+        await window.supabaseClient.auth.signOut();
+      } catch (e) {
+        console.error('Auto-logout signOut error:', e);
+      }
+    }
+    window.location.href = 'login.html?expired=1';
+  }
+
+
+  if (isSessionExpired()) {
+    forceSessionTimeout();
+    return;
+  }
   function makeInitials(name) {
     if (!name) return 'LK';
     const parts = name.trim().split(/\s+/);
@@ -439,15 +473,21 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
-  // 1. 0ms Instant Paint (localStorage cache se)
+  //  0ms Instant Paint (localStorage cache se)
   try {
     const cached = JSON.parse(localStorage.getItem(CACHE_KEY));
     if (cached) paintNavbar(cached);
   } catch (e) {
     localStorage.removeItem(CACHE_KEY);
   }
-
-  // 2. Background mein Supabase se session + fresh data verify karo
+  try {
+    const cachedWallet = JSON.parse(localStorage.getItem(WALLET_CACHE_KEY));
+    paintWalletPillUI(cachedWallet?.address ? cachedWallet : null);
+  } catch (e) {
+    localStorage.removeItem(WALLET_CACHE_KEY);
+    paintWalletPillUI(null);
+  }
+  //  Background mein Supabase se session + fresh data verify karo
   async function verifyAndRefreshUser() {
     if (typeof supabaseClient === 'undefined') return;
 
@@ -474,20 +514,10 @@ document.addEventListener('DOMContentLoaded', () => {
     paintNavbar(profile);
   }
 
- async function initWallet() {
+  async function initWallet() {
     const navPill = document.getElementById('navWalletPill');
 
-    try {
-      const cachedWallet = JSON.parse(localStorage.getItem(WALLET_CACHE_KEY));
-      if (cachedWallet?.address) {
-        paintWalletPillUI(cachedWallet);
-      } else {
-        paintWalletPillUI(null);
-      }
-    } catch (e) {
-      localStorage.removeItem(WALLET_CACHE_KEY);
-      paintWalletPillUI(null);
-    }
+
 
     navPill?.addEventListener('click', async () => {
       if (window.LendKaro.wallet) return;
@@ -502,9 +532,49 @@ document.addEventListener('DOMContentLoaded', () => {
       paintWalletPill(updatedWallet);
     });
   }
+  function initSessionTimeout() {
+    let lastWrite = 0;
+
+    
+    if (!localStorage.getItem(LAST_ACTIVE_KEY)) {
+      localStorage.setItem(LAST_ACTIVE_KEY, String(Date.now()));
+    }
+
+    const recordActivity = () => {
+      
+      if (isSessionExpired()) {
+        forceSessionTimeout();
+        return;
+      }
+      const now = Date.now();
+      if (now - lastWrite > 15000) { 
+        lastWrite = now;
+        localStorage.setItem(LAST_ACTIVE_KEY, String(now));
+      }
+    };
+
+    ['click', 'keydown', 'mousemove', 'scroll', 'touchstart'].forEach((evt) => {
+      window.addEventListener(evt, recordActivity, { passive: true });
+    });
+
+    
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden && isSessionExpired()) {
+        forceSessionTimeout();
+      }
+    });
+
+    
+    setInterval(() => {
+      if (isSessionExpired()) {
+        forceSessionTimeout();
+      }
+    }, 30000);
+  }
 
   document.addEventListener('DOMContentLoaded', () => {
     verifyAndRefreshUser();
     initWallet();
+    initSessionTimeout(); // 
   });
 })();
