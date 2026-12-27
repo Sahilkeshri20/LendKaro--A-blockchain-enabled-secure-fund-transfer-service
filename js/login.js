@@ -66,7 +66,7 @@ loginForm.addEventListener('submit', async function (e) {
 
     const { data: profile } = await supabaseClient
       .from('profiles')
-      .select('id, full_name, email, dob, role, wallet_address, gov_id_path')
+      .select('id, full_name, email, role, wallet_address')
       .eq('id', authData.user.id)
       .single();
 

@@ -18,6 +18,7 @@ let currentUserId = null;
 let currentUserProfile = null;
 let allOffers = [];
 let offersLoaded = false;
+const OFFER_COLUMNS = 'id, offer_number, lender_id, lender_name, lender_wallet, amount_eth, interest_rate, duration_days, collateral_ratio, min_trust_score, notes, status, created_at';
 
 const filters = {
   quickAmount: null,
@@ -225,7 +226,7 @@ async function loadMarketplaceOffers() {
 
   const { data, error } = await supabaseClient
     .from('offers')
-    .select('*')
+    .select(OFFER_COLUMNS)
     .eq('status', 'Open')
     .order('created_at', { ascending: false });
 
@@ -451,7 +452,7 @@ async function syncOnChainTrustScore(walletData) {
     if (foot) {
       foot.textContent = `On-chain Trust Score (${USER_TRUST_SCORE}/100 • ${repaid} Repaid, ${defaulted} Default)`;
     }
-   if(offersLoaded) renderOffers();
+    if (offersLoaded) renderOffers();
   } catch (err) {
     console.error('Trust score sync failed:', err);
   }
@@ -569,7 +570,7 @@ if (createOfferForm) {
           min_trust_score: minScore,
           notes: notes || null
         })
-        .select()
+        .select(OFFER_COLUMNS)
         .single();
 
       if (error) throw error;
@@ -592,7 +593,7 @@ if (createOfferForm) {
       });
     } catch (err) {
       console.error('Failed to publish offer:', err);
-      createOfferError.textContent = err.message || 'Could not publish offer. Please try again.';
+      createOfferError.textContent = window.LendKaro?.friendlyError(err, 'Could not publish offer. Please try again.');
     } finally {
       publishOfferBtn.disabled = false;
       publishOfferBtn.textContent = 'Publish Offer';

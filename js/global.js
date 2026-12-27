@@ -38,7 +38,26 @@ window.LendKaro = {
     }, 2600);
   }
 };
-
+window.LendKaro = window.LendKaro || {};
+window.LendKaro.friendlyError = function (err, fallback = 'Something went wrong. Please try again.') {
+  const msg = String(err?.shortMessage || err?.message || '').toLowerCase();
+  if (err?.code === 4001 || err?.code === 'ACTION_REJECTED' || msg.includes('user rejected')) {
+    return 'Transaction cancelled in MetaMask.';
+  }
+  if (err?.code === 'INSUFFICIENT_FUNDS' || msg.includes('insufficient funds')) {
+    return 'Insufficient Sepolia ETH for collateral and gas.';
+  }
+  if (msg.includes('invalid login credentials')) {
+    return 'Incorrect email or password.';
+  }
+  if (msg.includes('already registered') || msg.includes('duplicate')) {
+    return 'This account or record already exists.';
+  }
+  if (msg.includes('network') || msg.includes('failed to fetch')) {
+    return 'Network error. Please check your connection and try again.';
+  }
+  return fallback;
+};
 // 2. Unified Dropdown Manager 
 function initNavbarDropdowns() {
   const menus = [
@@ -501,7 +520,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const { data: profile, error } = await supabaseClient
       .from('profiles')
-      .select('id, full_name, email, dob, role, wallet_address, gov_id_path')
+      .select('id, full_name, email, role, wallet_address')
       .eq('id', session.user.id)
       .single();
 
