@@ -235,7 +235,7 @@ export async function fetchContractEvents(maxLookbackBlocks = 50000) {
                 try {
                     const blk = await provider.getBlock(bn);
                     if (blk) blockMap.set(bn, Number(blk.timestamp));
-                } catch {}
+                } catch { }
             })
         );
 

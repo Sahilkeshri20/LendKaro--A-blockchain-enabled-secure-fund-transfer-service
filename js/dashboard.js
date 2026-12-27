@@ -470,7 +470,7 @@ function renderRow3Widgets(viewBox, role, activeList) {
   // 1. Upcoming Schedule (Next 3)
   if (scheduleBox) {
     if (!myAddr) {
-      scheduleBox.innerHTML = getEmptyState("Connect your wallet to view schedule.",true);
+      scheduleBox.innerHTML = getEmptyState("Connect your wallet to view schedule.", true);
     } else if (!activeList.length) {
       scheduleBox.innerHTML = getEmptyState(
         isLender ? "No upcoming inflows scheduled." : "No upcoming repayments due."
@@ -526,7 +526,7 @@ function renderRow3Widgets(viewBox, role, activeList) {
   // 2. Recent 5 Activities
   if (activityBox) {
     if (!myAddr) {
-      activityBox.innerHTML = getEmptyState("Connect your wallet to view recent activities.",true);
+      activityBox.innerHTML = getEmptyState("Connect your wallet to view recent activities.", true);
       return;
     }
 
@@ -575,8 +575,8 @@ function renderLenderDashboard() {
     setKpiCard(kpis[1], "Sepolia", "gray", "+0.0000 ETH", "Repaid & active yield");
     setKpiCard(kpis[2], "No Dues", "gray", "0.0000 ETH", "No active inflows");
     setKpiCard(kpis[3], "Offline", "gray", "0 Requests", "Connect wallet to browse");
-    pendingBox.innerHTML = getEmptyState("Connect your wallet to view open loan requests.",true);
-    activeBox.innerHTML = getEmptyState("Connect your wallet to view your funded loans.",true);
+    pendingBox.innerHTML = getEmptyState("Connect your wallet to view open loan requests.", true);
+    activeBox.innerHTML = getEmptyState("Connect your wallet to view your funded loans.", true);
     closedBox.innerHTML = getEmptyState("No closed loans yet.");
     updateDonutChart(lenderView, "0.0000 ETH", [
       { value: 0 },
@@ -757,8 +757,8 @@ function renderBorrowerDashboard() {
     setKpiCard(kpis[1], "Escrow", "gray", "0.0000 ETH", "Locked collateral");
     setKpiCard(kpis[2], "No Dues", "gray", "0.0000 ETH", "No active loans");
     setKpiCard(kpis[3], "Reputation", "gray", "0 Requests", "Connect wallet to view");
-    activeBox.innerHTML = getEmptyState("Connect your wallet to view your active loans.",true);
-    pendingBox.innerHTML = getEmptyState("Connect your wallet to view your pending requests.",true);
+    activeBox.innerHTML = getEmptyState("Connect your wallet to view your active loans.", true);
+    pendingBox.innerHTML = getEmptyState("Connect your wallet to view your pending requests.", true);
     closedBox.innerHTML = getEmptyState("No loan history yet.");
     updateDonutChart(borrowerView, "0.0000 ETH", [
       { value: 0 },
@@ -959,7 +959,7 @@ async function syncBlockchainDashboard(walletData) {
 
     allLoans = loans;
     userReputation = rep;
-    allEvents= events;
+    allEvents = events;
     renderDashboard();
 
   } catch (err) {
@@ -976,7 +976,7 @@ window.addEventListener("lendkaro:walletChanged", (e) => {
 // Race-condition guard: 
 if (window.LendKaro?.wallet) {
   syncBlockchainDashboard(window.LendKaro.wallet);
-} 
+}
 //  Empty-state & banner "Connect Wallet" buttons trigger navbar wallet connect
 document.querySelector(".dash-main")?.addEventListener("click", (e) => {
   if (e.target.closest('button[data-action="connect-wallet"]')) {

@@ -147,8 +147,8 @@ function renderOffers() {
       <div class="card mp-empty-state">
         <h3>No matching loan offers found</h3>
         <p>${allOffers.length === 0
-          ? 'No offers have been listed yet. Click "+ Create Loan Offer" to list the first one!'
-          : 'Try adjusting your filters or click Reset to view all available offers.'}</p>
+        ? 'No offers have been listed yet. Click "+ Create Loan Offer" to list the first one!'
+        : 'Try adjusting your filters or click Reset to view all available offers.'}</p>
       </div>
     `;
     return;

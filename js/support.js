@@ -34,22 +34,25 @@ function getStatusClass(status) {
 function renderTickets(tickets) {
   const tbody = document.getElementById('supportTicketsBody');
   const countPill = document.getElementById('ticketCountPill');
+  const tableWrap = document.getElementById('supportTableWrap');
+  const emptyState = document.getElementById('supportEmptyState');
   if (!tbody) return;
 
   const list = tickets || [];
 
   if (countPill) {
-    countPill.textContent = list.length === 1 ? '1 Ticket' : `${list.length} Tickets`;
+    countPill.textContent = list.length === 1 ? '1 Query' : `${list.length} Queries`;
   }
 
   if (list.length === 0) {
-    tbody.innerHTML = `
-      <tr class="empty-row">
-        <td colspan="5">No support queries raised yet. Click "+ Raise New Query" if you need help.</td>
-      </tr>
-    `;
+    tbody.innerHTML = '';
+    if (tableWrap) tableWrap.classList.add('hidden');
+    if (emptyState) emptyState.classList.remove('hidden');
     return;
   }
+
+  if (emptyState) emptyState.classList.add('hidden');
+  if (tableWrap) tableWrap.classList.remove('hidden');
 
   tbody.innerHTML = list.map(function (ticket) {
     const statusText = ticket.status || 'Open';
@@ -68,7 +71,6 @@ function renderTickets(tickets) {
     `;
   }).join('');
 }
-
 // Fetch User's Tickets from Supabase
 async function loadSupportTickets() {
   const { data: { session } } = await supabaseClient.auth.getSession();

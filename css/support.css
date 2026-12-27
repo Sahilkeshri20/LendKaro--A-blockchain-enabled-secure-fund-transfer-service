@@ -531,6 +531,39 @@
      cursor: not-allowed;
    }
 
+   /*  Clean Empty State */
+   .support-empty-state {
+     padding: 36px 20px;
+     text-align: center;
+     color: #475569;
+     font-size: 13.5px;
+     display: flex;
+     flex-direction: column;
+     align-items: center;
+     gap: 10px;
+     border: 1px dashed #CBD5E1;
+     border-radius: 10px;
+     background-color: #F8FAFC;
+   }
+
+   .support-empty-state.hidden {
+     display: none;
+   }
+
+   /*  Outline Secondary Style for Promo CTA */
+   .btn-outline-brand {
+     background-color: transparent;
+     color: #007a5c;
+     border: 1.5px solid #007a5c;
+     font-weight: 600;
+     transition: background-color 0.15s ease, color 0.15s ease;
+   }
+
+   .btn-outline-brand:hover {
+     background-color: #ECFDF5;
+     color: #00664c;
+   }
+
    /* Responsive Breakpoints */
 
    @media (max-width: 960px) {

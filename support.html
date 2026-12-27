@@ -149,7 +149,7 @@
     </div>
   </header>
 
-  <!-- ================= MAIN SUPPORT PAGE ================= -->
+  <!--  MAIN SUPPORT PAGE  -->
   <main class="container support-page">
     <!-- Top Page Header Row -->
     <div class="page-header">
@@ -159,7 +159,7 @@
       </div>
 
       <button type="button" id="raiseQueryBtn" class="btn btn-primary raise-btn">
-        + Raise New Query
+        Submit Query
       </button>
     </div>
 
@@ -167,25 +167,30 @@
     <section class="card queries-card" aria-label="My Support Queries">
       <div class="section-head">
         <h2 class="card-title">My Support Queries</h2>
-        <span class="ticket-count-pill" id="ticketCountPill">0 Tickets</span>
+        <span class="ticket-count-pill" id="ticketCountPill">0 Queries</span>
       </div>
 
-      <div class="table-wrapper">
+      <!-- Empty State (shown when 0 queries) -->
+      <div class="support-empty-state" id="supportEmptyState">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#64748B" stroke-width="1.8"
+          stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+        </svg>
+        <p>No support queries raised yet. Submit a query if you need assistance.</p>
+      </div>
+
+      <div class="table-wrapper hidden" id="supportTableWrap">
         <table class="queries-table">
           <thead>
             <tr>
-              <th>TICKET ID</th>
+              <th>QUERY ID</th>
               <th>SUBJECT</th>
               <th>CATEGORY</th>
               <th>DATE</th>
               <th class="align-right">STATUS</th>
             </tr>
           </thead>
-          <tbody id="supportTicketsBody">
-            <tr class="empty-row">
-              <td colspan="5">No support queries raised yet. Click "+ Raise New Query" if you need help.</td>
-            </tr>
-          </tbody>
+          <tbody id="supportTicketsBody"></tbody>
         </table>
       </div>
     </section>
@@ -218,7 +223,7 @@
             LendKaro Fintech Technologies Pvt. Ltd., 4th Floor, Vaishnavi Tech Park,
             Outer Ring Road, Bellandur, Bengaluru — 560103, Karnataka, India
           </p>
-          <p class="office-meta">Sepolia Testnet Protocol Desk • Response SLA: Under 4 Hours</p>
+          <p class="office-meta">Support Desk • Typical response time: Under 4 hours</p>
         </div>
       </div>
 
@@ -243,7 +248,7 @@
         </div>
 
         <div class="ad-foot">
-          <a href="marketplace.html" class="btn btn-primary ad-cta">Explore Eligible Offers</a>
+          <a href="marketplace.html" class="btn btn-outline-brand ad-cta">Explore Eligible Offers</a>
         </div>
       </aside>
     </section>

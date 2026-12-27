@@ -142,6 +142,7 @@
   border-color: var(--primary);
   background-color: var(--primary-soft);
 }
+
 .upload-dropzone.has-file {
   border-style: solid;
   border-color: var(--primary);
@@ -153,6 +154,7 @@
   font-weight: 500;
   color: var(--text-muted);
 }
+
 .upload-title {
   font-size: 14px;
   font-weight: 600;

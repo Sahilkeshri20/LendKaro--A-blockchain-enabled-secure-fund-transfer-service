@@ -1,6 +1,6 @@
 export const CONTRACT_ADDRESS = "0x4AB9e9c27748A00Ee882F57d50B68D5b8Fd2f5d2";
 
-export const SEPOLIA_CHAIN_ID = "0xaa36a7"; 
+export const SEPOLIA_CHAIN_ID = "0xaa36a7";
 
 export const CONTRACT_ABI = [
 	{
