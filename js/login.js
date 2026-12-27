@@ -65,8 +65,7 @@ if (metamaskBtn) {
       return;
     }
 
-    const originalText = metamaskBtn.textContent;
-    metamaskBtn.disabled = true;
+    const metamaskBtnText = document.getElementById('metamaskBtnText') || metamaskBtn; metamaskBtn.disabled = true;
     metamaskBtn.textContent = 'Connecting...';
 
     try {
