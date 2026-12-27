@@ -40,7 +40,7 @@
               <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
               <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
             </svg>
-           <span class="t-badge" id="notifBadge" data-open="false">
+            <span class="t-badge" id="notifBadge" data-open="false">
               <span class="t-badge-dot" id="notifCount">0</span>
             </span>
           </button>
@@ -251,7 +251,7 @@
       <section class="mp-content">
         <!-- Summary & Sort Bar -->
         <div class="card mp-toolbar">
-         <p class="market-stats" id="marketStats">
+          <p class="market-stats" id="marketStats">
             <strong>Loading offers...</strong>
           </p>
 
@@ -268,11 +268,10 @@
 
         <!-- 2-Column Offer Cards Grid (baad mein JS/ethers.js se dynamically populate hoga) -->
         <div class="offers-grid" id="offersGrid">
-         <div class="offers-grid" id="offersGrid">
           <div class="card mp-empty-state">
             <p>Loading live offers...</p>
+
           </div>
-        </div>
         </div>
       </section>
     </div>
@@ -337,6 +336,24 @@
           <button type="submit" class="lk-btn-primary" id="publishOfferBtn">Publish Offer</button>
         </div>
       </form>
+    </div>
+  </div>
+  <!-- Offer Terms / Borrow Confirmation / Remove Confirmation Modal -->
+  <div class="lk-modal-overlay" id="offerActionModal" hidden>
+    <div class="lk-modal-card" role="dialog" aria-modal="true" aria-labelledby="actionModalTitle">
+      <div class="lk-modal-header">
+        <h3 id="actionModalTitle">Offer Details</h3>
+        <button type="button" class="lk-modal-close" id="closeActionModalBtn" aria-label="Close">&times;</button>
+      </div>
+
+      <div id="actionModalBody" style="display:flex;flex-direction:column;gap:10px;margin:14px 0;font-size:14px;color:#334155;"></div>
+
+      <p class="lk-form-error" id="actionModalError"></p>
+
+      <div class="lk-modal-actions">
+        <button type="button" class="lk-btn-secondary" id="actionModalCancelBtn">Close</button>
+        <button type="button" class="lk-btn-primary" id="actionModalConfirmBtn" hidden>Confirm</button>
+      </div>
     </div>
   </div>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0"></script>

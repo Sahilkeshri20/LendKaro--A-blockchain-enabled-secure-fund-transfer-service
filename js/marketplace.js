@@ -3,6 +3,7 @@ import {
   getUserReputation,
   getReadableError
 } from './web3.js';
+
 function fmtEth(val) {
   const n = Number(val);
   if (!Number.isFinite(n) || n === 0) return '0.00';
@@ -11,6 +12,7 @@ function fmtEth(val) {
   const decimals = str.includes('.') ? str.split('.')[1].length : 0;
   return decimals < 2 ? rounded.toFixed(2) : str;
 }
+
 // Marketplace State & Helpers
 let USER_TRUST_SCORE = 80;
 
@@ -18,7 +20,8 @@ let currentUserId = null;
 let currentUserProfile = null;
 let allOffers = [];
 let offersLoaded = false;
-const OFFER_COLUMNS = 'id, offer_number, lender_id, lender_name, lender_wallet, amount_eth, interest_rate, duration_days, collateral_ratio, min_trust_score, notes, status, created_at';
+const OFFER_COLUMNS =
+  'id, offer_number, lender_id, lender_name, lender_wallet, amount_eth, interest_rate, duration_days, collateral_ratio, min_trust_score, notes, status, created_at';
 
 const filters = {
   quickAmount: null,
@@ -144,8 +147,8 @@ function renderOffers() {
       <div class="card mp-empty-state">
         <h3>No matching loan offers found</h3>
         <p>${allOffers.length === 0
-        ? 'No offers have been listed yet. Click "+ Create Loan Offer" to list the first one!'
-        : 'Try adjusting your filters or click Reset to view all available offers.'}</p>
+          ? 'No offers have been listed yet. Click "+ Create Loan Offer" to list the first one!'
+          : 'Try adjusting your filters or click Reset to view all available offers.'}</p>
       </div>
     `;
     return;
@@ -163,7 +166,7 @@ function renderOffers() {
         : `<span class="badge-muted eligible-pill">Min Score ${offer.min_trust_score}</span>`;
 
     const actionHtml = isOwn
-      ? `<button type="button" class="btn btn-secondary terms-btn" data-action="terms" data-id="${offer.id}">View Terms</button>
+      ? `<button type="button" class="btn btn-secondary edit-offer-btn" data-action="edit" data-id="${offer.id}">Edit Offer</button>
          <button type="button" class="btn btn-danger-outline delete-offer-btn" data-action="delete" data-id="${offer.id}">Remove Offer</button>`
       : `<button type="button" class="btn btn-secondary terms-btn" data-action="terms" data-id="${offer.id}">View Terms</button>
          <button type="button" class="btn btn-primary apply-btn" data-action="apply" data-id="${offer.id}" ${isEligible ? '' : 'disabled'}>Apply / Borrow</button>`;
@@ -217,7 +220,6 @@ async function loadMarketplaceOffers() {
 
   currentUserId = session.user.id;
 
-  // Cached profile load karo (Section 3 mein lender_name & wallet ke liye)
   try {
     currentUserProfile = JSON.parse(localStorage.getItem('lendkaro_user_cache'));
   } catch (e) {
@@ -240,6 +242,88 @@ async function loadMarketplaceOffers() {
   offersLoaded = true;
   renderOffers();
 }
+
+// Reusable Action Modal (Terms / Borrow Confirm / Remove Confirm)
+const offerActionModal = document.getElementById('offerActionModal');
+const actionModalTitle = document.getElementById('actionModalTitle');
+const actionModalBody = document.getElementById('actionModalBody');
+const actionModalError = document.getElementById('actionModalError');
+const closeActionModalBtn = document.getElementById('closeActionModalBtn');
+const actionModalCancelBtn = document.getElementById('actionModalCancelBtn');
+const actionModalConfirmBtn = document.getElementById('actionModalConfirmBtn');
+
+let activeConfirmHandler = null;
+let isActionBusy = false;
+
+function modalRow(label, value, highlight = false) {
+  return `
+    <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 10px;background:#F8FAFC;border:1px solid #E2E8F0;border-radius:8px;">
+      <span style="color:#64748B;font-size:13px;">${escapeMpHtml(label)}</span>
+      <strong style="color:${highlight ? '#059669' : '#0F172A'};font-size:13.5px;">${escapeMpHtml(value)}</strong>
+    </div>
+  `;
+}
+
+function closeActionModal() {
+  if (isActionBusy) return;
+  if (offerActionModal) offerActionModal.hidden = true;
+  activeConfirmHandler = null;
+  if (actionModalError) actionModalError.textContent = '';
+}
+
+function openActionModal({
+  title,
+  bodyHtml,
+  confirmText = null,
+  cancelText = 'Close',
+  danger = false,
+  onConfirm = null
+}) {
+  if (!offerActionModal) return;
+  actionModalTitle.textContent = title;
+  actionModalBody.innerHTML = bodyHtml;
+  actionModalError.textContent = '';
+  actionModalCancelBtn.textContent = cancelText;
+  activeConfirmHandler = onConfirm;
+
+  if (confirmText && onConfirm) {
+    actionModalConfirmBtn.hidden = false;
+    actionModalConfirmBtn.disabled = false;
+    actionModalConfirmBtn.textContent = confirmText;
+    actionModalConfirmBtn.style.backgroundColor = danger ? '#DC2626' : '';
+    actionModalConfirmBtn.style.borderColor = danger ? '#DC2626' : '';
+  } else {
+    actionModalConfirmBtn.hidden = true;
+  }
+
+  offerActionModal.hidden = false;
+}
+
+closeActionModalBtn?.addEventListener('click', closeActionModal);
+actionModalCancelBtn?.addEventListener('click', closeActionModal);
+offerActionModal?.addEventListener('click', (e) => {
+  if (e.target === offerActionModal) closeActionModal();
+});
+
+actionModalConfirmBtn?.addEventListener('click', async () => {
+  if (!activeConfirmHandler || isActionBusy) return;
+  isActionBusy = true;
+  actionModalConfirmBtn.disabled = true;
+  actionModalCancelBtn.disabled = true;
+  actionModalError.textContent = '';
+
+  try {
+    await activeConfirmHandler();
+    isActionBusy = false;
+    closeActionModal();
+  } catch (err) {
+    isActionBusy = false;
+    actionModalError.textContent = err?.uiMessage || 'Action failed. Please try again.';
+    actionModalConfirmBtn.disabled = false;
+  } finally {
+    actionModalCancelBtn.disabled = false;
+  }
+});
 
 // Filter, Sort & Card Action Listeners
 function syncChipUI() {
@@ -341,7 +425,7 @@ function initMarketplaceControls() {
 
   // Card action buttons (Event Delegation)
   const grid = document.getElementById('offersGrid');
-  grid?.addEventListener('click', async (e) => {
+  grid?.addEventListener('click', (e) => {
     const btn = e.target.closest('button[data-action]');
     if (!btn) return;
 
@@ -350,11 +434,40 @@ function initMarketplaceControls() {
     const offer = allOffers.find((o) => o.id === offerId);
     if (!offer) return;
 
+    const amtEth = Number(offer.amount_eth);
+    const interestInt = Math.round(Number(offer.interest_rate));
+    const durationDays = Number(offer.duration_days);
+    const collateralEth = Number(((amtEth * Number(offer.collateral_ratio)) / 100).toFixed(6));
+    const totalRepayEth = Number((amtEth * (1 + interestInt / 100)).toFixed(6));
+
     if (action === 'terms') {
-      const note = offer.notes ? ` • Note: ${offer.notes}` : '';
-      window.LendKaro?.showToast(
-        `${formatOfferId(offer.offer_number)}: ${offer.amount_eth} ETH @ ${offer.interest_rate}% APR for ${offer.duration_days}D (${offer.collateral_ratio}% collateral)${note}`
-      );
+      const lenderLabel = shortWallet(offer.lender_wallet) || offer.lender_name || 'Verified Lender';
+      const notesHtml = offer.notes
+        ? `<div style="padding:10px;background:#F8FAFC;border:1px solid #E2E8F0;border-radius:8px;font-size:13px;color:#334155;">
+             <div style="color:#64748B;font-size:12px;margin-bottom:4px;">Lender Notes</div>
+             ${escapeMpHtml(offer.notes)}
+           </div>`
+        : '';
+
+      openActionModal({
+        title: `Offer Terms — ${formatOfferId(offer.offer_number)}`,
+        bodyHtml: `
+          ${modalRow('Lender', lenderLabel)}
+          ${modalRow('Loan Amount', `${fmtEth(amtEth)} ETH`, true)}
+          ${modalRow('Interest Rate', `${Number(offer.interest_rate).toFixed(1)}% APR`)}
+          ${modalRow('Duration', `${durationDays} Days`)}
+          ${modalRow('Collateral Required', `${offer.collateral_ratio}% (${fmtEth(collateralEth)} ETH)`)}
+          ${modalRow('Est. Total Repayment', `${fmtEth(totalRepayEth)} ETH`)}
+          ${modalRow('Min. Trust Score', `${offer.min_trust_score}/100`)}
+          ${notesHtml}
+        `,
+        cancelText: 'Close'
+      });
+      return;
+    }
+
+    if (action === 'edit') {
+      openOfferModal(offer);
       return;
     }
 
@@ -370,63 +483,87 @@ function initMarketplaceControls() {
         return;
       }
 
-      const amtEth = Number(offer.amount_eth);
-      const interestInt = Math.round(Number(offer.interest_rate));
-      const durationDays = Number(offer.duration_days);
-      const collateralEth = Number(((amtEth * Number(offer.collateral_ratio)) / 100).toFixed(6));
+      openActionModal({
+        title: `Confirm Borrow Request — ${formatOfferId(offer.offer_number)}`,
+        bodyHtml: `
+          <p style="margin:0 0 4px;color:#475569;font-size:13.5px;">
+            Review the on-chain escrow terms before locking collateral on Sepolia:
+          </p>
+          ${modalRow('You Request', `${fmtEth(amtEth)} ETH`, true)}
+          ${modalRow('Collateral to Lock Now', `${fmtEth(collateralEth)} ETH (${offer.collateral_ratio}%)`)}
+          ${modalRow('Interest & Duration', `${interestInt}% APR • ${durationDays} Days`)}
+          ${modalRow('Total Repayment Due', `${fmtEth(totalRepayEth)} ETH`)}
+        `,
+        cancelText: 'Cancel',
+        confirmText: `Lock ${fmtEth(collateralEth)} ETH`,
+        onConfirm: async () => {
+          actionModalConfirmBtn.textContent = 'Locking Collateral...';
+          btn.disabled = true;
+          btn.textContent = 'Locking Collateral...';
 
-      const ok = confirm(
-        `Lock ${collateralEth} ETH collateral on Sepolia to request ${amtEth} ETH @ ${interestInt}% interest for ${durationDays} days?`
-      );
-      if (!ok) return;
+          try {
+            await requestLoanOnChain(amtEth, interestInt, durationDays, collateralEth);
+            window.LendKaro?.showToast('Loan request live on Sepolia! Check Dashboard → Pending');
 
-      btn.disabled = true;
-      btn.textContent = 'Locking Collateral...';
+            window.LendKaro?.createNotification({
+              category: 'important',
+              source: 'Escrow',
+              icon_type: 'mint',
+              message: `Borrow request submitted (${amtEth} ETH) with ${collateralEth} ETH collateral locked`,
+              sub_text: `${interestInt}% Interest • ${durationDays} Days`,
+              link_url: 'dashboard.html'
+            });
 
-      try {
-        await requestLoanOnChain(amtEth, interestInt, durationDays, collateralEth);
-        window.LendKaro?.showToast('Loan request live on Sepolia! Check Dashboard → Pending');
-
-        window.LendKaro?.createNotification({
-          category: 'important',
-          source: 'Escrow',
-          icon_type: 'mint',
-          message: `Borrow request submitted (${amtEth} ETH) with ${collateralEth} ETH collateral locked`,
-          sub_text: `${interestInt}% Interest • ${durationDays} Days`,
-          link_url: 'dashboard.html'
-        });
-
-        btn.textContent = 'Requested ✓';
-      } catch (err) {
-        console.error('requestLoanOnChain failed:', err);
-        window.LendKaro?.showToast(getReadableError(err), 'error');
-        btn.disabled = false;
-        btn.textContent = 'Apply / Borrow';
-      }
+            btn.textContent = 'Requested ✓';
+          } catch (err) {
+            console.error('requestLoanOnChain failed:', err);
+            const readable = getReadableError(err);
+            window.LendKaro?.showToast(readable, 'error');
+            btn.disabled = false;
+            btn.textContent = 'Apply / Borrow';
+            actionModalConfirmBtn.textContent = `Lock ${fmtEth(collateralEth)} ETH`;
+            err.uiMessage = readable;
+            throw err;
+          }
+        }
+      });
       return;
     }
 
     if (action === 'delete') {
-      btn.disabled = true;
-      btn.textContent = 'Removing...';
+      openActionModal({
+        title: `Remove Offer ${formatOfferId(offer.offer_number)}?`,
+        bodyHtml: `
+          <p style="margin:0;color:#475569;font-size:13.5px;">
+            This will remove your <strong>${escapeMpHtml(fmtEth(amtEth))} ETH</strong> offer from the Marketplace. Existing on-chain loans are unaffected.
+          </p>
+        `,
+        cancelText: 'Keep Offer',
+        confirmText: 'Remove Offer',
+        danger: true,
+        onConfirm: async () => {
+          actionModalConfirmBtn.textContent = 'Removing...';
+          const { error } = await supabaseClient
+            .from('offers')
+            .delete()
+            .eq('id', offerId)
+            .eq('lender_id', currentUserId);
 
-      const { error } = await supabaseClient
-        .from('offers')
-        .delete()
-        .eq('id', offerId)
-        .eq('lender_id', currentUserId);
+          if (error) {
+            console.error('Failed to delete offer:', error);
+            actionModalConfirmBtn.textContent = 'Remove Offer';
+            const uiMsg =
+              window.LendKaro?.friendlyError(error, 'Could not remove offer.') ||
+              'Could not remove offer.';
+            error.uiMessage = uiMsg;
+            throw error;
+          }
 
-      if (error) {
-        console.error('Failed to delete offer:', error);
-        window.LendKaro?.showToast('Could not remove offer', 'error');
-        btn.disabled = false;
-        btn.textContent = 'Remove Offer';
-        return;
-      }
-
-      allOffers = allOffers.filter((o) => o.id !== offerId);
-      renderOffers();
-      window.LendKaro?.showToast(`Offer ${formatOfferId(offer.offer_number)} removed`, 'warn');
+          allOffers = allOffers.filter((o) => o.id !== offerId);
+          renderOffers();
+          window.LendKaro?.showToast(`Offer ${formatOfferId(offer.offer_number)} removed`, 'warn');
+        }
+      });
     }
   });
 }
@@ -466,9 +603,10 @@ if (window.LendKaro?.wallet) {
   syncOnChainTrustScore(window.LendKaro.wallet);
 }
 
-//  Create Loan Offer Modal & Publish
+// Create / Edit Loan Offer Modal & Publish
 const createOfferBtn = document.getElementById('createOfferBtn');
 const createOfferModal = document.getElementById('createOfferModal');
+const createOfferTitle = document.getElementById('createOfferTitle');
 const closeOfferModalBtn = document.getElementById('closeOfferModalBtn');
 const cancelOfferModalBtn = document.getElementById('cancelOfferModalBtn');
 const createOfferForm = document.getElementById('createOfferForm');
@@ -481,21 +619,44 @@ const offerNotesInput = document.getElementById('offerNotes');
 const createOfferError = document.getElementById('createOfferError');
 const publishOfferBtn = document.getElementById('publishOfferBtn');
 
-function openOfferModal() {
+let editingOfferId = null;
+
+function openOfferModal(existingOffer = null) {
   createOfferForm.reset();
-  offerMinScoreInput.value = '70';
   createOfferError.textContent = '';
+
+  if (existingOffer && existingOffer.id) {
+    editingOfferId = existingOffer.id;
+    if (createOfferTitle) {
+      createOfferTitle.textContent = `Edit Loan Offer (${formatOfferId(existingOffer.offer_number)})`;
+    }
+    publishOfferBtn.textContent = 'Save Changes';
+
+    offerAmountInput.value = existingOffer.amount_eth ?? '';
+    offerAprInput.value = Math.round(Number(existingOffer.interest_rate ?? 0));
+    offerDurationInput.value = String(existingOffer.duration_days ?? 30);
+    offerCollateralInput.value = String(existingOffer.collateral_ratio ?? 150);
+    offerMinScoreInput.value = String(existingOffer.min_trust_score ?? 70);
+    offerNotesInput.value = existingOffer.notes || '';
+  } else {
+    editingOfferId = null;
+    if (createOfferTitle) createOfferTitle.textContent = 'Create Loan Offer';
+    publishOfferBtn.textContent = 'Publish Offer';
+    offerMinScoreInput.value = '70';
+  }
+
   createOfferModal.hidden = false;
   offerAmountInput.focus();
 }
 
 function closeOfferModal() {
+  editingOfferId = null;
   createOfferModal.hidden = true;
   createOfferForm.reset();
   createOfferError.textContent = '';
 }
 
-if (createOfferBtn) createOfferBtn.addEventListener('click', openOfferModal);
+if (createOfferBtn) createOfferBtn.addEventListener('click', () => openOfferModal(null));
 if (closeOfferModalBtn) closeOfferModalBtn.addEventListener('click', closeOfferModal);
 if (cancelOfferModalBtn) cancelOfferModalBtn.addEventListener('click', closeOfferModal);
 
@@ -504,6 +665,13 @@ if (createOfferModal) {
     if (e.target === createOfferModal) closeOfferModal();
   });
 }
+
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') {
+    if (offerActionModal && !offerActionModal.hidden) closeActionModal();
+    if (createOfferModal && !createOfferModal.hidden) closeOfferModal();
+  }
+});
 
 if (createOfferForm) {
   createOfferForm.addEventListener('submit', async (e) => {
@@ -516,7 +684,6 @@ if (createOfferForm) {
     const minScore = parseInt(offerMinScoreInput.value, 10);
     const notes = offerNotesInput.value.trim();
 
-    // 1. Validation
     if (isNaN(amount) || amount <= 0) {
       createOfferError.textContent = 'Enter a valid loan amount greater than 0 ETH.';
       return;
@@ -530,7 +697,6 @@ if (createOfferForm) {
       return;
     }
 
-    // 2. Ensure session & lender details exist
     let userId = currentUserId;
     if (!userId) {
       const { data: { session } } = await supabaseClient.auth.getSession();
@@ -541,62 +707,96 @@ if (createOfferForm) {
       return;
     }
 
-    if (!currentUserProfile) {
-      try {
-        currentUserProfile = JSON.parse(localStorage.getItem('lendkaro_user_cache'));
-      } catch (err) {
-        currentUserProfile = null;
-      }
-    }
-
-    const lenderName = currentUserProfile?.full_name || 'Verified Lender';
-    const lenderWallet = window.LendKaro?.wallet?.address || currentUserProfile?.wallet_address || null;
+    const isEditing = Boolean(editingOfferId);
     publishOfferBtn.disabled = true;
-    publishOfferBtn.textContent = 'Publishing...';
+    publishOfferBtn.textContent = isEditing ? 'Saving...' : 'Publishing...';
     createOfferError.textContent = '';
 
     try {
-      const { data: created, error } = await supabaseClient
-        .from('offers')
-        .insert({
-          lender_id: userId,
-          lender_name: lenderName,
-          lender_wallet: lenderWallet,
-          offer_type: 'lend',
-          amount_eth: amount,
-          interest_rate: apr,
-          duration_days: duration,
-          collateral_ratio: collateral,
-          min_trust_score: minScore,
-          notes: notes || null
-        })
-        .select(OFFER_COLUMNS)
-        .single();
+      if (isEditing) {
+        const { data: updated, error } = await supabaseClient
+          .from('offers')
+          .update({
+            amount_eth: amount,
+            interest_rate: apr,
+            duration_days: duration,
+            collateral_ratio: collateral,
+            min_trust_score: minScore,
+            notes: notes || null
+          })
+          .eq('id', editingOfferId)
+          .eq('lender_id', userId)
+          .select(OFFER_COLUMNS)
+          .single();
 
-      if (error) throw error;
+        if (error) throw error;
 
-      // 3. Instant UI update (extra full-table refetch ki zaroorat nahi)
-      allOffers.unshift(created);
-      renderOffers();
-      closeOfferModal();
+        const idx = allOffers.findIndex((o) => o.id === editingOfferId);
+        if (idx !== -1) allOffers[idx] = updated;
+        renderOffers();
+        closeOfferModal();
 
-      const offerCode = formatOfferId(created.offer_number);
-      window.LendKaro?.showToast(`Offer ${offerCode} published to Marketplace`);
+        window.LendKaro?.showToast(`Offer ${formatOfferId(updated.offer_number)} updated`);
+      } else {
+        if (!currentUserProfile) {
+          try {
+            currentUserProfile = JSON.parse(localStorage.getItem('lendkaro_user_cache'));
+          } catch (err) {
+            currentUserProfile = null;
+          }
+        }
 
-      // 4. Background mein bell notification bhejo (submit ko slow na kare)
-      window.LendKaro?.createNotification({
-        category: 'offers',
-        source: 'Offers',
-        icon_type: 'mint',
-        message: `Your loan offer ${offerCode} (${fmtEth(amount)} ETH @ ${apr}% APR) is live`, sub_text: `${duration} Days • ${collateral}% Collateral`,
-        link_url: 'marketplace.html'
-      });
+        const lenderName = currentUserProfile?.full_name || 'Verified Lender';
+        const lenderWallet =
+          window.LendKaro?.wallet?.address || currentUserProfile?.wallet_address || null;
+
+        const { data: created, error } = await supabaseClient
+          .from('offers')
+          .insert({
+            lender_id: userId,
+            lender_name: lenderName,
+            lender_wallet: lenderWallet,
+            offer_type: 'lend',
+            amount_eth: amount,
+            interest_rate: apr,
+            duration_days: duration,
+            collateral_ratio: collateral,
+            min_trust_score: minScore,
+            notes: notes || null
+          })
+          .select(OFFER_COLUMNS)
+          .single();
+
+        if (error) throw error;
+
+        allOffers.unshift(created);
+        renderOffers();
+        closeOfferModal();
+
+        const offerCode = formatOfferId(created.offer_number);
+        window.LendKaro?.showToast(`Offer ${offerCode} published to Marketplace`);
+
+        window.LendKaro?.createNotification({
+          category: 'offers',
+          source: 'Offers',
+          icon_type: 'mint',
+          message: `Your loan offer ${offerCode} (${fmtEth(amount)} ETH @ ${apr}% APR) is live`,
+          sub_text: `${duration} Days • ${collateral}% Collateral`,
+          link_url: 'marketplace.html'
+        });
+      }
     } catch (err) {
-      console.error('Failed to publish offer:', err);
-      createOfferError.textContent = window.LendKaro?.friendlyError(err, 'Could not publish offer. Please try again.');
+      console.error(isEditing ? 'Failed to update offer:' : 'Failed to publish offer:', err);
+      createOfferError.textContent =
+        window.LendKaro?.friendlyError(
+          err,
+          isEditing
+            ? 'Could not update offer. Please try again.'
+            : 'Could not publish offer. Please try again.'
+        ) || 'Something went wrong. Please try again.';
     } finally {
       publishOfferBtn.disabled = false;
-      publishOfferBtn.textContent = 'Publish Offer';
+      publishOfferBtn.textContent = isEditing ? 'Save Changes' : 'Publish Offer';
     }
   });
 }
