@@ -27,12 +27,13 @@
 
       <div class="nav-actions">
         <!-- Connected Wallet Pill -->
-        <div class="wallet-pill" id="navWalletPill" role="button" tabindex="0" style="cursor: pointer;" title="Click to connect MetaMask" >
+        <div class="wallet-pill" id="navWalletPill" role="button" tabindex="0" style="cursor: pointer;"
+          title="Click to connect MetaMask">
           <span class="status-dot"></span>
           <span id="navWalletAddress">Connect Wallet</span>
         </div>
 
-       <!-- Notification Bell + Popover -->
+        <!-- Notification Bell + Popover -->
         <div class="nav-dropdown-wrap">
           <button type="button" class="icon-btn" id="notificationBtn" aria-label="Notifications" aria-expanded="false"
             aria-controls="notifPopover">
@@ -77,7 +78,7 @@
               <button type="button" class="notif-foot-btn muted" id="clearAllNotifBtn">Clear all</button>
             </div>
           </div>
-        </div> 
+        </div>
 
         <!-- Profile Avatar + Dropdown (is-open ring shows active profile page) -->
         <div class="nav-dropdown-wrap">
@@ -300,11 +301,12 @@
             <p class="stat-big">—</p>
             <div class="stat-foot">
               <span>Checking active loans...</span>
-              <button type="button" class="btn btn-primary btn-xs" id="repayNowBtn" style="display: none;">Repay Now</button>
+              <button type="button" class="btn btn-primary btn-xs" id="repayNowBtn" style="display: none;">Repay
+                Now</button>
             </div>
           </article>
         </section>
-       <!-- 3. Offers Availed -->
+        <!-- 3. Offers Availed -->
         <section class="p-card" aria-label="Offers Availed">
           <div class="p-card-head">
             <h2 class="p-card-title">Offers Availed</h2>
@@ -349,7 +351,7 @@
 
         <div class="lk-form-group">
           <label for="editDob">Date of Birth</label>
-          <input type="date" id="editDob" required />
+          <input type="date" id="editDob" min="1900-01-01" required />
         </div>
 
         <p class="lk-form-error" id="editProfileError"></p>

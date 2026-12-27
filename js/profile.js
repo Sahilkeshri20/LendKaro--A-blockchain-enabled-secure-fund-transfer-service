@@ -42,9 +42,7 @@ function getUrlAuthError() {
   return hashParams.get('error_description') || searchParams.get('error_description') || null;
 }
 
-// =========================================
 // UI & Navbar Sync
-// =========================================
 function updateRoleUI(role) {
   const normalizedRole = String(role || 'borrower').toLowerCase() === 'lender' ? 'lender' : 'borrower';
   const isLender = normalizedRole === 'lender';
@@ -147,16 +145,14 @@ async function handleEmailVerificationReturn(session, profile) {
       }
     }
 
-    // URL clean karo taaki reload par dobara trigger na ho
+
     window.history.replaceState({}, document.title, window.location.pathname);
   }
 
   return profile;
 }
 
-// =========================================
 // Load Profile from Supabase
-// =========================================
 async function loadUserProfile() {
   const { data: { session } } = await supabaseClient.auth.getSession();
 
@@ -196,9 +192,7 @@ try {
 
 document.addEventListener('DOMContentLoaded', loadUserProfile);
 
-// =========================================
 // Verify Email Button (Magic Link Flow)
-// =========================================
 const verifyEmailBtn = document.getElementById('verifyEmailBtn');
 
 if (verifyEmailBtn) {
@@ -225,10 +219,10 @@ if (verifyEmailBtn) {
       window.LendKaro?.showToast('Verification link sent! Check your inbox or spam folder.');
     } catch (err) {
       console.error('Verify email error:', err);
-      const msg = (err.message || '').toLowerCase();
+      const msg = String(err.message || '').toLowerCase();
       const friendlyMsg = msg.includes('rate limit')
         ? 'Email limit reached (2/hr on free tier). Please wait a bit and retry.'
-        : (err.message || 'Could not send verification email.');
+        : (window.LendKaro?.friendlyError(err, 'Could not send verification email.') || 'Could not send verification email.');
 
       window.LendKaro?.showToast(friendlyMsg, 'error');
       verifyEmailBtn.disabled = false;
@@ -249,7 +243,7 @@ if (copyWalletBtn) {
     }
 
     try {
-      await navigator.clipboard.writeText(currentProfile.wallet_address);
+      await navigator.clipboard.writeText(addrToCopy);
       copyWalletBtn.textContent = 'Copied!';
       window.LendKaro?.showToast('Wallet address copied');
 
@@ -263,9 +257,7 @@ if (copyWalletBtn) {
   });
 }
 
-// =========================================
 // Live Role Switch (Supabase)
-// =========================================
 const switchRoleBtn = document.getElementById('switchRoleBtn');
 
 if (switchRoleBtn) {
@@ -292,16 +284,17 @@ if (switchRoleBtn) {
       window.LendKaro?.showToast('Switched role to ' + label);
     } catch (err) {
       console.error('Role switch failed:', err);
-      window.LendKaro?.showToast('Could not switch role: ' + err.message, 'error');
+      window.LendKaro?.showToast(
+        window.LendKaro?.friendlyError(err, 'Could not switch role.') || 'Could not switch role.',
+        'error'
+      );
     } finally {
       switchRoleBtn.disabled = false;
     }
   });
 }
 
-// =========================================
-// Section 4A: Edit Profile Modal & Update
-// =========================================
+//  Edit Profile Modal & Update
 const editProfileBtn = document.getElementById('editProfileBtn');
 const editProfileModal = document.getElementById('editProfileModal');
 const closeEditModalBtn = document.getElementById('closeEditModalBtn');
@@ -312,6 +305,47 @@ const editDobInput = document.getElementById('editDob');
 const editProfileError = document.getElementById('editProfileError');
 const saveProfileBtn = document.getElementById('saveProfileBtn');
 
+function applyDobLimits(dobEl) {
+  if (!dobEl) return;
+  const today = new Date();
+  const maxDate = new Date(today.getFullYear() - 18, today.getMonth(), today.getDate());
+  const yyyy = maxDate.getFullYear();
+  const mm = String(maxDate.getMonth() + 1).padStart(2, '0');
+  const dd = String(maxDate.getDate()).padStart(2, '0');
+
+  dobEl.min = '1900-01-01';
+  dobEl.max = `${yyyy}-${mm}-${dd}`;
+}
+
+function validateDob(dobStr) {
+  if (!dobStr) return 'Please select your date of birth.';
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(dobStr)) {
+    return 'Please enter a valid 4-digit year for Date of Birth.';
+  }
+
+  const [year, month, day] = dobStr.split('-').map(Number);
+  const dob = new Date(year, month - 1, day);
+
+  if (dob.getFullYear() !== year || dob.getMonth() !== month - 1 || dob.getDate() !== day) {
+    return 'Please enter a valid calendar date.';
+  }
+
+  const today = new Date();
+  if (dob > today) return 'Date of Birth cannot be in the future.';
+
+  let age = today.getFullYear() - year;
+  const monthDiff = today.getMonth() - (month - 1);
+  if (monthDiff < 0 || (monthDiff === 0 && today.getDate() < day)) {
+    age--;
+  }
+
+  if (year < 1900 || age > 120) return 'Please enter a realistic Date of Birth.';
+  if (age < 18) return 'You must be at least 18 years old to use LendKaro.';
+
+  return null;
+}
+
+applyDobLimits(editDobInput);
 function openEditModal() {
   if (!currentProfile) return;
   editProfileError.textContent = '';
@@ -344,12 +378,18 @@ if (editProfileForm) {
     const updatedName = editFullNameInput.value.trim();
     const updatedDob = editDobInput.value;
 
-    if (updatedName.length < 2) {
+    if (!updatedName || updatedName.length < 2) {
       editProfileError.textContent = 'Please enter a valid full name (at least 2 characters).';
       return;
     }
-    if (!updatedDob) {
-      editProfileError.textContent = 'Please select your date of birth.';
+    if (updatedName.includes('@') || !/^[a-zA-Z\s.'-]{2,60}$/.test(updatedName)) {
+      editProfileError.textContent = 'Full name should only contain letters and spaces.';
+      return;
+    }
+
+    const dobErr = validateDob(updatedDob);
+    if (dobErr) {
+      editProfileError.textContent = dobErr;
       return;
     }
 
@@ -382,7 +422,9 @@ if (editProfileForm) {
       window.LendKaro?.showToast('Profile details updated');
     } catch (err) {
       console.error('Profile update failed:', err);
-      editProfileError.textContent = err.message || 'Could not update profile.';
+      editProfileError.textContent =
+        window.LendKaro?.friendlyError(err, 'Could not update profile.') ||
+        'Could not update profile.';
     } finally {
       saveProfileBtn.disabled = false;
       saveProfileBtn.textContent = 'Save Changes';
@@ -390,9 +432,7 @@ if (editProfileForm) {
   });
 }
 
-// =========================================
-// Section 4B: Change Password Modal & Update
-// =========================================
+//  Change Password Modal & Update
 const changePasswordBtn = document.getElementById('changePasswordBtn');
 const changePasswordModal = document.getElementById('changePasswordModal');
 const closePasswordModalBtn = document.getElementById('closePasswordModalBtn');
@@ -459,16 +499,14 @@ if (changePasswordForm) {
       window.LendKaro?.showToast('Password updated successfully');
     } catch (err) {
       console.error('Password update failed:', err);
-      changePasswordError.textContent = err.message || 'Could not update password.';
+      changePasswordError.textContent = window.LendKaro?.friendlyError(err, 'Could not update password') || 'Could not update password';
     } finally {
       savePasswordBtn.disabled = false;
       savePasswordBtn.textContent = 'Update Password';
     }
   });
 }
-// =========================================
-// Section 5: Live Web3 Sync (Sepolia)
-// =========================================
+// Live Web3 Sync (Sepolia)
 function sameAddr(a, b) {
   return Boolean(a && b && a.toLowerCase() === b.toLowerCase());
 }

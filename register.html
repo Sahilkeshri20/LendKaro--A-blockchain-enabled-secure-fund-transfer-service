@@ -41,8 +41,8 @@
         </ol>
 
         <!-- Multi-Step Form -->
-         <p id="registerError" class="form-error hidden" role="alert"></p>
-        <form id="registerForm" class="auth-form">
+        <p id="registerError" class="form-error hidden" role="alert"></p>
+        <form id="registerForm" novalidate class="auth-form">
           <!-- STEP 1: PERSONAL DETAILS -->
           <div class="step-panel" id="step1">
             <!-- Role Switcher (login.css reuse) -->
@@ -66,7 +66,7 @@
 
               <div class="form-group">
                 <label for="dob" class="form-label">Date of Birth*</label>
-                <input type="date" id="dob" class="form-input compact-input" required />
+                <input type="date" id="dob" class="form-input compact-input" min="1900-01-01" required />
               </div>
 
               <div class="form-group">

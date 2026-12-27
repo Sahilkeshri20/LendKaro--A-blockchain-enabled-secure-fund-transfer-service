@@ -28,7 +28,79 @@ roleButtons.forEach(function (btn) {
 
   });
 });
+function validateStep1(fullName, email) {
+  const name = String(fullName || '').trim();
+  const mail = String(email || '').trim();
 
+  if (!name || name.length < 2) {
+    return 'Please enter your full name.';
+  }
+  if (name.includes('@')) {
+    return 'Name looks like an email address. Please enter your full name here.';
+  }
+  if (!/^[a-zA-Z\s.'-]{2,60}$/.test(name)) {
+    return 'Full name should only contain letters and spaces.';
+  }
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(mail)) {
+    return 'Please enter a valid email address.';
+  }
+  return null; // Valid
+}
+function applyDobLimits(dobInput) {
+  if (!dobInput) return;
+  const today = new Date();
+  const maxDate = new Date(today.getFullYear() - 18, today.getMonth(), today.getDate());
+  const yyyy = maxDate.getFullYear();
+  const mm = String(maxDate.getMonth() + 1).padStart(2, '0');
+  const dd = String(maxDate.getDate()).padStart(2, '0');
+
+  dobInput.min = '1900-01-01';
+  dobInput.max = `${yyyy}-${mm}-${dd}`;
+}
+function validateDob(dobStr) {
+  if (!dobStr) {
+    return 'Please enter your Date of Birth.';
+  }
+
+  // Strictly 4-digit year format (YYYY-MM-DD)
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(dobStr)) {
+    return 'Please enter a valid 4-digit year for Date of Birth.';
+  }
+
+  const [year, month, day] = dobStr.split('-').map(Number);
+  const dob = new Date(year, month - 1, day);
+
+  // Check real calendar date (e.g., blocks 2005-02-31)
+  if (
+    dob.getFullYear() !== year ||
+    dob.getMonth() !== month - 1 ||
+    dob.getDate() !== day
+  ) {
+    return 'Please enter a valid calendar date.';
+  }
+
+  const today = new Date();
+  if (dob > today) {
+    return 'Date of Birth cannot be in the future.';
+  }
+
+  let age = today.getFullYear() - year;
+  const monthDiff = today.getMonth() - (month - 1);
+  if (monthDiff < 0 || (monthDiff === 0 && today.getDate() < day)) {
+    age--;
+  }
+
+  if (year < 1900 || age > 120) {
+    return 'Please enter a realistic Date of Birth.';
+  }
+  if (age < 18) {
+    return 'You must be at least 18 years old to register on LendKaro.';
+  }
+
+  return null; // Valid
+}
+const dobInput = document.getElementById('dob');
+applyDobLimits(dobInput);
 //  Step Switcher (goToStep function)
 
 const stepPanels = document.querySelectorAll('.step-panel');
@@ -64,27 +136,31 @@ const toStep2Btn = document.getElementById('toStep2Btn');
 const backToStep1Btn = document.getElementById('backToStep1Btn');
 
 toStep2Btn.addEventListener('click', function () {
+  clearError();
   const fullName = document.getElementById('fullName').value.trim();
   const email = document.getElementById('regEmail').value.trim();
   const dob = document.getElementById('dob').value;
   const password = document.getElementById('regPassword').value;
 
-  // empty field check
-  if (!fullName || !email || !dob || !password) {
-    showError('Please fill in all Personal Details first.');
+  const step1Err = validateStep1(fullName, email);
+  if (step1Err) {
+    showError(step1Err);
     return;
   }
 
-  // check for password
-  if (password.length < 8) {
+  const dobErr = validateDob(dob);
+  if (dobErr) {
+    showError(dobErr);
+    return;
+  }
+
+  if (!password || password.length < 8) {
     showError('Password must be at least 8 characters long.');
     return;
   }
 
-
   goToStep(2);
 });
-
 backToStep1Btn.addEventListener('click', function () {
   goToStep(1);
 });
@@ -225,16 +301,43 @@ registerForm.addEventListener('submit', async function (e) {
   e.preventDefault();
 
   // Safety check
+  clearError();
+
   const fullName = document.getElementById('fullName').value.trim();
   const email = document.getElementById('regEmail').value.trim();
   const dob = document.getElementById('dob').value;
   const password = document.getElementById('regPassword').value;
 
-  if (!fullName || !email || !dob || !password || !selectedFile) {
-    showError('Please complete all previous steps before creating your account.');
+  const step1Err = validateStep1(fullName, email);
+  if (step1Err) {
+    goToStep(1);
+    showError(step1Err);
     return;
   }
 
+  const dobErr = validateDob(dob);
+  if (dobErr) {
+    goToStep(1);
+    showError(dobErr);
+    return;
+  }
+
+  if (!password || password.length < 8) {
+    goToStep(1);
+    showError('Password must be at least 8 characters long.');
+    return;
+  }
+
+  if (!selectedFile) {
+    goToStep(2);
+    showError('Please upload your Government ID first.');
+    return;
+  }
+  const confirmDetails = document.getElementById('confirmDetails');
+  if (confirmDetails && !confirmDetails.checked) {
+    showError('Please confirm that all provided details are accurate.');
+    return;
+  }
   // stop multiple creating account request
   const originalBtnText = createAccountBtn.textContent;
   createAccountBtn.disabled = true;
@@ -283,9 +386,11 @@ registerForm.addEventListener('submit', async function (e) {
 
   } catch (err) {
     console.error('Registration failed:', err);
-    showError('Registration failed: ' + err.message);
+    const safeMsg = window.LendKaro?.friendlyError
+      ? window.LendKaro.friendlyError(err, 'Registration failed. Please try again.')
+      : 'Registration failed. Please try again.';
+    showError(safeMsg);
 
-    // If error button reactive
     createAccountBtn.disabled = false;
     createAccountBtn.textContent = originalBtnText;
   }
