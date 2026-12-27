@@ -227,6 +227,7 @@ function initNotifications() {
     const { data, error } = await supabaseClient
       .from('notifications')
       .select('id, category, source, icon_type, message, sub_text, link_url, is_read, created_at')
+      .eq('user_id', notifUserId)
       .order('created_at', { ascending: false })
       .limit(30);
 
@@ -351,7 +352,7 @@ function initNotifications() {
     await loadNotifications();
   };
 
-  
+
   renderNotifications();
   loadNotifications();
 }
@@ -360,14 +361,14 @@ function initNotifications() {
 function initLogout() {
   ['navLogoutBtn', 'pageLogoutBtn'].forEach((id) => {
     document.getElementById(id)?.addEventListener('click', async () => {
-        localStorage.removeItem('lendkaro_user_cache');
-        localStorage.removeItem('lendkaro_wallet_cache');
-        localStorage.removeItem('lendkaro_role');
-        localStorage.removeItem('lendkaro_last_active');
-        if (window.supabaseClient) {
-          await window.supabaseClient.auth.signOut();
-        }
-      
+      localStorage.removeItem('lendkaro_user_cache');
+      localStorage.removeItem('lendkaro_wallet_cache');
+      localStorage.removeItem('lendkaro_role');
+      localStorage.removeItem('lendkaro_last_active');
+      if (window.supabaseClient) {
+        await window.supabaseClient.auth.signOut();
+      }
+
       window.location.href = 'login.html';
     });
   });
@@ -554,19 +555,19 @@ document.addEventListener('DOMContentLoaded', () => {
   function initSessionTimeout() {
     let lastWrite = 0;
 
-    
+
     if (!localStorage.getItem(LAST_ACTIVE_KEY)) {
       localStorage.setItem(LAST_ACTIVE_KEY, String(Date.now()));
     }
 
     const recordActivity = () => {
-      
+
       if (isSessionExpired()) {
         forceSessionTimeout();
         return;
       }
       const now = Date.now();
-      if (now - lastWrite > 15000) { 
+      if (now - lastWrite > 15000) {
         lastWrite = now;
         localStorage.setItem(LAST_ACTIVE_KEY, String(now));
       }
@@ -576,14 +577,14 @@ document.addEventListener('DOMContentLoaded', () => {
       window.addEventListener(evt, recordActivity, { passive: true });
     });
 
-    
+
     document.addEventListener('visibilitychange', () => {
       if (!document.hidden && isSessionExpired()) {
         forceSessionTimeout();
       }
     });
 
-    
+
     setInterval(() => {
       if (isSessionExpired()) {
         forceSessionTimeout();
