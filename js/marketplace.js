@@ -175,7 +175,7 @@ function renderOffers() {
         </div>
 
         <div class="offer-main">
-          <h2 class="offer-amount">${fmtEth(offer.amount_eth)} ETH ETH</h2>
+          <h2 class="offer-amount">${fmtEth(offer.amount_eth)} ETH</h2>
           <p class="offer-sub">Min. Trust Score: ${offer.min_trust_score}/100 • Instant Escrow</p>
         </div>
 

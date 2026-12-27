@@ -26,7 +26,6 @@ roleButtons.forEach(function (btn) {
 
     selectedRole = btn.dataset.role;
 
-    console.log('Selected Role:', selectedRole);
   });
 });
 

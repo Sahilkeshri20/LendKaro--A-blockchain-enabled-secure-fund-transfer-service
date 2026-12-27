@@ -939,7 +939,6 @@ async function syncBlockchainDashboard(walletData) {
   if (!activeWallet?.address) {
     allLoans = [];
     userReputation = { repaid: 0, defaulted: 0 };
-    console.log("[Dashboard] Wallet disconnected");
     renderDashboard();
     return;
   }
@@ -956,8 +955,6 @@ async function syncBlockchainDashboard(walletData) {
     allEvents= events;
     renderDashboard();
 
-    console.log("[Dashboard] Live Sepolia Loans:", allLoans);
-    console.log("[Dashboard] My Reputation:", userReputation);
   } catch (err) {
     console.error("Blockchain sync failed:", err);
     window.LendKaro?.showToast(getReadableError(err), "error");
