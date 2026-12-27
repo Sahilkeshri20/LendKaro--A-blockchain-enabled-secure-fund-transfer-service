@@ -483,25 +483,6 @@
   color: var(--text-main, #1E293B);
 }
 
-/* Responsive Breakpoints */
-
-@media (max-width: 1024px) {
-  .profile-grid {
-    grid-template-columns: 1fr;
-  }
-}
-
-@media (max-width: 640px) {
-
-  .details-grid,
-  .summary-row {
-    grid-template-columns: 1fr;
-  }
-
-  .p-card-head {
-    flex-wrap: wrap;
-  }
-}
 
 /* Profile Modals (Edit Profile & Password) */
 .lk-modal-overlay {
@@ -618,4 +599,54 @@
 .lk-btn-primary:disabled {
   opacity: 0.65;
   cursor: not-allowed;
+}
+
+/*  Contrast Fixes (Badge, Large Avatar, Links, Modal CTA) */
+.avatar-lg {
+  background-color: #007a5c;
+}
+
+.identity-role-badge,
+.status-pill.mint {
+  color: #065f46;
+}
+
+.p-link-green {
+  color: #007a5c;
+}
+
+.lk-btn-primary {
+  background: #007a5c;
+}
+
+/*  Pending Verification Badge Style */
+.identity-role-badge.pending {
+  background-color: #FEF3C7;
+  border-color: #FDE68A;
+  color: #92400E;
+}
+
+/* Active Profile Indicator Ring in Header */
+#profileBtn.is-open {
+  box-shadow: 0 0 0 2px #FFFFFF, 0 0 0 4px #007a5c;
+}
+
+/* Responsive Breakpoints */
+
+@media (max-width: 1024px) {
+  .profile-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+
+  .details-grid,
+  .summary-row {
+    grid-template-columns: 1fr;
+  }
+
+  .p-card-head {
+    flex-wrap: wrap;
+  }
 }

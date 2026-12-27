@@ -153,8 +153,8 @@
   <main class="profile-main">
     <div class="profile-page-head">
       <h1 class="profile-page-title">My Profile</h1>
-      <p class="profile-page-sub">Manage your personal details, account verification, wallet balance, and availed loan
-        offers</p>
+      <p class="profile-page-sub">Manage your personal details, account verification, wallet balance, and active loans.
+      </p> offers</p>
     </div>
 
     <div class="profile-grid">
@@ -172,7 +172,8 @@
               <span class="trust-label">Trust Score</span>
               <span class="trust-val">— / 100</span>
             </div>
-            <div class="trust-bar-track" role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100">
+            <div class="trust-bar-track" role="progressbar" aria-label="Trust Score" aria-valuenow="0" aria-valuemin="0"
+              aria-valuemax="100">
               <div class="trust-bar-fill" style="width: 0%;"></div>
             </div>
             <p class="trust-hint">Syncing on-chain Trust Score...</p>
@@ -239,7 +240,7 @@
           <div class="p-card-head">
             <h2 class="p-card-title">Personal Details</h2>
             <div class="p-head-actions">
-              <button type="button" class="p-link-muted" id="changePasswordBtn">Change Password</button>
+              <button type="button" class="btn btn-secondary btn-sm" id="changePasswordBtn">Change Password</button>
               <button type="button" class="btn btn-secondary btn-sm" id="editProfileBtn">Edit Profile</button>
             </div>
           </div>
@@ -270,8 +271,7 @@
               <span class="detail-label">Account Role</span>
               <div class="detail-value-row">
                 <span class="detail-value" id="detailRole">-</span>
-                <button type="button" class="p-link-green" style="background:none;border:none;cursor:pointer;"
-                  id="switchRoleBtn">Switch to Lender</button>
+                <button type="button" class="btn btn-secondary btn-xs" id="switchRoleBtn">Switch to Lender</button>
               </div>
             </div>
           </div>
@@ -306,10 +306,10 @@
             </div>
           </article>
         </section>
-        <!-- 3. Offers Availed -->
-        <section class="p-card" aria-label="Offers Availed">
+        <!--  Offers Availed -->
+        <section class="p-card" aria-label="Active Loans">
           <div class="p-card-head">
-            <h2 class="p-card-title">Offers Availed</h2>
+            <h2 class="p-card-title">Active Loans</h2>
             <a href="marketplace.html" class="p-link-green">Browse Marketplace →</a>
           </div>
 

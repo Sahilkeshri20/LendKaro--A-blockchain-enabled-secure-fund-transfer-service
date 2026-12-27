@@ -18,6 +18,12 @@ function getInitials(name) {
   return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
 }
 
+function toTitleCase(name) {
+  return String(name || '')
+    .trim()
+    .replace(/\b\w/g, (ch) => ch.toUpperCase());
+}
+
 function shortenAddress(addr) {
   if (!addr) return 'Not Connected';
   return addr.slice(0, 6) + '...' + addr.slice(-4);
@@ -48,7 +54,12 @@ function updateRoleUI(role) {
   const isLender = normalizedRole === 'lender';
   const roleLabel = isLender ? 'Lender' : 'Borrower';
 
-  document.getElementById('profileRoleBadge').textContent = `Verified ${roleLabel}`;
+  const roleBadge = document.getElementById('profileRoleBadge');
+  const isFullyVerified = Boolean(currentProfile?.email_verified && currentProfile?.gov_id_path);
+  if (roleBadge) {
+    roleBadge.textContent = isFullyVerified ? `Verified ${roleLabel}` : `${roleLabel} • Pending Verification`;
+    roleBadge.classList.toggle('pending', !isFullyVerified);
+  }
   document.getElementById('detailRole').textContent = roleLabel;
   document.getElementById('switchRoleBtn').textContent = isLender
     ? 'Switch to Borrower'
@@ -75,11 +86,12 @@ function updateEmailVerifyUI(isVerified) {
 }
 
 function renderProfile(profile) {
+  const displayName = toTitleCase(profile.full_name);
   const initials = getInitials(profile.full_name);
 
   // Left Identity Card
   document.getElementById('profileAvatarInitials').textContent = initials;
-  document.getElementById('profileDisplayName').textContent = profile.full_name;
+  document.getElementById('profileDisplayName').textContent = displayName;
 
   // Account Verification Card
   document.getElementById('verifyEmailText').textContent = profile.email;
@@ -87,19 +99,19 @@ function renderProfile(profile) {
   updateEmailVerifyUI(Boolean(profile.email_verified));
 
   // Personal Details Card
-  document.getElementById('detailFullName').textContent = profile.full_name;
+  document.getElementById('detailFullName').textContent = displayName;
   document.getElementById('detailEmail').textContent = profile.email;
   document.getElementById('detailDob').textContent = formatDob(profile.dob);
 
-  // Navbar Sync (Avatar & Dropdown only — wallet pill global.js sambhalega)
+  // Navbar Sync (Avatar & Dropdown only )
   const profileBtn = document.getElementById('profileBtn');
   if (profileBtn) {
     profileBtn.textContent = initials;
-    profileBtn.title = profile.full_name;
+    profileBtn.title = displayName;
   }
 
   const ddName = document.querySelector('.profile-dd-name');
-  if (ddName) ddName.textContent = profile.full_name;
+  if (ddName) ddName.textContent = displayName;
 
   const ddEmail = document.querySelector('.profile-dd-email');
   if (ddEmail) ddEmail.textContent = profile.email;
@@ -548,7 +560,7 @@ function paintTrustScore(repaid, defaulted, isConnected) {
   if (hintEl) {
     hintEl.textContent = isConnected
       ? `On-chain record: ${repaid} repaid, ${defaulted} defaulted on Sepolia`
-      : 'Connect MetaMask to sync your on-chain Trust Score';
+      : 'Connect your wallet to sync your on-chain Trust Score';
   }
 }
 
@@ -602,7 +614,7 @@ function paintWalletAndDues(walletData, loans) {
       }
     } else {
       if (pill) {
-        pill.textContent = myAddr ? 'All Clear' : 'Offline';
+        pill.textContent = myAddr ? 'All Clear' : 'Wallet disconnected';
         pill.className = 'status-pill gray';
       }
       if (big) big.textContent = '0.0000 ETH';
@@ -617,7 +629,7 @@ function paintWalletAndDues(walletData, loans) {
   const tbody = document.querySelector('.offers-table tbody');
   if (tbody) {
     if (!myAddr) {
-      tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;color:#64748B;">Connect MetaMask to view your on-chain loans.</td></tr>`;
+      tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;color:#64748B;">Connect your wallet to view your on-chain loans.</td></tr>`;
     } else if (myBorrowerLoans.length === 0) {
       tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;color:#64748B;">No loans availed yet. Browse the Marketplace to request one.</td></tr>`;
     } else {
