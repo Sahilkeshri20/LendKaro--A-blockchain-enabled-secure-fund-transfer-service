@@ -595,13 +595,38 @@
   cursor: not-allowed;
 }
 
+/* Tone down repeated card CTA buttons */
+.offer-actions .apply-btn {
+  background-color: #ECFDF5;
+  color: #007a5c;
+  border: 1.5px solid #007a5c;
+  font-weight: 600;
+}
+
+.offer-actions .apply-btn:hover:not(:disabled) {
+  background-color: #007a5c;
+  color: #ffffff;
+}
+
+/* Modal primary button & accent contrast */
+.lk-btn-primary {
+  background: #007a5c;
+}
+
+.reset-btn,
+.filter-chip.active,
+.verified-text,
+.eligible-pill {
+  color: #007a5c;
+}
+
+/*  RESPONSIVE  */
 @media (max-width: 520px) {
   .lk-form-row {
     grid-template-columns: 1fr;
   }
 }
 
-/*  RESPONSIVE  */
 @media (max-width: 1100px) {
   .offers-grid {
     grid-template-columns: 1fr;

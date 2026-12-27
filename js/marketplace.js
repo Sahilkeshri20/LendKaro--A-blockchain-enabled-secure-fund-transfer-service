@@ -118,7 +118,7 @@ function updateMarketStats(list) {
       <span class="stats-dot">•</span>
       Avg. APR: —
       <span class="stats-dot">•</span>
-      Avg. Tenure: —
+      Avg. Duration: —
     `;
     return;
   }
@@ -131,7 +131,7 @@ function updateMarketStats(list) {
     <span class="stats-dot">•</span>
     Avg. APR: ${avgApr}%
     <span class="stats-dot">•</span>
-    Avg. Tenure: ${avgDays}D
+    Avg. Duration: ${avgDays}D
   `;
 }
 
@@ -157,8 +157,7 @@ function renderOffers() {
   grid.innerHTML = list.map((offer) => {
     const isOwn = offer.lender_id === currentUserId;
     const isEligible = USER_TRUST_SCORE >= Number(offer.min_trust_score || 0);
-    const lenderLabel = shortWallet(offer.lender_wallet) || escapeMpHtml(offer.lender_name);
-
+    const lenderLabel = shortWallet(offer.lender_wallet) || 'Verified Lender';
     const pillHtml = isOwn
       ? `<span class="badge-own eligible-pill">Your Offer</span>`
       : isEligible
@@ -169,7 +168,7 @@ function renderOffers() {
       ? `<button type="button" class="btn btn-secondary edit-offer-btn" data-action="edit" data-id="${offer.id}">Edit Offer</button>
          <button type="button" class="btn btn-danger-outline delete-offer-btn" data-action="delete" data-id="${offer.id}">Remove Offer</button>`
       : `<button type="button" class="btn btn-secondary terms-btn" data-action="terms" data-id="${offer.id}">View Terms</button>
-         <button type="button" class="btn btn-primary apply-btn" data-action="apply" data-id="${offer.id}" ${isEligible ? '' : 'disabled'}>Apply / Borrow</button>`;
+         <button type="button" class="btn btn-primary apply-btn" data-action="apply" data-id="${offer.id}" ${isEligible ? '' : 'disabled'}>Borrow</button>`;
 
     return `
       <article class="card offer-card" data-offer-id="${offer.id}">
@@ -520,7 +519,7 @@ function initMarketplaceControls() {
             const readable = getReadableError(err);
             window.LendKaro?.showToast(readable, 'error');
             btn.disabled = false;
-            btn.textContent = 'Apply / Borrow';
+            btn.textContent = 'Borrow';
             actionModalConfirmBtn.textContent = `Lock ${fmtEth(collateralEth)} ETH`;
             err.uiMessage = readable;
             throw err;
