@@ -189,7 +189,7 @@
 
           <div class="balance-row">
             <div class="balance-info">
-              <span class="balance-name">Active Lent</span>
+              <span class="balance-name">Active Lending</span>
               <span class="balance-sub">Funded loans</span>
             </div>
             <span class="balance-val" id="activeLent">0.00 ETH</span>
@@ -255,11 +255,11 @@
       <div class="page-header">
         <div>
           <h1 class="page-title">Transactions &amp; Activity</h1>
-          <p class="page-subtitle">Overview of your upcoming dues and on-chain ledger</p>
+          <p class="page-subtitle">Overview of your upcoming payments and transaction history</p>
         </div>
 
         <div class="pending-summary">
-          <span class="pending-label">Balance with pending</span>
+          <span class="pending-label">Net Balance (incl. pending)</span>
           <span class="pending-amount" id="balanceWithPending">0.00 ETH</span>
         </div>
       </div>
@@ -285,19 +285,20 @@
       <!-- Transaction Activities Table Card -->
       <section class="card activity-card">
         <div class="activity-toolbar">
-          <h2 class="card-title">Transaction Activities</h2>
+          <h2 class="card-title">Recent Transactions</h2>
 
           <div class="toolbar-controls">
-            <input type="search" id="txSearchInput" class="tx-search" placeholder="Search Tx Hash or Loan ID..." />
+            <input type="search" id="txSearchInput" class="tx-search" placeholder="Search Tx Hash or Loan ID..."
+              disabled />
 
-            <button type="button" class="toolbar-icon-btn" id="txFilterBtn" aria-label="Filter transactions">
+            <button type="button" class="toolbar-icon-btn" id="txFilterBtn" aria-label="Filter transactions" disabled>
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
                 stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"></polygon>
               </svg>
             </button>
 
-            <button type="button" class="btn btn-secondary export-btn" id="exportCsvBtn">
+            <button type="button" class="btn btn-secondary export-btn" id="exportCsvBtn" disabled>
               Export CSV
             </button>
           </div>

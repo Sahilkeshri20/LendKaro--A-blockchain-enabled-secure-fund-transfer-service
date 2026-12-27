@@ -406,6 +406,34 @@
   border-bottom: none;
 }
 
+/*  Sepolia Badge & Accent Contrast */
+.sepolia-tag,
+.badge-green {
+  color: #007557;
+}
+
+.milestone-stat,
+.trust-link {
+  color: #007a5c;
+}
+
+/*  Empty-State Connect Wallet Layout */
+.tx-empty-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+/*  Disabled Toolbar Controls When No Data */
+.tx-search:disabled,
+.toolbar-icon-btn:disabled,
+.export-btn:disabled {
+  opacity: 0.4;
+  pointer-events: none;
+  cursor: not-allowed;
+}
+
 /* Responsive Fallback  */
 @media (max-width: 1024px) {
   .tx-layout {

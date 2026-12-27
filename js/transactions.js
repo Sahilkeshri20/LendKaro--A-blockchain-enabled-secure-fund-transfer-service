@@ -143,7 +143,7 @@ function renderUpcomingRepayments(walletData, loans) {
         </div>
         <div class="repayment-footer">
           <span class="network-chip">Sepolia</span>
-          <span class="repayment-amount">0.0000 ETH</span>
+          <span class="repayment-amount">- ETH</span>
         </div>
       </article>`;
     return;
@@ -275,14 +275,34 @@ function getVisibleRows() {
   });
 }
 
+function syncToolbarState() {
+  const hasData = Boolean(activeWallet?.address) && allTxRows.length > 0;
+  const searchEl = document.getElementById("txSearchInput");
+  const filterEl = document.getElementById("txFilterBtn");
+  const exportEl = document.getElementById("exportCsvBtn");
+
+  if (searchEl) searchEl.disabled = !hasData;
+  if (filterEl) filterEl.disabled = !hasData;
+  if (exportEl) exportEl.disabled = !hasData;
+}
+
 function renderTxTable() {
   const tbody = document.getElementById("txTableBody");
   if (!tbody) return;
 
+  syncToolbarState();
+
   if (!activeWallet?.address) {
     tbody.innerHTML = `
       <tr class="empty-row">
-        <td colspan="6">Connect MetaMask to load your Sepolia on-chain transactions.</td>
+        <td colspan="6">
+          <div class="tx-empty-wrap">
+            <span>Connect your wallet to load your Sepolia on-chain transactions.</span>
+            <button type="button" class="btn btn-primary" data-action="connect-wallet" style="height:36px;padding:0 16px;font-size:13px;">
+              Connect Wallet
+            </button>
+          </div>
+        </td>
       </tr>`;
     return;
   }
@@ -302,20 +322,20 @@ function renderTxTable() {
     .map((r) => `
       <tr>
         <td>
-          <a href="${r.explorerUrl}" target="_blank" rel="noopener noreferrer" style="color:#00B386;font-weight:500;text-decoration:none;">
+          <a href="${r.explorerUrl}" target="_blank" rel="noopener noreferrer" style="color:#007a5c;font-weight:500;text-decoration:none;">
             ${r.txHash ? shortHash(r.txHash) : "Sepolia Escrow"} ↗
           </a>
         </td>
         <td>${r.dateText}</td>
         <td>${r.type}</td>
         <td><strong>${r.loanId}</strong></td>
-        <td>${getStatusBadge(r.status)}</td>        <td class="align-right"><strong>${r.amountEth} ETH</strong></td>
+        <td>${getStatusBadge(r.status)}</td>
+        <td class="align-right"><strong>${r.amountEth} ETH</strong></td>
       </tr>
     `)
     .join("");
 }
-
-// 5. Sync Everything on Wallet Connect / Switch
+//  Sync Everything on Wallet Connect / Switch
 async function syncTransactionsPage(walletData) {
   activeWallet = walletData || null;
 
@@ -396,3 +416,8 @@ window.addEventListener("lendkaro:walletChanged", (e) => {
 if (window.LendKaro?.wallet) {
   syncTransactionsPage(window.LendKaro.wallet);
 }
+document.getElementById("txTableBody")?.addEventListener("click", (e) => {
+  if (e.target.closest('button[data-action="connect-wallet"]')) {
+    document.getElementById("navWalletPill")?.click();
+  }
+});
