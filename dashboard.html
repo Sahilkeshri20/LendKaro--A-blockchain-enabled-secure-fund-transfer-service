@@ -174,9 +174,18 @@
         <a href="marketplace.html" class="btn btn-primary dash-cta hidden" id="borrowerCtaBtn">Browse Offers</a>
       </div>
     </div>
-    <!-- 
-         VIEW 1: LENDER DASHBOARD 
-    -->
+
+    <!-- Wallet Connection Onboarding Banner -->
+    <div class="wallet-sync-banner hidden" id="walletSyncBanner" role="status">
+      <div>
+        <p class="wallet-sync-title">Account signed in — Web3 wallet not connected</p>
+        <p class="wallet-sync-sub">Connect your wallet to load live Sepolia loans, locked collateral, and on-chain
+          activity.</p>
+      </div>
+      <button type="button" class="btn btn-secondary btn-dash-sm" data-action="connect-wallet">Connect Wallet</button>
+    </div>
+
+    <!-- VIEW 1: LENDER DASHBOARD -->
     <div id="lenderView">
       <!-- Row 1: 4 Lender KPI Cards -->
       <section class="kpi-grid" aria-label="Lender key metrics">
@@ -300,7 +309,7 @@
         </aside>
       </section>
 
-      <!-- Row 3: Upcoming Payments Received (Left 40%) + Recent 5 Activities (Right 60%) -->
+      <!-- Row 3: Upcoming Payments Received (Left 40%) + Recent activity (Right 60%) -->
       <section class="dash-bottom-grid">
         <!-- Upcoming Payments Received -->
         <div class="d-card">
@@ -314,10 +323,10 @@
           </div>
         </div>
 
-        <!-- Recent 5 Activities -->
+        <!-- Recent activity -->
         <div class="d-card">
           <div class="d-card-head">
-            <h2 class="d-card-title">Recent 5 Activities</h2>
+            <h2 class="d-card-title">Recent activity</h2>
             <a href="transactions.html" class="d-link-green">View full ledger →</a>
           </div>
 
@@ -411,7 +420,7 @@
           </div>
         </div>
 
-       <!-- Borrower Repayment Summary Donut Chart -->
+        <!-- Borrower Repayment Summary Donut Chart -->
         <aside class="d-card" aria-label="Borrower repayment summary">
           <div class="d-card-head">
             <div>
@@ -458,12 +467,12 @@
         </aside>
       </section>
 
-      <!-- Row 3: Upcoming Repayment Schedule (Left 40%) + Recent 5 Activities (Right 60%) -->
+      <!-- Row 3: Upcoming Repayment Schedule (Left 40%) + Recent activity (Right 60%) -->
       <section class="dash-bottom-grid">
         <div class="d-card">
           <div class="d-card-head">
             <h2 class="d-card-title">Upcoming Repayment Schedule</h2>
-            <span class="d-pill amber">Next 3 Dues</span>
+            <span class="d-pill amber">Next 3 payments</span>
           </div>
 
           <div class="schedule-list">
@@ -522,7 +531,7 @@
         <!-- Recent 5 Borrower Activities -->
         <div class="d-card">
           <div class="d-card-head">
-            <h2 class="d-card-title">Recent 5 Activities</h2>
+            <h2 class="d-card-title">Recent activity</h2>
             <a href="transactions.html" class="d-link-green">View full ledger →</a>
           </div>
 

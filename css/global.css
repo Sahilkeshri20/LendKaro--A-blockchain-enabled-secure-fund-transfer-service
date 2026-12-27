@@ -840,3 +840,18 @@ a.notif-subbox:hover {
 .lk-toast.warn {
   border-left-color: #F59E0B;
 }
+/* Floto Accessibility Contrast Fixes */
+.nav-links a.active,
+.logo span {
+  color: #007a5c;
+}
+
+.avatar-circle,
+.avatar-btn {
+  background-color: #007a5c;
+  color: #ffffff;
+}
+
+.wallet-pill {
+  color: #475569;
+}

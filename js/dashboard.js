@@ -24,7 +24,10 @@ let manualRoleOverride = false;
 
 function setGreeting(fullName) {
   if (!dashTitle) return;
-  const firstName = (fullName || "").trim().split(/\s+/)[0];
+  const rawFirst = (fullName || "").trim().split(/\s+/)[0];
+  const firstName = rawFirst
+    ? rawFirst.charAt(0).toUpperCase() + rawFirst.slice(1)
+    : "";
   dashTitle.innerHTML = firstName
     ? `Welcome back, <span class="dash-user-name">${firstName.replace(/</g, "&lt;")}</span>`
     : "Welcome back";
@@ -265,8 +268,12 @@ function getDueBadge(loan) {
   return `<span class="d-pill mint">${daysLeft}d Left</span>`;
 }
 
-function getEmptyState(msg) {
-  return `<div style="padding:20px;text-align:center;color:#64748B;">${msg}</div>`;
+function getEmptyState(msg, showConnectBtn = false) {
+  return `
+    <div class="dash-empty-state">
+      <span>${msg}</span>
+      ${showConnectBtn ? `<button type="button" class="btn btn-secondary btn-dash-sm" data-action="connect-wallet">Connect Wallet</button>` : ""}
+    </div>`;
 }
 
 function setKpiCard(card, pillText, pillClass, valueText, metaHtml) {
@@ -463,7 +470,7 @@ function renderRow3Widgets(viewBox, role, activeList) {
   // 1. Upcoming Schedule (Next 3)
   if (scheduleBox) {
     if (!myAddr) {
-      scheduleBox.innerHTML = getEmptyState("Connect MetaMask to view schedule.");
+      scheduleBox.innerHTML = getEmptyState("Connect your wallet to view schedule.",true);
     } else if (!activeList.length) {
       scheduleBox.innerHTML = getEmptyState(
         isLender ? "No upcoming inflows scheduled." : "No upcoming repayments due."
@@ -519,7 +526,7 @@ function renderRow3Widgets(viewBox, role, activeList) {
   // 2. Recent 5 Activities
   if (activityBox) {
     if (!myAddr) {
-      activityBox.innerHTML = getEmptyState("Connect MetaMask to view recent activities.");
+      activityBox.innerHTML = getEmptyState("Connect your wallet to view recent activities.",true);
       return;
     }
 
@@ -568,8 +575,8 @@ function renderLenderDashboard() {
     setKpiCard(kpis[1], "Sepolia", "gray", "+0.0000 ETH", "Repaid & active yield");
     setKpiCard(kpis[2], "No Dues", "gray", "0.0000 ETH", "No active inflows");
     setKpiCard(kpis[3], "Offline", "gray", "0 Requests", "Connect wallet to browse");
-    pendingBox.innerHTML = getEmptyState("Connect MetaMask to view open loan requests.");
-    activeBox.innerHTML = getEmptyState("Connect MetaMask to view your funded loans.");
+    pendingBox.innerHTML = getEmptyState("Connect your wallet to view open loan requests.",true);
+    activeBox.innerHTML = getEmptyState("Connect your wallet to view your funded loans.",true);
     closedBox.innerHTML = getEmptyState("No closed loans yet.");
     updateDonutChart(lenderView, "0.0000 ETH", [
       { value: 0 },
@@ -750,8 +757,8 @@ function renderBorrowerDashboard() {
     setKpiCard(kpis[1], "Escrow", "gray", "0.0000 ETH", "Locked collateral");
     setKpiCard(kpis[2], "No Dues", "gray", "0.0000 ETH", "No active loans");
     setKpiCard(kpis[3], "Reputation", "gray", "0 Requests", "Connect wallet to view");
-    activeBox.innerHTML = getEmptyState("Connect MetaMask to view your active loans.");
-    pendingBox.innerHTML = getEmptyState("Connect MetaMask to view your pending requests.");
+    activeBox.innerHTML = getEmptyState("Connect your wallet to view your active loans.",true);
+    pendingBox.innerHTML = getEmptyState("Connect your wallet to view your pending requests.",true);
     closedBox.innerHTML = getEmptyState("No loan history yet.");
     updateDonutChart(borrowerView, "0.0000 ETH", [
       { value: 0 },
@@ -961,12 +968,27 @@ async function syncBlockchainDashboard(walletData) {
   }
 }
 
-// global.js jab bhi wallet connect / disconnect / switch karega, yeh fire hoga
+// global.js jab bhi wallet connect / disconnect / switch 
 window.addEventListener("lendkaro:walletChanged", (e) => {
   syncBlockchainDashboard(e.detail);
 });
 
-// Race-condition guard: agar wallet pehle hi connect ho chuka ho
+// Race-condition guard: 
 if (window.LendKaro?.wallet) {
   syncBlockchainDashboard(window.LendKaro.wallet);
 } 
+//  Empty-state & banner "Connect Wallet" buttons trigger navbar wallet connect
+document.querySelector(".dash-main")?.addEventListener("click", (e) => {
+  if (e.target.closest('button[data-action="connect-wallet"]')) {
+    document.getElementById("navWalletPill")?.click();
+  }
+});
+
+//  Sync onboarding banner visibility with wallet state
+function updateWalletBanner(walletData) {
+  const banner = document.getElementById("walletSyncBanner");
+  if (banner) banner.classList.toggle("hidden", Boolean(walletData?.address));
+}
+
+window.addEventListener("lendkaro:walletChanged", (e) => updateWalletBanner(e.detail));
+updateWalletBanner(window.LendKaro?.wallet);
