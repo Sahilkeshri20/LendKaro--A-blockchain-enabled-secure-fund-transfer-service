@@ -611,6 +611,37 @@
       </section>
     </div>
   </main>
+  <!-- Repay Loan Modal -->
+  <div class="lk-modal-overlay" id="repayModal" hidden>
+    <div class="lk-modal-card" role="dialog" aria-modal="true" aria-labelledby="repayModalTitle">
+      <div class="lk-modal-header">
+        <h3 id="repayModalTitle">Repay Loan <span id="repayModalLoanId"></span></h3>
+        <button type="button" class="lk-modal-close" id="closeRepayModalBtn" aria-label="Close">&times;</button>
+      </div>
+
+      <form id="repayModalForm" novalidate>
+        <div class="lk-repay-meta">
+          <span>Remaining Due</span>
+          <strong id="repayRemainingLabel">0.0000 ETH</strong>
+        </div>
+
+        <div class="lk-form-group">
+          <label for="repayAmountInput">Amount to Repay (ETH)</label>
+          <div class="lk-input-with-btn">
+            <input type="number" id="repayAmountInput" step="any" min="0" placeholder="0.0000" required />
+            <button type="button" class="lk-max-btn" id="repayMaxBtn">Max</button>
+          </div>
+        </div>
+
+        <p class="lk-form-error" id="repayModalError"></p>
+
+        <div class="lk-modal-actions">
+          <button type="button" class="lk-btn-secondary" id="cancelRepayModalBtn">Cancel</button>
+          <button type="submit" class="lk-btn-primary" id="confirmRepayBtn">Proceed to Wallet</button>
+        </div>
+      </form>
+    </div>
+  </div>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0"></script>
   <script src="js/supabase.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/ethers@6.18.0/dist/ethers.umd.min.js"></script>

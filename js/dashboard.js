@@ -8,20 +8,24 @@ import {
   claimCollateralOnChain,
   getReadableError
 } from "./web3.js";
+
+
 const lenderBtn = document.getElementById("switchLenderBtn");
 const borrowerBtn = document.getElementById("switchBorrowerBtn");
 const lenderCtaBtn = document.getElementById("lenderCtaBtn");
 const borrowerCtaBtn = document.getElementById("borrowerCtaBtn");
 const dashTitle = document.getElementById("dashTitle");
 const dashSubtitle = document.getElementById("dashSubtitle");
-
 const lenderView = document.getElementById("lenderView");
 const borrowerView = document.getElementById("borrowerView");
-
 const DASH_CACHE_KEY = "lendkaro_user_cache";
+
+
 let dashUserId = null;
 let manualRoleOverride = false;
 
+
+//funtion to Greet the user
 function setGreeting(fullName) {
   if (!dashTitle) return;
   const rawFirst = (fullName || "").trim().split(/\s+/)[0];
@@ -33,6 +37,8 @@ function setGreeting(fullName) {
     : "Welcome back";
 }
 
+
+//funtion to change role
 async function applyDashboardRole(role, persistToDb = false) {
   const normalizedRole = String(role || "lender").toLowerCase() === "borrower" ? "borrower" : "lender";
   const isBorrower = normalizedRole === "borrower";
@@ -55,14 +61,16 @@ async function applyDashboardRole(role, persistToDb = false) {
   window.LendKaro.setRole(normalizedRole);
 
   if (persistToDb) {
-    manualRoleOverride = true;
+    manualRoleOverride = true; //check if connection slow and user changed role
 
+   //update role in local storage
     try {
       const cached = JSON.parse(localStorage.getItem(DASH_CACHE_KEY)) || {};
       cached.role = normalizedRole;
       localStorage.setItem(DASH_CACHE_KEY, JSON.stringify(cached));
     } catch (e) { }
 
+  // update supabase database
     if (typeof supabaseClient !== "undefined") {
       if (!dashUserId) {
         const { data: { session } } = await supabaseClient.auth.getSession();
@@ -88,14 +96,17 @@ async function applyDashboardRole(role, persistToDb = false) {
   }
 }
 
+//calling the above function on clicking borrower/lender button
 borrowerBtn.addEventListener("click", () => applyDashboardRole("borrower", true));
 lenderBtn.addEventListener("click", () => applyDashboardRole("lender", true));
 
+//redirect to marketplace on click on "Create offer"
 lenderCtaBtn?.addEventListener("click", () => {
   window.location.href = "marketplace.html";
 });
 
-// 1. Instant Paint from cache
+
+//   Initial UI render from cache
 try {
   const cached = JSON.parse(localStorage.getItem(DASH_CACHE_KEY));
   if (cached?.full_name) setGreeting(cached.full_name);
@@ -104,7 +115,8 @@ try {
   applyDashboardRole(window.LendKaro.getRole(), false);
 }
 
-// 2. Sync fresh name & role from Supabase
+
+//  Sync fresh name & role from Supabase
 async function syncDashboardUser() {
   if (typeof supabaseClient === "undefined") return;
 
@@ -117,25 +129,28 @@ async function syncDashboardUser() {
     .from("profiles")
     .select("full_name, role")
     .eq("id", dashUserId)
-    .single();
+    .single();//convert array from .select to an object 
 
-  if (error || !profile) return;
+  if (error || !profile) return; // safety check
 
-  setGreeting(profile.full_name);
+  setGreeting(profile.full_name); // update/fetch greeting
 
+  //check for user not clicked other role btn and db returned role
   if (!manualRoleOverride && profile.role) {
     applyDashboardRole(profile.role, false);
   }
 }
 
-document.addEventListener("DOMContentLoaded", syncDashboardUser);
+document.addEventListener("DOMContentLoaded", syncDashboardUser); // run above funtion on completing page loading
 
-// Pending / Active / Rejected Tabs Logic
-function setupTabs(viewBox) {  //funtion change ui for lender and borrower
+// Pending / Active / Rejected Tabs
+//funtion change ui for lender and borrower
+function setupTabs(viewBox) {  
   const tabs = viewBox.querySelectorAll('.req-tab');
   const panels = viewBox.querySelectorAll('.req-list');
 
-  tabs.forEach(function (clickedTab) {  // funtion for pending/active/rejected ui 
+  // funtion for pending/active/rejected ui 
+  tabs.forEach(function (clickedTab) {  
     clickedTab.addEventListener('click', function () {
       tabs.forEach(function (t) {   //remove all ,
         t.classList.remove('active');
@@ -157,12 +172,11 @@ function setupTabs(viewBox) {  //funtion change ui for lender and borrower
     });
   });
 }
-
+//calling the above funtion to load the view
 setupTabs(lenderView);
 setupTabs(borrowerView);
 
-// Tab Counts Auto-Sync Helper
-
+// Tab Counts funtion
 function updateTabCounts(viewBox) {
   const tabs = viewBox.querySelectorAll('.req-tab');
 
@@ -175,38 +189,103 @@ function updateTabCounts(viewBox) {
     }
   });
 }
-
+//calling the above funtion to update tab count(Pending 3)
 updateTabCounts(lenderView);
 updateTabCounts(borrowerView);
+
+
+function askRepayAmount(loan) {
+  return new Promise((resolve) => {
+    const modal = document.getElementById("repayModal");
+    const loanIdEl = document.getElementById("repayModalLoanId");
+    const remEl = document.getElementById("repayRemainingLabel");
+    const input = document.getElementById("repayAmountInput");
+    const errEl = document.getElementById("repayModalError");
+    const form = document.getElementById("repayModalForm");
+    const maxBtn = document.getElementById("repayMaxBtn");
+    const closeBtn = document.getElementById("closeRepayModalBtn");
+    const cancelBtn = document.getElementById("cancelRepayModalBtn");
+
+    if (!modal || !input || !form) {
+      resolve(null);
+      return;
+    }
+
+    const maxAmt = Number(loan.remainingEth);
+    loanIdEl.textContent = `#LK-${loan.id}`;
+    remEl.textContent = `${loan.remainingEth} ETH`;
+    input.value = loan.remainingEth;
+    errEl.textContent = "";
+    modal.hidden = false;
+    input.focus();
+    input.select();
+
+    const finish = (val) => {
+      modal.hidden = true;
+      document.removeEventListener("keydown", onEsc);
+      form.onsubmit = null;
+      maxBtn.onclick = null;
+      closeBtn.onclick = null;
+      cancelBtn.onclick = null;
+      modal.onclick = null;
+      resolve(val);
+    };
+
+    const onEsc = (ev) => {
+      if (ev.key === "Escape") finish(null);
+    };
+
+    maxBtn.onclick = () => {
+      input.value = loan.remainingEth;
+      errEl.textContent = "";
+    };
+    closeBtn.onclick = () => finish(null);
+    cancelBtn.onclick = () => finish(null);
+    modal.onclick = (ev) => {
+      if (ev.target === modal) finish(null);
+    };
+    document.addEventListener("keydown", onEsc);
+
+    form.onsubmit = (ev) => {
+      ev.preventDefault();
+      const raw = input.value.trim();
+      const num = Number(raw);
+      if (!raw || Number.isNaN(num) || num <= 0) {
+        errEl.textContent = "Please enter an amount greater than 0 ETH.";
+        return;
+      }
+      if (num > maxAmt + 1e-12) {
+        errEl.textContent = `Amount cannot exceed remaining due (${loan.remainingEth} ETH).`;
+        return;
+      }
+      finish(raw);
+    };
+  });
+}
 
 //  Real On-Chain Loan Actions (Fund, Repay, Cancel, Claim)
 async function handleLoanAction(e) {
   const btn = e.target.closest("button[data-action][data-loan-id]");
-  if (!btn) return;
+  if (!btn) return; //safety check if btn not found
 
   const action = btn.dataset.action;
   const loanId = Number(btn.dataset.loanId);
   const loan = allLoans.find((l) => l.id === loanId);
   if (!loan) return;
-
+   
+  //repayment
   let paymentEth = null;
   if (action === "repay") {
-    const input = prompt(
-      `Enter ETH amount to repay for Loan #LK-${loan.id} (Remaining: ${loan.remainingEth} ETH):`,
-      loan.remainingEth
-    );
-    if (input === null) return; // User cancelled prompt
-    paymentEth = input.trim();
-    if (!paymentEth || Number(paymentEth) <= 0 || Number.isNaN(Number(paymentEth))) {
-      window.LendKaro?.showToast("Please enter a valid ETH amount", "warn");
-      return;
-    }
+    paymentEth = await askRepayAmount(loan);
+    if (!paymentEth) return;
   }
+  
 
   const originalText = btn.textContent;
   btn.disabled = true;
   btn.textContent = "Processing...";
 
+  //update blockchain ledger
   try {
     if (action === "fund") {
       await fundLoanOnChain(loan.id, loan.amtWei);
@@ -222,7 +301,7 @@ async function handleLoanAction(e) {
       window.LendKaro?.showToast(`Collateral claimed for Loan #LK-${loan.id}!`);
     }
 
-    // Transaction confirm hote hi fresh on-chain state reload karo
+    // Reload fresh on-chain data after transaction confirmed
     await syncBlockchainDashboard(activeWallet);
   } catch (err) {
     console.error(`Action "${action}" failed:`, err);
@@ -231,9 +310,10 @@ async function handleLoanAction(e) {
     btn.textContent = originalText;
   }
 }
-
+//call above funtion to handle actions
 lenderView.addEventListener("click", handleLoanAction);
 borrowerView.addEventListener("click", handleLoanAction);
+
 
 //  Live Blockchain State & Sync
 let activeWallet = null;
@@ -241,18 +321,20 @@ let allLoans = [];
 let allEvents = [];
 let userReputation = { repaid: 0, defaulted: 0 };
 
+//funtion to short addr where it shows
 function shortAddr(addr) {
   if (!addr || addr === "0x0000000000000000000000000000000000000000") return "—";
   return addr.slice(0, 6) + "..." + addr.slice(-4);
 }
-
+//funtion to format ether amt showed on ui
 function fmtEth(val, decimals = 4) {
   return Number(val || 0).toFixed(decimals);
 }
-
+//check for 2 wallet have same address
 function sameAddr(a, b) {
   return Boolean(a && b && a.toLowerCase() === b.toLowerCase());
 }
+//format the date showed on ui
 function formatDueDate(dueSec) {
   if (!dueSec) return "—";
   return new Date(dueSec * 1000).toLocaleDateString("en-IN", {
@@ -260,14 +342,14 @@ function formatDueDate(dueSec) {
     month: "short"
   });
 }
-
+//funtion check dues date
 function getDueBadge(loan) {
   if (loan.isDefaultable) return `<span class="d-pill red">Overdue</span>`;
   const daysLeft = Math.ceil((loan.dueDate * 1000 - Date.now()) / 86400000);
   if (daysLeft <= 2) return `<span class="d-pill amber">Due in ${Math.max(0, daysLeft)}d</span>`;
   return `<span class="d-pill mint">${daysLeft}d Left</span>`;
 }
-
+//if no loan (pending,active) found
 function getEmptyState(msg, showConnectBtn = false) {
   return `
     <div class="dash-empty-state">
@@ -275,7 +357,7 @@ function getEmptyState(msg, showConnectBtn = false) {
       ${showConnectBtn ? `<button type="button" class="btn btn-secondary btn-dash-sm" data-action="connect-wallet">Connect Wallet</button>` : ""}
     </div>`;
 }
-
+//update summary card
 function setKpiCard(card, pillText, pillClass, valueText, metaHtml) {
   if (!card) return;
   const pill = card.querySelector(".d-pill");
@@ -288,6 +370,7 @@ function setKpiCard(card, pillText, pillClass, valueText, metaHtml) {
   if (val) val.textContent = valueText;
   if (meta) meta.innerHTML = metaHtml;
 }
+//update the pie chart
 function updateDonutChart(viewBox, centerText, slices) {
   const wrap = viewBox.querySelector(".donut-wrap");
   if (!wrap) return;
@@ -329,6 +412,7 @@ function updateDonutChart(viewBox, centerText, slices) {
       gradientStops.length > 0 ? `conic-gradient(${gradientStops.join(", ")})` : "#E2E8F0";
   }
 }
+//format unix timestamp to days and month
 function getDayMon(sec) {
   if (!sec) return { day: "—", mon: "—" };
   const d = new Date(sec * 1000);
@@ -337,7 +421,7 @@ function getDayMon(sec) {
     mon: d.toLocaleDateString("en-IN", { month: "short" })
   };
 }
-
+//convert timestamp to human-friendly language
 function formatRelTime(sec) {
   if (!sec) return "On-chain";
   const diffSec = Math.max(0, Math.floor(Date.now() / 1000 - sec));
@@ -356,7 +440,7 @@ function buildRoleActivities(role, myAddr) {
   );
   const loanMap = new Map(roleLoans.map((l) => [l.id, l]));
 
-  // 1. Pehle live Sepolia event logs se recent 5 activities banao
+  // create recent acticities from live sepolia event logs
   const items = [];
   for (const ev of [...allEvents].reverse()) {
     const rawId = ev.namedArgs?.loanId ?? ev.namedArgs?.id ?? ev.args?.[0];
@@ -467,7 +551,7 @@ function renderRow3Widgets(viewBox, role, activeList) {
   const myAddr = activeWallet?.address;
   const isLender = role === "lender";
 
-  // 1. Upcoming Schedule (Next 3)
+  //  Upcoming Schedule 
   if (scheduleBox) {
     if (!myAddr) {
       scheduleBox.innerHTML = getEmptyState("Connect your wallet to view schedule.", true);
@@ -523,7 +607,7 @@ function renderRow3Widgets(viewBox, role, activeList) {
     }
   }
 
-  // 2. Recent 5 Activities
+  //  Recent Activities
   if (activityBox) {
     if (!myAddr) {
       activityBox.innerHTML = getEmptyState("Connect your wallet to view recent activities.", true);
@@ -566,7 +650,7 @@ function renderLenderDashboard() {
   const activeBox = document.getElementById("lenderActive");
   const closedBox = document.getElementById("lenderRejected");
 
-  // 3rd tab ka label "Closed" kar do taaki on-chain status se match kare
+  // 3rd tab ka label "Closed" kar do taaki on-chain status se match kare  
   const closedTabLabel = lenderView.querySelector('[data-target="lenderRejected"] span');
   if (closedTabLabel) closedTabLabel.textContent = "Closed";
 
@@ -664,7 +748,7 @@ function renderLenderDashboard() {
       .join("")
     : getEmptyState("No open loan requests from other borrowers right now.");
 
-  // Tab 2: Active Funded Loans
+  //  Active Funded Loans
   activeBox.innerHTML = myActive.length
     ? myActive
       .map((l) => {
@@ -701,7 +785,7 @@ function renderLenderDashboard() {
       .join("")
     : getEmptyState("You have no active funded loans yet.");
 
-  // Tab 3: Closed (Repaid / Defaulted)
+  //  Closed (Repaid / Defaulted)
   closedBox.innerHTML = myClosed.length
     ? myClosed
       .map((l) => {
@@ -820,7 +904,7 @@ function renderBorrowerDashboard() {
     `Awaiting lender funding`
   );
 
-  // Tab 1: Active Loans (Repayable)
+  //  Active Loans (Repayable)
   activeBox.innerHTML = myActive.length
     ? myActive
       .map((l) => {
@@ -858,7 +942,7 @@ function renderBorrowerDashboard() {
       .join("")
     : getEmptyState("You have no active borrowed loans.");
 
-  // Tab 2: Pending Open Requests (Cancellable)
+  //  Pending Open Requests (Cancellable)
   pendingBox.innerHTML = myPending.length
     ? myPending
       .map((l) => `
@@ -884,7 +968,7 @@ function renderBorrowerDashboard() {
       .join("")
     : getEmptyState("No open borrow requests right now.");
 
-  // Tab 3: History (Repaid / Defaulted / Cancelled)
+  //  History (Repaid / Defaulted / Cancelled)
   closedBox.innerHTML = myHistory.length
     ? myHistory
       .map((l) => {
@@ -968,7 +1052,7 @@ async function syncBlockchainDashboard(walletData) {
   }
 }
 
-// global.js jab bhi wallet connect / disconnect / switch 
+// when wallet connect/disconnect
 window.addEventListener("lendkaro:walletChanged", (e) => {
   syncBlockchainDashboard(e.detail);
 });

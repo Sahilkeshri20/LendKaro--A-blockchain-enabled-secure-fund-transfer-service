@@ -244,9 +244,27 @@ if (connectWalletBtn) {
     }
 
     try {
-      const accounts = await window.ethereum.request({ method: 'eth_requestAccounts' });
-      connectedWallet = accounts[0];
+      //  Force MetaMask account-selection popup
+      await window.ethereum.request({
+        method: 'wallet_requestPermissions',
+        params: [{ eth_accounts: {} }]
+      });
 
+      const accounts = await window.ethereum.request({ method: 'eth_accounts' });
+      if (!accounts || !accounts.length) {
+        throw new Error('No account selected');
+      }
+
+      const selectedWallet = accounts[0];
+
+      //  Cryptographic signature consent
+      const consentMsg = `LendKaro Wallet Consent\n\nI confirm linking this wallet (${selectedWallet}) to my LendKaro account.\nTimestamp: ${new Date().toISOString()}`;
+      await window.ethereum.request({
+        method: 'personal_sign',
+        params: [consentMsg, selectedWallet]
+      });
+
+      connectedWallet = selectedWallet;
       const shortAddr = connectedWallet.slice(0, 6) + '...' + connectedWallet.slice(-4);
       connectWalletBtn.textContent = 'Connected: ' + shortAddr;
       connectWalletBtn.classList.add('connected');
