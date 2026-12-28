@@ -63,14 +63,14 @@ async function applyDashboardRole(role, persistToDb = false) {
   if (persistToDb) {
     manualRoleOverride = true; //check if connection slow and user changed role
 
-   //update role in local storage
+    //update role in local storage
     try {
       const cached = JSON.parse(localStorage.getItem(DASH_CACHE_KEY)) || {};
       cached.role = normalizedRole;
       localStorage.setItem(DASH_CACHE_KEY, JSON.stringify(cached));
     } catch (e) { }
 
-  // update supabase database
+    // update supabase database
     if (typeof supabaseClient !== "undefined") {
       if (!dashUserId) {
         const { data: { session } } = await supabaseClient.auth.getSession();
@@ -145,12 +145,12 @@ document.addEventListener("DOMContentLoaded", syncDashboardUser); // run above f
 
 // Pending / Active / Rejected Tabs
 //funtion change ui for lender and borrower
-function setupTabs(viewBox) {  
+function setupTabs(viewBox) {
   const tabs = viewBox.querySelectorAll('.req-tab');
   const panels = viewBox.querySelectorAll('.req-list');
 
   // funtion for pending/active/rejected ui 
-  tabs.forEach(function (clickedTab) {  
+  tabs.forEach(function (clickedTab) {
     clickedTab.addEventListener('click', function () {
       tabs.forEach(function (t) {   //remove all ,
         t.classList.remove('active');
@@ -272,14 +272,14 @@ async function handleLoanAction(e) {
   const loanId = Number(btn.dataset.loanId);
   const loan = allLoans.find((l) => l.id === loanId);
   if (!loan) return;
-   
+
   //repayment
   let paymentEth = null;
   if (action === "repay") {
     paymentEth = await askRepayAmount(loan);
     if (!paymentEth) return;
   }
-  
+
 
   const originalText = btn.textContent;
   btn.disabled = true;
@@ -451,7 +451,7 @@ function buildRoleActivities(role, myAddr) {
     const nameLower = String(ev.eventName || "").toLowerCase();
     const prettyName = String(ev.eventName || "Activity").replace(/([a-z])([A-Z])/g, "$1 $2");
 
-   let amountEth = loan.amtEth;
+    let amountEth = loan.amtEth;
     const weiVal =
       ev.namedArgs?.amtPaid ??
       ev.namedArgs?.collateralClaimed ??
@@ -660,8 +660,7 @@ function renderLenderDashboard() {
 
   if (!myAddr) {
     setKpiCard(kpis[0], "Offline", "gray", "0.0000 ETH", "Connect wallet to view");
-    setKpiCard(kpis[1], "Sepolia", "gray", "+0.0000 ETH", "Repaid & active yield");
-    setKpiCard(kpis[2], "No Dues", "gray", "0.0000 ETH", "No active inflows");
+    setKpiCard(kpis[1], "Sepolia", "gray", "0.0000 ETH", "Principal & interest returned"); setKpiCard(kpis[2], "No Dues", "gray", "0.0000 ETH", "No active inflows");
     setKpiCard(kpis[3], "Offline", "gray", "0 Requests", "Connect wallet to browse");
     pendingBox.innerHTML = getEmptyState("Connect your wallet to view open loan requests.", true);
     activeBox.innerHTML = getEmptyState("Connect your wallet to view your funded loans.", true);
@@ -683,12 +682,16 @@ function renderLenderDashboard() {
   const myClosed = allLoans.filter(
     (l) => (l.status === "Repaid" || l.status === "Defaulted") && sameAddr(l.lender, myAddr)
   );
+  const myFundedAll = [...myActive, ...myClosed];
 
   // KPI calculations
-  const totalLent = myActive.reduce((s, l) => s + Number(l.amtEth), 0);
+  const totalLent = myActive.reduce((s, l) => s + Number(l.amtEth), 0); // Active lent principal (donut chart ke liye)
+  const totalLentAll = myFundedAll.reduce((s, l) => s + Number(l.amtEth), 0); // Cumulative total lent
+  const amountReturned = myFundedAll.reduce((s, l) => s + Number(l.amtRepaidEth), 0); // Partial + full repayments
+  const repaidCount = myClosed.filter((l) => l.status === "Repaid").length;
   const interestEarned = myClosed
     .filter((l) => l.status === "Repaid")
-    .reduce((s, l) => s + (Number(l.totalToRepayEth) - Number(l.amtEth)), 0);
+    .reduce((s, l) => s + Math.max(0, Number(l.totalToRepayEth) - Number(l.amtEth)), 0);
   const nextInflowLoan = [...myActive].sort((a, b) => a.dueDate - b.dueDate)[0];
   const openAskTotal = openMarket.reduce((s, l) => s + Number(l.amtEth), 0);
 
@@ -696,15 +699,15 @@ function renderLenderDashboard() {
     kpis[0],
     `${myActive.length} Active`,
     myActive.length ? "mint" : "gray",
-    `${fmtEth(totalLent)} ETH`,
-    `Deployed across <strong>${myActive.length} loan${myActive.length === 1 ? "" : "s"}</strong>`
+    `${fmtEth(totalLentAll)} ETH`,
+    `Active: <strong>${fmtEth(totalLent)} ETH</strong> • ${myFundedAll.length} funded loan${myFundedAll.length === 1 ? "" : "s"}`
   );
   setKpiCard(
     kpis[1],
-    `${myClosed.filter((l) => l.status === "Repaid").length} Repaid`,
-    "mint",
-    `+${fmtEth(interestEarned)} ETH`,
-    `Completed yield on <strong>Sepolia</strong>`
+    `${repaidCount} Repaid`,
+    amountReturned > 0 ? "mint" : "gray",
+    `${fmtEth(amountReturned)} ETH`,
+    `Includes <strong>+${fmtEth(interestEarned)} ETH</strong> interest earned`
   );
   setKpiCard(
     kpis[2],
