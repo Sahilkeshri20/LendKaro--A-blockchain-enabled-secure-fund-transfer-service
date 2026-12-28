@@ -185,7 +185,7 @@ function renderUpcomingRepayments(walletData, loans) {
     .join("");
 }
 
-// 4. Build Ledger Rows (Events first, automatic fallback to On-Chain Loan States)
+// Build Ledger Rows (Events first, automatic fallback to On-Chain Loan States)
 function buildLedgerRows(myAddr, loans, events) {
   const loanById = new Map(loans.map((l) => [l.id, l]));
   const myLoans = loans.filter((l) => sameAddr(l.borrower, myAddr) || sameAddr(l.lender, myAddr));
@@ -211,11 +211,16 @@ function buildLedgerRows(myAddr, loans, events) {
 
     // Detect ETH amount from event args or linked loan
     let amountEth = loan ? loan.amtEth : "0";
-    const weiCandidate = ev.namedArgs?.amount ?? ev.namedArgs?.amt ?? ev.args.find(
-      (a) => typeof a === "bigint" && a >= 1000000000000n
-    );
+    const weiCandidate =
+      ev.namedArgs?.amtPaid ??
+      ev.namedArgs?.collateralClaimed ??
+      ev.namedArgs?.amt ??
+      ev.namedArgs?.amount ??
+      ev.args.find((a) => typeof a === "bigint" && a >= 1000000000000n);
     if (typeof weiCandidate === "bigint") {
       amountEth = ethers.formatEther(weiCandidate);
+    } else if (ev.eventName === "LoanRepaid" && loan) {
+      amountEth = loan.totalToRepayEth;
     }
 
     eventRows.push({

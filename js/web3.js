@@ -220,14 +220,79 @@ export async function claimCollateralOnChain(loanId) {
     const tx = await c.claimCollateral(BigInt(loanId));
     return await tx.wait();
 }
-export async function fetchContractEvents(maxLookbackBlocks = 50000) {
+export async function fetchContractEvents(maxLookbackBlocks = 80000) {
     const c = requireContract();
+    const CHUNK_SIZE = 9500;
+
+    async function fetchRange(from, to, depth = 0) {
+        try {
+            return await provider.getLogs({
+                address: CONTRACT_ADDRESS,
+                fromBlock: from,
+                toBlock: to,
+            });
+        } catch (err) {
+            if (to - from > 1000 && depth < 3) {
+                const mid = Math.floor((from + to) / 2);
+                const [older, newer] = await Promise.all([
+                    fetchRange(from, mid, depth + 1),
+                    fetchRange(mid + 1, to, depth + 1),
+                ]);
+                return [...older, ...newer];
+            }
+            console.warn(`Event chunk [${from}-${to}] skipped:`, err);
+            return [];
+        }
+    }
+
     try {
         const latestBlock = await provider.getBlockNumber();
-        const fromBlock = Math.max(0, latestBlock - maxLookbackBlocks);
-        const logs = await c.queryFilter("*", fromBlock, "latest");
+        const startBlock = Math.max(0, latestBlock - maxLookbackBlocks);
 
-        const uniqueBlocks = [...new Set(logs.map((l) => l.blockNumber))];
+        const ranges = [];
+        for (let to = latestBlock; to >= startBlock; to -= CHUNK_SIZE + 1) {
+            const from = Math.max(startBlock, to - CHUNK_SIZE);
+            ranges.push([from, to]);
+        }
+
+        const rawLogs = [];
+        for (let i = 0; i < ranges.length; i += 3) {
+            const batch = ranges.slice(i, i + 3);
+            const results = await Promise.all(
+                batch.map(([from, to]) => fetchRange(from, to))
+            );
+            results.forEach((r) => rawLogs.push(...r));
+        }
+
+        const parsedLogs = [];
+        for (const log of rawLogs) {
+            try {
+                const parsed = c.interface.parseLog(log);
+                if (!parsed) continue;
+                const namedArgs = {};
+                parsed.fragment.inputs.forEach((inp, idx) => {
+                    if (inp.name) namedArgs[inp.name] = parsed.args[idx];
+                });
+                parsedLogs.push({
+                    txHash: log.transactionHash,
+                    blockNumber: log.blockNumber,
+                    logIndex: log.index ?? 0,
+                    eventName: parsed.name,
+                    args: Array.from(parsed.args),
+                    namedArgs,
+                });
+            } catch {
+                // Skip non-matching logs
+            }
+        }
+
+        parsedLogs.sort((a, b) =>
+            a.blockNumber !== b.blockNumber
+                ? a.blockNumber - b.blockNumber
+                : a.logIndex - b.logIndex
+        );
+
+        const uniqueBlocks = [...new Set(parsedLogs.map((l) => l.blockNumber))];
         const blockMap = new Map();
 
         await Promise.all(
@@ -239,13 +304,13 @@ export async function fetchContractEvents(maxLookbackBlocks = 50000) {
             })
         );
 
-        return logs.map((log) => ({
-            txHash: log.transactionHash,
-            blockNumber: log.blockNumber,
-            timestamp: blockMap.get(log.blockNumber) || null,
-            eventName: log.fragment?.name || log.eventName || "ContractEvent",
-            args: log.args ? Array.from(log.args) : [],
-            namedArgs: log.args || {},
+        return parsedLogs.map((item) => ({
+            txHash: item.txHash,
+            blockNumber: item.blockNumber,
+            timestamp: blockMap.get(item.blockNumber) || null,
+            eventName: item.eventName,
+            args: item.args,
+            namedArgs: item.namedArgs,
         }));
     } catch (err) {
         console.warn("Contract event query skipped:", err);

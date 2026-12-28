@@ -451,13 +451,17 @@ function buildRoleActivities(role, myAddr) {
     const nameLower = String(ev.eventName || "").toLowerCase();
     const prettyName = String(ev.eventName || "Activity").replace(/([a-z])([A-Z])/g, "$1 $2");
 
-    let amountEth = loan.amtEth;
+   let amountEth = loan.amtEth;
     const weiVal =
-      ev.namedArgs?.amount ??
+      ev.namedArgs?.amtPaid ??
+      ev.namedArgs?.collateralClaimed ??
       ev.namedArgs?.amt ??
+      ev.namedArgs?.amount ??
       ev.args?.find((a) => typeof a === "bigint" && a >= 1000000000000n);
     if (typeof weiVal === "bigint" && window.ethers?.formatEther) {
       amountEth = window.ethers.formatEther(weiVal);
+    } else if (ev.eventName === "LoanRepaid") {
+      amountEth = loan.totalToRepayEth;
     }
 
     let iconCls = "warn";
