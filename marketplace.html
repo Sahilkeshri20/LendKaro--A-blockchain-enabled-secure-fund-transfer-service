@@ -156,9 +156,14 @@
         <p class="page-subtitle">Compare verified lender offers or list your own on Sepolia</p>
       </div>
 
-      <button type="button" id="createOfferBtn" class="btn btn-primary create-offer-btn">
-        + Create Loan Offer
-      </button>
+      <div class="page-header-actions">
+        <button type="button" id="requestLoanBtn" class="btn btn-secondary request-loan-btn">
+          + Request Loan
+        </button>
+        <button type="button" id="createOfferBtn" class="btn btn-primary create-offer-btn">
+          + Create Loan Offer
+        </button>
+      </div>
     </div>
 
     <!-- -Column Layout: 300px Sticky Filters + Fluid Offers Grid -->
@@ -355,6 +360,59 @@
         <button type="button" class="lk-btn-secondary" id="actionModalCancelBtn">Close</button>
         <button type="button" class="lk-btn-primary" id="actionModalConfirmBtn" hidden>Confirm</button>
       </div>
+    </div>
+  </div>
+  <!-- Direct Borrower Request Loan Modal -->
+  <div class="lk-modal-overlay" id="requestLoanModal" hidden>
+    <div class="lk-modal-card" role="dialog" aria-modal="true" aria-labelledby="requestLoanTitle">
+      <div class="lk-modal-header">
+        <h3 id="requestLoanTitle">Post a Custom Loan Request</h3>
+        <button type="button" class="lk-modal-close" id="closeRequestModalBtn" aria-label="Close">&times;</button>
+      </div>
+
+      <form id="requestLoanForm" novalidate>
+        <div class="lk-form-row">
+          <div class="lk-form-group">
+            <label for="reqAmount">Loan Amount (ETH)</label>
+            <input type="number" id="reqAmount" step="0.001" min="0.001" placeholder="e.g., 0.01" required />
+          </div>
+
+          <div class="lk-form-group">
+            <label for="reqApr">Interest (% Whole Number)</label>
+            <input type="number" id="reqApr" step="1" min="0" max="50" placeholder="e.g., 8" required />
+          </div>
+        </div>
+
+        <div class="lk-form-row">
+          <div class="lk-form-group">
+            <label for="reqDuration">Days to Repay</label>
+            <input type="number" id="reqDuration" step="1" min="1" max="365" value="30" required />
+          </div>
+
+          <div class="lk-form-group">
+            <label for="reqCollateral">ETH Collateral to Lock</label>
+            <input type="number" id="reqCollateral" step="0.001" min="0.001" placeholder="e.g., 0.015" required />
+          </div>
+        </div>
+
+        <div class="lk-calc-strip" id="reqCalcPreview">
+          <span>Total to Repay: <strong id="reqTotalPreview">0.0000 ETH</strong></span>
+          <span>Collateral Ratio: <strong id="reqRatioPreview">—</strong></span>
+        </div>
+
+        <div class="lk-form-group">
+          <label for="reqPurpose">Purpose of the Loan</label>
+          <textarea id="reqPurpose" rows="2" maxlength="200"
+            placeholder="Explain what this loan will be used for (visible to lenders)" required></textarea>
+        </div>
+
+        <p class="lk-form-error" id="requestLoanError"></p>
+
+        <div class="lk-modal-actions">
+          <button type="button" class="lk-btn-secondary" id="cancelRequestModalBtn">Cancel</button>
+          <button type="submit" class="lk-btn-primary" id="submitRequestLoanBtn">Lock Collateral &amp; Post</button>
+        </div>
+      </form>
     </div>
   </div>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0"></script>

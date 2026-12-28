@@ -799,3 +799,160 @@ if (createOfferForm) {
     }
   });
 }
+// Direct Custom Loan Request Modal (Borrower -> On-Chain + Supabase Purpose)
+const requestLoanBtn = document.getElementById('requestLoanBtn');
+const requestLoanModal = document.getElementById('requestLoanModal');
+const closeRequestModalBtn = document.getElementById('closeRequestModalBtn');
+const cancelRequestModalBtn = document.getElementById('cancelRequestModalBtn');
+const requestLoanForm = document.getElementById('requestLoanForm');
+const reqAmountInput = document.getElementById('reqAmount');
+const reqAprInput = document.getElementById('reqApr');
+const reqDurationInput = document.getElementById('reqDuration');
+const reqCollateralInput = document.getElementById('reqCollateral');
+const reqPurposeInput = document.getElementById('reqPurpose');
+const reqTotalPreview = document.getElementById('reqTotalPreview');
+const reqRatioPreview = document.getElementById('reqRatioPreview');
+const requestLoanError = document.getElementById('requestLoanError');
+const submitRequestLoanBtn = document.getElementById('submitRequestLoanBtn');
+
+function updateRequestPreview() {
+  const amt = parseFloat(reqAmountInput?.value);
+  const apr = parseFloat(reqAprInput?.value);
+  const col = parseFloat(reqCollateralInput?.value);
+
+  if (reqTotalPreview) {
+    if (!isNaN(amt) && amt > 0 && !isNaN(apr) && apr >= 0) {
+      const total = amt + (amt * Math.round(apr)) / 100;
+      reqTotalPreview.textContent = `${total.toFixed(4)} ETH`;
+    } else {
+      reqTotalPreview.textContent = '0.0000 ETH';
+    }
+  }
+
+  if (reqRatioPreview) {
+    if (!isNaN(amt) && amt > 0 && !isNaN(col) && col > 0) {
+      reqRatioPreview.textContent = `${Math.round((col / amt) * 100)}%`;
+    } else {
+      reqRatioPreview.textContent = '—';
+    }
+  }
+}
+
+function openRequestModal() {
+  if (!requestLoanModal) return;
+  requestLoanForm?.reset();
+  requestLoanError.textContent = '';
+  if (reqDurationInput) reqDurationInput.value = '30';
+  if (reqPurposeInput && currentUserProfile?.loan_purpose) {
+    reqPurposeInput.value = currentUserProfile.loan_purpose;
+  }
+  updateRequestPreview();
+  requestLoanModal.hidden = false;
+  reqAmountInput?.focus();
+}
+
+function closeRequestModal() {
+  if (!requestLoanModal) return;
+  requestLoanModal.hidden = true;
+  requestLoanError.textContent = '';
+}
+
+requestLoanBtn?.addEventListener('click', openRequestModal);
+closeRequestModalBtn?.addEventListener('click', closeRequestModal);
+cancelRequestModalBtn?.addEventListener('click', closeRequestModal);
+requestLoanModal?.addEventListener('click', (e) => {
+  if (e.target === requestLoanModal) closeRequestModal();
+});
+
+[reqAmountInput, reqAprInput, reqCollateralInput].forEach((el) => {
+  el?.addEventListener('input', updateRequestPreview);
+});
+
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && requestLoanModal && !requestLoanModal.hidden) {
+    closeRequestModal();
+  }
+});
+
+requestLoanForm?.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  requestLoanError.textContent = '';
+
+  const connectedWallet = window.LendKaro?.wallet?.address;
+  if (!connectedWallet) {
+    requestLoanError.textContent = 'Please connect your MetaMask wallet first.';
+    return;
+  }
+
+  const amount = parseFloat(reqAmountInput.value);
+  const apr = parseFloat(reqAprInput.value);
+  const duration = parseInt(reqDurationInput.value, 10);
+  const collateral = parseFloat(reqCollateralInput.value);
+  const purpose = reqPurposeInput.value.trim();
+
+  if (isNaN(amount) || amount <= 0) {
+    requestLoanError.textContent = 'Enter a valid loan amount greater than 0 ETH.';
+    return;
+  }
+  if (isNaN(apr) || apr < 0 || apr > 50 || !Number.isInteger(apr)) {
+    requestLoanError.textContent = 'Interest must be a whole percentage between 0% and 50%.';
+    return;
+  }
+  if (isNaN(duration) || duration < 1 || duration > 365) {
+    requestLoanError.textContent = 'Duration must be between 1 and 365 days.';
+    return;
+  }
+  if (isNaN(collateral) || collateral <= 0) {
+    requestLoanError.textContent = 'Enter ETH collateral greater than 0 to lock in escrow.';
+    return;
+  }
+  if (purpose.length < 5) {
+    requestLoanError.textContent = 'Please enter a brief loan purpose (at least 5 characters).';
+    return;
+  }
+
+  submitRequestLoanBtn.disabled = true;
+  submitRequestLoanBtn.textContent = 'Locking Collateral...';
+
+  try {
+    const { loanId } = await requestLoanOnChain(amount, apr, duration, collateral);
+
+    if (loanId && typeof supabaseClient !== 'undefined') {
+      const { error: metaErr } = await supabaseClient.from('loan_metadata').upsert({
+        loan_id: loanId,
+        borrower_id: currentUserId,
+        borrower_wallet: connectedWallet.toLowerCase(),
+        borrower_name: currentUserProfile?.full_name || null,
+        purpose
+      });
+      if (metaErr) console.warn('Loan metadata save skipped:', metaErr);
+
+      if (currentUserId && currentUserProfile && !currentUserProfile.loan_purpose) {
+        await supabaseClient
+          .from('profiles')
+          .update({ loan_purpose: purpose })
+          .eq('id', currentUserId);
+        currentUserProfile.loan_purpose = purpose;
+        localStorage.setItem('lendkaro_user_cache', JSON.stringify(currentUserProfile));
+      }
+    }
+
+    closeRequestModal();
+    window.LendKaro?.showToast(`Loan #LK-${loanId} requested on Sepolia!`);
+
+    window.LendKaro?.createNotification({
+      category: 'important',
+      source: 'Escrow',
+      icon_type: 'mint',
+      message: `Custom loan request #LK-${loanId} (${fmtEth(amount)} ETH) posted`,
+      sub_text: `${apr}% Interest • ${duration} Days • ${fmtEth(collateral)} ETH collateral`,
+      link_url: 'dashboard.html'
+    });
+  } catch (err) {
+    console.error('Custom requestLoan failed:', err);
+    requestLoanError.textContent = getReadableError(err);
+  } finally {
+    submitRequestLoanBtn.disabled = false;
+    submitRequestLoanBtn.textContent = 'Lock Collateral & Post';
+  }
+});

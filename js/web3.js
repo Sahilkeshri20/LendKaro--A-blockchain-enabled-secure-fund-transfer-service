@@ -190,7 +190,23 @@ export async function requestLoanOnChain(amtEth, interestPercent, durationDays, 
     const tx = await c.requestLoan(amtWei, BigInt(interestPercent), BigInt(durationDays), {
         value: collateralWei,
     });
-    return await tx.wait();
+    const receipt = await tx.wait();
+
+    let loanId = null;
+    for (const log of receipt.logs || []) {
+        try {
+            const parsed = c.interface.parseLog(log);
+            if (parsed?.name === "LoanRequested") {
+                loanId = Number(parsed.args.loanId ?? parsed.args[0]);
+                break;
+            }
+        } catch {}
+    }
+    if (!loanId) {
+        loanId = Number(await c.loanCount());
+    }
+
+    return { receipt, loanId };
 }
 
 export async function fundLoanOnChain(loanId, exactAmtWei) {

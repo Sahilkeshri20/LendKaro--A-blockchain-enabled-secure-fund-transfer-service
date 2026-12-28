@@ -274,6 +274,12 @@
                 <button type="button" class="btn btn-secondary btn-xs" id="switchRoleBtn">Switch to Lender</button>
               </div>
             </div>
+            <div class="detail-field detail-field-full">
+              <span class="detail-label">Loan Purpose</span>
+              <div class="detail-value-row">
+                <span class="detail-value" id="detailLoanPurpose">Not specified</span>
+              </div>
+            </div>
           </div>
         </section>
 
@@ -352,6 +358,12 @@
         <div class="lk-form-group">
           <label for="editDob">Date of Birth</label>
           <input type="date" id="editDob" min="1900-01-01" required />
+        </div>
+
+        <div class="lk-form-group">
+          <label for="editLoanPurpose">Loan Purpose (Shown to Lenders)</label>
+          <textarea id="editLoanPurpose" rows="2" maxlength="200"
+            placeholder="e.g., Semester tuition fees, laptop upgrade, small business inventory"></textarea>
         </div>
 
         <p class="lk-form-error" id="editProfileError"></p>

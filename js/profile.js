@@ -102,6 +102,10 @@ function renderProfile(profile) {
   document.getElementById('detailFullName').textContent = displayName;
   document.getElementById('detailEmail').textContent = profile.email;
   document.getElementById('detailDob').textContent = formatDob(profile.dob);
+  const purposeEl = document.getElementById('detailLoanPurpose');
+  if (purposeEl) {
+    purposeEl.textContent = profile.loan_purpose || 'Not specified — click Edit Profile to add';
+  }
 
   // Navbar Sync (Avatar & Dropdown only )
   const profileBtn = document.getElementById('profileBtn');
@@ -175,7 +179,7 @@ async function loadUserProfile() {
 
   const { data: profile, error } = await supabaseClient
     .from('profiles')
-    .select('id, full_name, email, dob, role, wallet_address, gov_id_path, email_verified')
+    .select('id, full_name, email, dob, role, wallet_address, gov_id_path, email_verified,loan_purpose')
     .eq('id', session.user.id)
     .single();
 
@@ -314,6 +318,7 @@ const cancelEditModalBtn = document.getElementById('cancelEditModalBtn');
 const editProfileForm = document.getElementById('editProfileForm');
 const editFullNameInput = document.getElementById('editFullName');
 const editDobInput = document.getElementById('editDob');
+const editLoanPurposeInput = document.getElementById('editLoanPurpose');
 const editProfileError = document.getElementById('editProfileError');
 const saveProfileBtn = document.getElementById('saveProfileBtn');
 
@@ -363,6 +368,7 @@ function openEditModal() {
   editProfileError.textContent = '';
   editFullNameInput.value = currentProfile.full_name || '';
   editDobInput.value = currentProfile.dob || '';
+  if (editLoanPurposeInput) editLoanPurposeInput.value = currentProfile.loan_purpose || '';
   editProfileModal.hidden = false;
   editFullNameInput.focus();
 }
@@ -389,6 +395,7 @@ if (editProfileForm) {
 
     const updatedName = editFullNameInput.value.trim();
     const updatedDob = editDobInput.value;
+    const updatedPurpose = editLoanPurposeInput ? editLoanPurposeInput.value.trim() : '';
 
     if (!updatedName || updatedName.length < 2) {
       editProfileError.textContent = 'Please enter a valid full name (at least 2 characters).';
@@ -405,7 +412,11 @@ if (editProfileForm) {
       return;
     }
 
-    if (updatedName === currentProfile.full_name && updatedDob === (currentProfile.dob || '')) {
+    if (
+      updatedName === currentProfile.full_name &&
+      updatedDob === (currentProfile.dob || '') &&
+      updatedPurpose === (currentProfile.loan_purpose || '')
+    ) {
       closeEditModal();
       return;
     }
@@ -419,7 +430,8 @@ if (editProfileForm) {
         .from('profiles')
         .update({
           full_name: updatedName,
-          dob: updatedDob
+          dob: updatedDob,
+          loan_purpose: updatedPurpose || null // <-- Yeh DB mein save karega
         })
         .eq('id', currentProfile.id);
 
@@ -427,6 +439,7 @@ if (editProfileForm) {
 
       currentProfile.full_name = updatedName;
       currentProfile.dob = updatedDob;
+      currentProfile.loan_purpose = updatedPurpose || null; // <-- Yeh local cache update karega
       localStorage.setItem(CACHE_KEY, JSON.stringify(currentProfile));
 
       renderProfile(currentProfile);

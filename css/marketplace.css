@@ -620,6 +620,46 @@
   color: #007a5c;
 }
 
+.page-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.request-loan-btn {
+  height: 44px;
+  padding: 0 20px;
+  white-space: nowrap;
+  border: 1.5px solid #007a5c;
+  color: #007a5c;
+  background: #ECFDF5;
+  font-weight: 600;
+}
+
+.request-loan-btn:hover {
+  background: #007a5c;
+  color: #ffffff;
+}
+
+.lk-calc-strip {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  margin-bottom: 14px;
+  background: #F8FAFC;
+  border: 1px solid #E2E8F0;
+  border-radius: 8px;
+  font-size: 12.5px;
+  color: #475569;
+}
+
+.lk-calc-strip strong {
+  color: #0F172A;
+}
+
 /*  RESPONSIVE  */
 @media (max-width: 520px) {
   .lk-form-row {
