@@ -659,6 +659,7 @@
 .lk-calc-strip strong {
   color: #0F172A;
 }
+
 /* Phase 2: View Tabs, On-Chain Loans Explorer & Borrower Leaderboard */
 .hidden {
   display: none !important;
@@ -855,11 +856,30 @@
   border-radius: 999px;
 }
 
-.status-open { background: #fef3c7; color: #b45309; }
-.status-funded { background: #e0f2fe; color: #0369a1; }
-.status-repaid { background: #ecfdf5; color: #047857; }
-.status-defaulted { background: #fee2e2; color: #b91c1c; }
-.status-cancelled { background: #f1f5f9; color: #64748b; }
+.status-open {
+  background: #fef3c7;
+  color: #b45309;
+}
+
+.status-funded {
+  background: #e0f2fe;
+  color: #0369a1;
+}
+
+.status-repaid {
+  background: #ecfdf5;
+  color: #047857;
+}
+
+.status-defaulted {
+  background: #fee2e2;
+  color: #b91c1c;
+}
+
+.status-cancelled {
+  background: #f1f5f9;
+  color: #64748b;
+}
 
 .loan-borrower-line {
   display: flex;
@@ -951,9 +971,17 @@
   color: #334155;
 }
 
-.time-left-pill.urgent { color: #b45309; }
-.time-left-pill.overdue { color: #dc2626; }
-.time-left-pill.done { color: #047857; }
+.time-left-pill.urgent {
+  color: #b45309;
+}
+
+.time-left-pill.overdue {
+  color: #dc2626;
+}
+
+.time-left-pill.done {
+  color: #047857;
+}
 
 /* Borrower Leaderboard */
 .lb-card {
@@ -1023,9 +1051,20 @@
   color: #334155;
 }
 
-.lb-rank.rank-1 { background: #fef3c7; color: #b45309; }
-.lb-rank.rank-2 { background: #e2e8f0; color: #334155; }
-.lb-rank.rank-3 { background: #ffedd5; color: #c2410c; }
+.lb-rank.rank-1 {
+  background: #fef3c7;
+  color: #b45309;
+}
+
+.lb-rank.rank-2 {
+  background: #e2e8f0;
+  color: #334155;
+}
+
+.lb-rank.rank-3 {
+  background: #ffedd5;
+  color: #c2410c;
+}
 
 .lb-user-cell {
   display: flex;
@@ -1055,6 +1094,7 @@
     grid-template-columns: 1fr;
   }
 }
+
 @media (max-width: 520px) {
   .lk-form-row {
     grid-template-columns: 1fr;

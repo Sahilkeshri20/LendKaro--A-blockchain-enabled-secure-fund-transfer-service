@@ -961,15 +961,18 @@
   color: #ffffff;
   cursor: pointer;
 }
+
 #repayAmountInput::-webkit-outer-spin-button,
 #repayAmountInput::-webkit-inner-spin-button {
   -webkit-appearance: none;
   margin: 0;
 }
+
 #repayAmountInput {
   -moz-appearance: textfield;
   appearance: textfield;
 }
+
 /* Responsive Breakpoints */
 
 @media (max-width: 1080px) {

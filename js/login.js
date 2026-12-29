@@ -69,29 +69,29 @@ if (metamaskBtn) {
     metamaskBtn.textContent = 'Connecting...';
 
     try {
-    //  Force MetaMask account-selection popup
-    await window.ethereum.request({
-      method: 'wallet_requestPermissions',
-      params: [{ eth_accounts: {} }]
-    });
+      //  Force MetaMask account-selection popup
+      await window.ethereum.request({
+        method: 'wallet_requestPermissions',
+        params: [{ eth_accounts: {} }]
+      });
 
-    const accounts = await window.ethereum.request({ method: 'eth_accounts' });
-    if (!accounts || !accounts.length) {
-      throw new Error('No account selected');
-    }
+      const accounts = await window.ethereum.request({ method: 'eth_accounts' });
+      if (!accounts || !accounts.length) {
+        throw new Error('No account selected');
+      }
 
-    preConnectedWallet = accounts[0];
+      preConnectedWallet = accounts[0];
 
-    // 2. Cryptographic signature consent
-    const consentMsg = `LendKaro Wallet Consent\n\nI confirm linking this wallet (${preConnectedWallet}) to my LendKaro account.\nTimestamp: ${new Date().toISOString()}`;
-    await window.ethereum.request({
-      method: 'personal_sign',
-      params: [consentMsg, preConnectedWallet]
-    });
+      // 2. Cryptographic signature consent
+      const consentMsg = `LendKaro Wallet Consent\n\nI confirm linking this wallet (${preConnectedWallet}) to my LendKaro account.\nTimestamp: ${new Date().toISOString()}`;
+      await window.ethereum.request({
+        method: 'personal_sign',
+        params: [consentMsg, preConnectedWallet]
+      });
 
-    const shortAddr = `${preConnectedWallet.slice(0, 6)}...${preConnectedWallet.slice(-4)}`;
-    metamaskBtnText.textContent = `Wallet Connected: ${shortAddr} ✓`;
-    metamaskBtn.classList.add('connected');
+      const shortAddr = `${preConnectedWallet.slice(0, 6)}...${preConnectedWallet.slice(-4)}`;
+      metamaskBtnText.textContent = `Wallet Connected: ${shortAddr} ✓`;
+      metamaskBtn.classList.add('connected');
 
       // Show clear guidance to complete email/password sign-in
       if (loginError) {

@@ -200,7 +200,7 @@ export async function requestLoanOnChain(amtEth, interestPercent, durationDays, 
                 loanId = Number(parsed.args.loanId ?? parsed.args[0]);
                 break;
             }
-        } catch {}
+        } catch { }
     }
     if (!loanId) {
         loanId = Number(await c.loanCount());

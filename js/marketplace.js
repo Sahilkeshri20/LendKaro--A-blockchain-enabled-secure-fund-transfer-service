@@ -1266,11 +1266,11 @@ function renderBorrowerLeaderboard() {
       </thead>
       <tbody>
         ${ranked.map((row, idx) => {
-          const rank = idx + 1;
-          const rankCls = rank <= 3 ? `rank-${rank}` : '';
-          const trust = Math.min(100, Math.max(0, 80 + row.repaid * 5 - row.defaulted * 15));
-          const isMe = sameWallet(row.wallet, myAddr);
-          return `
+    const rank = idx + 1;
+    const rankCls = rank <= 3 ? `rank-${rank}` : '';
+    const trust = Math.min(100, Math.max(0, 80 + row.repaid * 5 - row.defaulted * 15));
+    const isMe = sameWallet(row.wallet, myAddr);
+    return `
             <tr>
               <td><span class="lb-rank ${rankCls}">#${rank}</span></td>
               <td>
@@ -1288,7 +1288,7 @@ function renderBorrowerLeaderboard() {
               <td><strong>${trust}/100</strong></td>
             </tr>
           `;
-        }).join('')}
+  }).join('')}
       </tbody>
     </table>
   `;
