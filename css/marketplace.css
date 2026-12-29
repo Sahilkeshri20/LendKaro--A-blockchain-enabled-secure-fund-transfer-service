@@ -603,9 +603,16 @@
   font-weight: 600;
 }
 
-.offer-actions .apply-btn:hover:not(:disabled) {
+.offer-actions .apply-btn:hover:not(:disabled):not(.is-ineligible) {
   background-color: #007a5c;
   color: #ffffff;
+}
+
+.offer-actions .apply-btn.is-ineligible {
+  background-color: #f1f5f9;
+  color: #94a3b8;
+  border-color: #cbd5e1;
+  cursor: not-allowed;
 }
 
 /* Modal primary button & accent contrast */

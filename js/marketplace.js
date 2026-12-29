@@ -172,8 +172,7 @@ function renderOffers() {
       ? `<button type="button" class="btn btn-secondary edit-offer-btn" data-action="edit" data-id="${offer.id}">Edit Offer</button>
          <button type="button" class="btn btn-danger-outline delete-offer-btn" data-action="delete" data-id="${offer.id}">Remove Offer</button>`
       : `<button type="button" class="btn btn-secondary terms-btn" data-action="terms" data-id="${offer.id}">View Terms</button>
-         <button type="button" class="btn btn-primary apply-btn" data-action="apply" data-id="${offer.id}" ${isEligible ? '' : 'disabled'}>Borrow</button>`;
-
+         <button type="button" class="btn btn-primary apply-btn${isEligible ? '' : ' is-ineligible'}" data-action="apply" data-id="${offer.id}" ${isEligible ? '' : 'aria-disabled="true"'}>Borrow</button>`;
     return `
       <article class="card offer-card" data-offer-id="${offer.id}">
         <div class="offer-top">
@@ -483,6 +482,15 @@ function initMarketplaceControls() {
 
       if (offer.lender_wallet && offer.lender_wallet.toLowerCase() === connectedWallet.toLowerCase()) {
         window.LendKaro?.showToast('You cannot borrow from your own wallet', 'warn');
+        return;
+      }
+
+      const minScore = Number(offer.min_trust_score || 0);
+      if (USER_TRUST_SCORE < minScore) {
+        window.LendKaro?.showToast(
+          `Low Trust Score: Requires ${minScore}/100, yours is ${USER_TRUST_SCORE}/100. Repay loans on time to boost it.`,
+          'warn'
+        );
         return;
       }
 
