@@ -384,25 +384,27 @@
 
         <div class="lk-form-row">
           <div class="lk-form-group">
-            <label for="offerDuration">Duration</label>
-            <select id="offerDuration">
-              <option value="15">15 Days</option>
-              <option value="30" selected>30 Days</option>
-              <option value="60">60 Days</option>
-              <option value="90">90 Days</option>
-            </select>
+            <label for="offerDuration">Duration (Days)</label>
+            <input type="number" id="offerDuration" step="1" min="1" max="365" value="30" placeholder="e.g., 30" required />
+            <div class="lk-preset-row" data-preset-target="offerDuration">
+              <button type="button" class="lk-preset-chip" data-value="15">15d</button>
+              <button type="button" class="lk-preset-chip" data-value="30">30d</button>
+              <button type="button" class="lk-preset-chip" data-value="60">60d</button>
+              <button type="button" class="lk-preset-chip" data-value="90">90d</button>
+            </div>
           </div>
 
           <div class="lk-form-group">
-            <label for="offerCollateral">Collateral Required</label>
-            <select id="offerCollateral">
-              <option value="125">125% ETH</option>
-              <option value="150" selected>150% ETH</option>
-              <option value="175">175% ETH</option>
-            </select>
+            <label for="offerCollateral">Collateral Required (%)</label>
+            <input type="number" id="offerCollateral" step="1" min="100" max="300" value="150" placeholder="e.g., 150" required />
+            <div class="lk-preset-row" data-preset-target="offerCollateral">
+              <button type="button" class="lk-preset-chip" data-value="100">100%</button>
+              <button type="button" class="lk-preset-chip" data-value="125">125%</button>
+              <button type="button" class="lk-preset-chip" data-value="150">150%</button>
+              <button type="button" class="lk-preset-chip" data-value="175">175%</button>
+            </div>
           </div>
         </div>
-
         <div class="lk-form-group">
           <label for="offerMinScore">Minimum Trust Score (0–100)</label>
           <input type="number" id="offerMinScore" min="0" max="100" value="70" required />

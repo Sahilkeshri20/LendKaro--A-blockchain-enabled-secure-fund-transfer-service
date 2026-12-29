@@ -82,8 +82,8 @@ function getFilteredOffers() {
 
     // Chip: Duration
     if (filters.duration === '15' && days > 15) return false;
-    if (filters.duration === '30' && days !== 30) return false;
-    if (filters.duration === '60' && days !== 60) return false;
+    if (filters.duration === '30' && !(days > 15 && days <= 30)) return false;
+    if (filters.duration === '60' && !(days > 30 && days <= 60)) return false;
     if (filters.duration === '90' && days < 90) return false;
 
     // Chip: Collateral Required
@@ -632,6 +632,27 @@ const publishOfferBtn = document.getElementById('publishOfferBtn');
 
 let editingOfferId = null;
 
+function syncOfferPresetChips() {
+  document.querySelectorAll('#createOfferForm .lk-preset-row').forEach((row) => {
+    const input = document.getElementById(row.dataset.presetTarget);
+    const val = input ? String(input.value).trim() : '';
+    row.querySelectorAll('.lk-preset-chip').forEach((chip) => {
+      chip.classList.toggle('active', chip.dataset.value === val);
+    });
+  });
+}
+
+document.querySelectorAll('#createOfferForm .lk-preset-row').forEach((row) => {
+  const input = document.getElementById(row.dataset.presetTarget);
+  row.addEventListener('click', (e) => {
+    const chip = e.target.closest('.lk-preset-chip');
+    if (!chip || !input) return;
+    input.value = chip.dataset.value;
+    syncOfferPresetChips();
+  });
+  input?.addEventListener('input', syncOfferPresetChips);
+});
+
 function openOfferModal(existingOffer = null) {
   createOfferForm.reset();
   createOfferError.textContent = '';
@@ -653,9 +674,12 @@ function openOfferModal(existingOffer = null) {
     editingOfferId = null;
     if (createOfferTitle) createOfferTitle.textContent = 'Create Loan Offer';
     publishOfferBtn.textContent = 'Publish Offer';
+    offerDurationInput.value = '30';
+    offerCollateralInput.value = '150';
     offerMinScoreInput.value = '70';
   }
 
+  syncOfferPresetChips();
   createOfferModal.hidden = false;
   offerAmountInput.focus();
 }
@@ -688,10 +712,10 @@ if (createOfferForm) {
   createOfferForm.addEventListener('submit', async (e) => {
     e.preventDefault();
 
-    const amount = parseFloat(offerAmountInput.value);
+   const amount = parseFloat(offerAmountInput.value);
     const apr = parseFloat(offerAprInput.value);
-    const duration = parseInt(offerDurationInput.value, 10);
-    const collateral = parseInt(offerCollateralInput.value, 10);
+    const duration = Number(offerDurationInput.value);
+    const collateral = Number(offerCollateralInput.value);
     const minScore = parseInt(offerMinScoreInput.value, 10);
     const notes = offerNotesInput.value.trim();
 
@@ -701,6 +725,14 @@ if (createOfferForm) {
     }
     if (isNaN(apr) || apr < 0 || apr > 50 || !Number.isInteger(apr)) {
       createOfferError.textContent = 'Enter a whole number APR between 0% and 50%.';
+      return;
+    }
+    if (!Number.isInteger(duration) || duration < 1 || duration > 365) {
+      createOfferError.textContent = 'Duration must be a whole number between 1 and 365 days.';
+      return;
+    }
+    if (!Number.isInteger(collateral) || collateral < 100 || collateral > 300) {
+      createOfferError.textContent = 'Collateral required must be a whole number between 100% and 300%.';
       return;
     }
     if (isNaN(minScore) || minScore < 0 || minScore > 100) {
