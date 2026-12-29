@@ -493,30 +493,38 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
-  //  0ms Instant Paint (localStorage cache se)
+  let currentUserProfile = null;
+
+  // 0ms Instant Paint (localStorage cache se — wallet sirf tab jab profile se match kare)
   try {
     const cached = JSON.parse(localStorage.getItem(CACHE_KEY));
-    if (cached) paintNavbar(cached);
+    if (cached) {
+      currentUserProfile = cached;
+      paintNavbar(cached);
+    }
+    const cachedWallet = JSON.parse(localStorage.getItem(WALLET_CACHE_KEY));
+    const matchesProfile =
+      cached?.wallet_address &&
+      cachedWallet?.address &&
+      cached.wallet_address.toLowerCase() === cachedWallet.address.toLowerCase();
+    paintWalletPillUI(matchesProfile ? cachedWallet : null);
   } catch (e) {
     localStorage.removeItem(CACHE_KEY);
-  }
-  try {
-    const cachedWallet = JSON.parse(localStorage.getItem(WALLET_CACHE_KEY));
-    paintWalletPillUI(cachedWallet?.address ? cachedWallet : null);
-  } catch (e) {
     localStorage.removeItem(WALLET_CACHE_KEY);
     paintWalletPillUI(null);
   }
-  //  Background mein Supabase se session + fresh data verify karo
+
+  // Background mein Supabase se session + fresh data verify karo
   async function verifyAndRefreshUser() {
-    if (typeof supabaseClient === 'undefined') return;
+    if (typeof supabaseClient === 'undefined') return null;
 
     const { data: { session } } = await supabaseClient.auth.getSession();
 
     if (!session || !session.user) {
       localStorage.removeItem(CACHE_KEY);
+      localStorage.removeItem(WALLET_CACHE_KEY);
       window.location.href = 'login.html';
-      return;
+      return null;
     }
 
     const { data: profile, error } = await supabaseClient
@@ -527,41 +535,90 @@ document.addEventListener('DOMContentLoaded', () => {
 
     if (error || !profile) {
       console.error('Global profile sync failed:', error);
-      return;
+      return null;
     }
 
+    currentUserProfile = profile;
     localStorage.setItem(CACHE_KEY, JSON.stringify(profile));
     paintNavbar(profile);
+    return profile;
   }
 
-  async function initWallet() {
+  async function linkAndPaintWallet(walletData) {
+    if (!walletData?.address) {
+      paintWalletPill(null);
+      return false;
+    }
+
+    if (typeof supabaseClient !== 'undefined') {
+      const { error } = await supabaseClient.rpc('link_my_wallet', {
+        p_wallet: walletData.address
+      });
+
+      if (error) {
+        const msg = String(error.message || '').toLowerCase();
+        if (msg.includes('already linked') || error.code === '23505') {
+          window.LendKaro?.showToast(
+            'This wallet is linked to another account. Switch MetaMask account.',
+            'error'
+          );
+        } else {
+          window.LendKaro?.showToast('Could not link wallet. Please try again.', 'error');
+        }
+        paintWalletPill(null);
+        return false;
+      }
+
+      if (currentUserProfile) {
+        currentUserProfile.wallet_address = walletData.address.toLowerCase();
+        localStorage.setItem(CACHE_KEY, JSON.stringify(currentUserProfile));
+      }
+    }
+
+    paintWalletPill(walletData);
+    return true;
+  }
+
+  async function initWallet(profile) {
     const navPill = document.getElementById('navWalletPill');
-
-
 
     navPill?.addEventListener('click', async () => {
       if (window.LendKaro.wallet) return;
       const data = await connectWallet();
-      if (data) paintWalletPill(data);
+      if (data) await linkAndPaintWallet(data);
     });
 
+    // Auto-connect SIRF tab jab MetaMask address is user ke saved wallet se match kare
     const existingWallet = await checkWalletConnection();
-    paintWalletPill(existingWallet);
+    const savedAddr = profile?.wallet_address?.toLowerCase();
+    if (existingWallet?.address && savedAddr && existingWallet.address.toLowerCase() === savedAddr) {
+      paintWalletPill(existingWallet);
+    } else {
+      paintWalletPill(null);
+    }
 
+    // MetaMask mein account switch karne par mismatch handle karo
     listenWalletEvents((updatedWallet) => {
-      paintWalletPill(updatedWallet);
+      const activeSaved = currentUserProfile?.wallet_address?.toLowerCase();
+      if (updatedWallet?.address && activeSaved && updatedWallet.address.toLowerCase() === activeSaved) {
+        paintWalletPill(updatedWallet);
+      } else {
+        paintWalletPill(null);
+        if (updatedWallet?.address) {
+          window.LendKaro?.showToast('MetaMask account changed. Click Connect Wallet to link.', 'warn');
+        }
+      }
     });
   }
+
   function initSessionTimeout() {
     let lastWrite = 0;
-
 
     if (!localStorage.getItem(LAST_ACTIVE_KEY)) {
       localStorage.setItem(LAST_ACTIVE_KEY, String(Date.now()));
     }
 
     const recordActivity = () => {
-
       if (isSessionExpired()) {
         forceSessionTimeout();
         return;
@@ -577,13 +634,11 @@ document.addEventListener('DOMContentLoaded', () => {
       window.addEventListener(evt, recordActivity, { passive: true });
     });
 
-
     document.addEventListener('visibilitychange', () => {
       if (!document.hidden && isSessionExpired()) {
         forceSessionTimeout();
       }
     });
-
 
     setInterval(() => {
       if (isSessionExpired()) {
@@ -592,9 +647,11 @@ document.addEventListener('DOMContentLoaded', () => {
     }, 30000);
   }
 
-  document.addEventListener('DOMContentLoaded', () => {
-    verifyAndRefreshUser();
-    initWallet();
-    initSessionTimeout(); // 
+  document.addEventListener('DOMContentLoaded', async () => {
+    initSessionTimeout();
+    const profile = await verifyAndRefreshUser();
+    if (profile) {
+      await initWallet(profile);
+    }
   });
 })();
