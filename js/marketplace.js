@@ -1,5 +1,9 @@
 import {
+  fetchAllLoans,
   requestLoanOnChain,
+  fundLoanOnChain,
+  cancelLoanOnChain,
+  claimCollateralOnChain,
   getUserReputation,
   getReadableError
 } from './web3.js';
@@ -956,3 +960,560 @@ requestLoanForm?.addEventListener('submit', async (e) => {
     submitRequestLoanBtn.textContent = 'Lock Collateral & Post';
   }
 });
+
+//  Marketplace Tabs, All On-Chain Loans & Leaderboard
+let allOnChainLoans = [];
+let loanMetaMap = new Map();
+let borrowerRepMap = new Map();
+let borrowerNameMap = new Map();
+let onChainLoading = false;
+
+const loanFilters = {
+  search: '',
+  status: 'All',
+  minAmt: null,
+  maxAmt: null,
+  maxApr: null,
+  sortBy: 'newest'
+};
+
+const mpViewTabs = document.getElementById('mpViewTabs');
+const offersViewSection = document.getElementById('offersViewSection');
+const onchainLoansSection = document.getElementById('onchainLoansSection');
+const leaderboardSection = document.getElementById('leaderboardSection');
+const onChainLoansCount = document.getElementById('onChainLoansCount');
+const leaderboardCount = document.getElementById('leaderboardCount');
+const onChainLoansGrid = document.getElementById('onChainLoansGrid');
+const onChainLoansStats = document.getElementById('onChainLoansStats');
+const leaderboardBody = document.getElementById('leaderboardBody');
+
+function sameWallet(a, b) {
+  return Boolean(a && b && a.toLowerCase() === b.toLowerCase());
+}
+
+function getTimeLeftInfo(loan) {
+  if (loan.status === 'Open') {
+    return { text: `${loan.durationDays}d term • Open`, cls: '' };
+  }
+  if (loan.status === 'Repaid') {
+    return { text: 'Repaid in full', cls: 'done' };
+  }
+  if (loan.status === 'Defaulted') {
+    return { text: 'Defaulted', cls: 'overdue' };
+  }
+  if (loan.status === 'Cancelled') {
+    return { text: 'Cancelled', cls: '' };
+  }
+  if (loan.isDefaultable) {
+    return { text: 'Overdue • Collateral Claimable', cls: 'overdue' };
+  }
+  const diffMs = loan.dueDate * 1000 - Date.now();
+  if (diffMs <= 0) {
+    return { text: 'Due passed • Grace period', cls: 'urgent' };
+  }
+  const totalHours = Math.ceil(diffMs / 3600000);
+  if (totalHours < 24) {
+    return { text: `${totalHours}h left`, cls: 'urgent' };
+  }
+  const days = Math.floor(diffMs / 86400000);
+  const hours = Math.floor((diffMs % 86400000) / 3600000);
+  return {
+    text: `${days}d ${hours}h left`,
+    cls: days <= 2 ? 'urgent' : 'done'
+  };
+}
+
+function switchMarketplaceView(view) {
+  if (!mpViewTabs) return;
+  mpViewTabs.querySelectorAll('.mp-view-tab').forEach((btn) => {
+    const active = btn.dataset.view === view;
+    btn.classList.toggle('active', active);
+    btn.setAttribute('aria-selected', String(active));
+  });
+
+  offersViewSection?.classList.toggle('hidden', view !== 'offers');
+  onchainLoansSection?.classList.toggle('hidden', view !== 'loans');
+  leaderboardSection?.classList.toggle('hidden', view !== 'leaderboard');
+}
+
+mpViewTabs?.addEventListener('click', (e) => {
+  const tab = e.target.closest('.mp-view-tab');
+  if (!tab) return;
+  switchMarketplaceView(tab.dataset.view);
+});
+
+function getFilteredOnChainLoans() {
+  const q = loanFilters.search.trim().toLowerCase();
+
+  const list = allOnChainLoans.filter((loan) => {
+    const amt = Number(loan.amtEth);
+    const apr = Number(loan.interestPercent);
+    const meta = loanMetaMap.get(loan.id);
+    const borrowerName =
+      meta?.borrower_name || borrowerNameMap.get(loan.borrower.toLowerCase()) || '';
+    const purpose = meta?.purpose || '';
+
+    if (loanFilters.status !== 'All' && loan.status !== loanFilters.status) return false;
+    if (loanFilters.minAmt !== null && amt < loanFilters.minAmt) return false;
+    if (loanFilters.maxAmt !== null && amt > loanFilters.maxAmt) return false;
+    if (loanFilters.maxApr !== null && apr > loanFilters.maxApr) return false;
+
+    if (q) {
+      const hay = `#lk-${loan.id} ${loan.id} ${loan.borrower} ${loan.lender} ${borrowerName} ${purpose}`.toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+
+  list.sort((a, b) => {
+    if (loanFilters.sortBy === 'amount-desc') return Number(b.amtEth) - Number(a.amtEth);
+    if (loanFilters.sortBy === 'amount-asc') return Number(a.amtEth) - Number(b.amtEth);
+    if (loanFilters.sortBy === 'apr-asc') return a.interestPercent - b.interestPercent;
+    if (loanFilters.sortBy === 'apr-desc') return b.interestPercent - a.interestPercent;
+    return b.id - a.id; // newest first
+  });
+
+  return list;
+}
+
+function renderOnChainLoans() {
+  if (!onChainLoansGrid) return;
+  const myAddr = window.LendKaro?.wallet?.address;
+
+  if (!myAddr) {
+    if (onChainLoansStats) onChainLoansStats.textContent = 'Wallet disconnected';
+    onChainLoansGrid.innerHTML = `
+      <div class="card mp-empty-state">
+        <h3>Connect Wallet to Browse On-Chain Loans</h3>
+        <p style="margin-bottom:14px;">Connect MetaMask on Sepolia to view all Open, Funded, Repaid, and Defaulted loans.</p>
+        <button type="button" class="btn btn-primary btn-xs" data-onchain-action="connect">Connect Wallet</button>
+      </div>`;
+    return;
+  }
+
+  const list = getFilteredOnChainLoans();
+  const openCnt = allOnChainLoans.filter((l) => l.status === 'Open').length;
+  const fundedCnt = allOnChainLoans.filter((l) => l.status === 'Funded').length;
+  const repaidCnt = allOnChainLoans.filter((l) => l.status === 'Repaid').length;
+
+  if (onChainLoansCount) onChainLoansCount.textContent = String(allOnChainLoans.length);
+  if (onChainLoansStats) {
+    onChainLoansStats.innerHTML = `
+      <strong>${list.length} of ${allOnChainLoans.length} Loans</strong>
+      <span class="stats-dot">•</span> Open: ${openCnt}
+      <span class="stats-dot">•</span> Funded: ${fundedCnt}
+      <span class="stats-dot">•</span> Repaid: ${repaidCnt}
+    `;
+  }
+
+  if (list.length === 0) {
+    onChainLoansGrid.innerHTML = `
+      <div class="card mp-empty-state">
+        <h3>No matching on-chain loans</h3>
+        <p>${allOnChainLoans.length === 0
+        ? 'No loans have been posted on Sepolia yet. Click "+ Request Loan" to post the first one!'
+        : 'Try clearing or widening your search, amount, interest, or status filters.'}</p>
+      </div>`;
+    return;
+  }
+
+  onChainLoansGrid.innerHTML = list.map((loan) => {
+    const meta = loanMetaMap.get(loan.id);
+    const addrLower = loan.borrower.toLowerCase();
+    const borrowerName = meta?.borrower_name || borrowerNameMap.get(addrLower) || 'Borrower';
+    const purposeText = meta?.purpose || 'General peer-to-peer micro-loan';
+    const rep = borrowerRepMap.get(addrLower) || { repaid: 0, defaulted: 0 };
+
+    const totalPayable = Number(loan.totalToRepayEth) || 0;
+    const repaidEth = Number(loan.amtRepaidEth) || 0;
+    const pct = totalPayable > 0 ? Math.min(100, Math.round((repaidEth / totalPayable) * 100)) : 0;
+    const timeInfo = getTimeLeftInfo(loan);
+    const statusCls = `status-${loan.status.toLowerCase()}`;
+
+    const isBorrower = sameWallet(loan.borrower, myAddr);
+    const isLender = sameWallet(loan.lender, myAddr);
+
+    let actionBtnHtml = '';
+    if (loan.status === 'Open' && !isBorrower) {
+      actionBtnHtml = `<button type="button" class="btn btn-primary btn-xs" data-onchain-action="fund" data-loan-id="${loan.id}">Fund ${fmtEth(loan.amtEth)} ETH</button>`;
+    } else if (loan.status === 'Open' && isBorrower) {
+      actionBtnHtml = `<button type="button" class="btn btn-danger-outline btn-xs" data-onchain-action="cancel" data-loan-id="${loan.id}">Cancel Request</button>`;
+    } else if (loan.status === 'Funded' && loan.isDefaultable && isLender) {
+      actionBtnHtml = `<button type="button" class="btn btn-danger-outline btn-xs" data-onchain-action="claim" data-loan-id="${loan.id}">Claim Collateral</button>`;
+    } else if (loan.status === 'Funded' && isBorrower) {
+      actionBtnHtml = `<a href="dashboard.html" class="btn btn-secondary btn-xs">Repay on Dashboard</a>`;
+    }
+
+    return `
+      <article class="card loan-card">
+        <div class="loan-card-top">
+          <div style="display:flex;align-items:center;gap:8px;">
+            <span class="loan-id-badge">#LK-${loan.id}</span>
+            <strong style="font-size:18px;color:#0F172A;">${fmtEth(loan.amtEth)} ETH</strong>
+          </div>
+          <span class="loan-status-badge ${statusCls}">${escapeMpHtml(loan.status)}</span>
+        </div>
+
+        <div class="loan-borrower-line">
+          <span>
+            <span class="loan-borrower-name">${escapeMpHtml(borrowerName)}</span>
+            • ${escapeMpHtml(shortWallet(loan.borrower))}
+            ${isBorrower ? '<span class="lb-you-tag">You</span>' : ''}
+          </span>
+          <span class="loan-rep-pill">${rep.repaid} Repaid • ${rep.defaulted} Default</span>
+        </div>
+
+        <div class="loan-purpose-box">
+          <span class="loan-purpose-label">Loan Purpose</span>
+          ${escapeMpHtml(purposeText)}
+        </div>
+
+        <div class="offer-metrics">
+          <div class="metric-item">
+            <span class="metric-label">INTEREST</span>
+            <span class="metric-val">${loan.interestPercent}%</span>
+          </div>
+          <div class="metric-item">
+            <span class="metric-label">COLLATERAL</span>
+            <span class="metric-val">${fmtEth(loan.collateralEth)} ETH</span>
+          </div>
+          <div class="metric-item">
+            <span class="metric-label">TOTAL DUE</span>
+            <span class="metric-val">${fmtEth(loan.totalToRepayEth)} ETH</span>
+          </div>
+        </div>
+
+        <div class="loan-progress-block">
+          <div class="loan-progress-meta">
+            <span>Amount Repaid: <strong>${fmtEth(repaidEth)} / ${fmtEth(totalPayable)} ETH</strong></span>
+            <strong>${pct}%</strong>
+          </div>
+          <div class="loan-progress-track">
+            <div class="loan-progress-fill" style="width:${pct}%;"></div>
+          </div>
+        </div>
+
+        <div class="loan-card-foot">
+          <span class="time-left-pill ${timeInfo.cls}">${escapeMpHtml(timeInfo.text)}</span>
+          <div>${actionBtnHtml}</div>
+        </div>
+      </article>
+    `;
+  }).join('');
+}
+
+function renderBorrowerLeaderboard() {
+  if (!leaderboardBody) return;
+  const myAddr = window.LendKaro?.wallet?.address;
+
+  if (!myAddr) {
+    leaderboardBody.innerHTML = `
+      <div class="mp-empty-state">
+        <h3>Connect Wallet to View Leaderboard</h3>
+        <p style="margin-bottom:14px;">Connect MetaMask on Sepolia to rank borrowers by verified on-chain repayments.</p>
+        <button type="button" class="btn btn-primary btn-xs" data-onchain-action="connect">Connect Wallet</button>
+      </div>`;
+    return;
+  }
+
+  const borrowerStats = new Map();
+  for (const loan of allOnChainLoans) {
+    const key = loan.borrower.toLowerCase();
+    if (!borrowerStats.has(key)) {
+      const rep = borrowerRepMap.get(key) || { repaid: 0, defaulted: 0 };
+      borrowerStats.set(key, {
+        wallet: loan.borrower,
+        name: borrowerNameMap.get(key) || 'Verified Borrower',
+        repaid: rep.repaid,
+        defaulted: rep.defaulted,
+        totalLoans: 0,
+        totalRepaidEth: 0
+      });
+    }
+    const entry = borrowerStats.get(key);
+    entry.totalLoans += 1;
+    entry.totalRepaidEth += Number(loan.amtRepaidEth || 0);
+  }
+
+  const ranked = Array.from(borrowerStats.values()).sort((a, b) => {
+    if (b.repaid !== a.repaid) return b.repaid - a.repaid;
+    if (a.defaulted !== b.defaulted) return a.defaulted - b.defaulted;
+    return b.totalRepaidEth - a.totalRepaidEth;
+  });
+
+  if (leaderboardCount) leaderboardCount.textContent = String(ranked.length);
+
+  if (ranked.length === 0) {
+    leaderboardBody.innerHTML = `
+      <div class="mp-empty-state">
+        <h3>No borrowers ranked yet</h3>
+        <p>Borrowers will appear here automatically once loans are requested and repaid on Sepolia.</p>
+      </div>`;
+    return;
+  }
+
+  leaderboardBody.innerHTML = `
+    <table class="lb-table">
+      <thead>
+        <tr>
+          <th>Rank</th>
+          <th>Borrower</th>
+          <th>Loans Repaid</th>
+          <th>Defaults</th>
+          <th>Total Repaid</th>
+          <th>Trust Score</th>
+        </tr>
+      </thead>
+      <tbody>
+        ${ranked.map((row, idx) => {
+          const rank = idx + 1;
+          const rankCls = rank <= 3 ? `rank-${rank}` : '';
+          const trust = Math.min(100, Math.max(0, 80 + row.repaid * 5 - row.defaulted * 15));
+          const isMe = sameWallet(row.wallet, myAddr);
+          return `
+            <tr>
+              <td><span class="lb-rank ${rankCls}">#${rank}</span></td>
+              <td>
+                <div class="lb-user-cell">
+                  <strong>
+                    ${escapeMpHtml(row.name)}
+                    ${isMe ? '<span class="lb-you-tag">You</span>' : ''}
+                  </strong>
+                  <span class="lb-wallet">${escapeMpHtml(shortWallet(row.wallet))} • ${row.totalLoans} loan${row.totalLoans === 1 ? '' : 's'}</span>
+                </div>
+              </td>
+              <td><span class="loan-status-badge status-repaid">${row.repaid} Repaid</span></td>
+              <td><span class="loan-status-badge ${row.defaulted > 0 ? 'status-defaulted' : 'status-cancelled'}">${row.defaulted}</span></td>
+              <td><strong>${fmtEth(row.totalRepaidEth)} ETH</strong></td>
+              <td><strong>${trust}/100</strong></td>
+            </tr>
+          `;
+        }).join('')}
+      </tbody>
+    </table>
+  `;
+}
+
+async function loadOnChainMarketplaceData(walletData) {
+  if (!walletData?.address) {
+    allOnChainLoans = [];
+    if (onChainLoansCount) onChainLoansCount.textContent = '0';
+    if (leaderboardCount) leaderboardCount.textContent = '0';
+    renderOnChainLoans();
+    renderBorrowerLeaderboard();
+    return;
+  }
+
+  if (onChainLoading) return;
+  onChainLoading = true;
+  if (onChainLoansStats) onChainLoansStats.textContent = 'Syncing Sepolia loans...';
+
+  try {
+    const loans = await fetchAllLoans();
+    allOnChainLoans = loans;
+
+    // Fetch loan purposes & borrower names from Supabase loan_metadata
+    loanMetaMap = new Map();
+    borrowerNameMap = new Map();
+    if (typeof supabaseClient !== 'undefined') {
+      try {
+        const { data: metaRows } = await supabaseClient
+          .from('loan_metadata')
+          .select('loan_id, borrower_wallet, borrower_name, purpose');
+        (metaRows || []).forEach((m) => {
+          loanMetaMap.set(Number(m.loan_id), m);
+          if (m.borrower_wallet && m.borrower_name) {
+            borrowerNameMap.set(m.borrower_wallet.toLowerCase(), m.borrower_name);
+          }
+        });
+      } catch (e) {
+        console.warn('Could not load loan_metadata:', e);
+      }
+
+      if (currentUserProfile?.full_name && walletData.address) {
+        borrowerNameMap.set(walletData.address.toLowerCase(), currentUserProfile.full_name);
+      }
+    }
+
+    // Fetch on-chain reputation for every unique borrower
+    const uniqueBorrowers = [...new Set(loans.map((l) => l.borrower))];
+    borrowerRepMap = new Map();
+    await Promise.all(
+      uniqueBorrowers.map(async (addr) => {
+        try {
+          const rep = await getUserReputation(addr);
+          borrowerRepMap.set(addr.toLowerCase(), rep);
+        } catch {
+          borrowerRepMap.set(addr.toLowerCase(), { repaid: 0, defaulted: 0 });
+        }
+      })
+    );
+
+    renderOnChainLoans();
+    renderBorrowerLeaderboard();
+  } catch (err) {
+    console.error('Failed to sync on-chain marketplace loans:', err);
+    window.LendKaro?.showToast(getReadableError(err), 'error');
+  } finally {
+    onChainLoading = false;
+  }
+}
+
+// On-Chain Loans Filter Controls
+document.getElementById('loanSearchInput')?.addEventListener('input', (e) => {
+  loanFilters.search = e.target.value;
+  renderOnChainLoans();
+});
+
+document.getElementById('loanMinAmt')?.addEventListener('input', (e) => {
+  const v = parseFloat(e.target.value);
+  loanFilters.minAmt = !isNaN(v) && v >= 0 ? v : null;
+  renderOnChainLoans();
+});
+
+document.getElementById('loanMaxAmt')?.addEventListener('input', (e) => {
+  const v = parseFloat(e.target.value);
+  loanFilters.maxAmt = !isNaN(v) && v >= 0 ? v : null;
+  renderOnChainLoans();
+});
+
+document.getElementById('loanMaxApr')?.addEventListener('input', (e) => {
+  const v = parseFloat(e.target.value);
+  loanFilters.maxApr = !isNaN(v) && v >= 0 ? v : null;
+  renderOnChainLoans();
+});
+
+document.getElementById('sortOnChainLoans')?.addEventListener('change', (e) => {
+  loanFilters.sortBy = e.target.value;
+  renderOnChainLoans();
+});
+
+document.getElementById('loanStatusPills')?.addEventListener('click', (e) => {
+  const pill = e.target.closest('.status-filter-pill');
+  if (!pill) return;
+  loanFilters.status = pill.dataset.status;
+  document.querySelectorAll('#loanStatusPills .status-filter-pill').forEach((p) => {
+    p.classList.toggle('active', p === pill);
+  });
+  renderOnChainLoans();
+});
+
+document.getElementById('resetLoanFiltersBtn')?.addEventListener('click', () => {
+  loanFilters.search = '';
+  loanFilters.status = 'All';
+  loanFilters.minAmt = null;
+  loanFilters.maxAmt = null;
+  loanFilters.maxApr = null;
+  loanFilters.sortBy = 'newest';
+
+  ['loanSearchInput', 'loanMinAmt', 'loanMaxAmt', 'loanMaxApr'].forEach((id) => {
+    const el = document.getElementById(id);
+    if (el) el.value = '';
+  });
+  const sortEl = document.getElementById('sortOnChainLoans');
+  if (sortEl) sortEl.value = 'newest';
+  document.querySelectorAll('#loanStatusPills .status-filter-pill').forEach((p) => {
+    p.classList.toggle('active', p.dataset.status === 'All');
+  });
+  renderOnChainLoans();
+});
+
+document.getElementById('refreshOnChainBtn')?.addEventListener('click', () => {
+  loadOnChainMarketplaceData(window.LendKaro?.wallet);
+});
+document.getElementById('refreshLeaderboardBtn')?.addEventListener('click', () => {
+  loadOnChainMarketplaceData(window.LendKaro?.wallet);
+});
+
+// On-Chain Card & Empty-State Actions (Connect / Fund / Cancel / Claim)
+function handleOnChainClick(e) {
+  const btn = e.target.closest('button[data-onchain-action]');
+  if (!btn) return;
+  const action = btn.dataset.onchainAction;
+
+  if (action === 'connect') {
+    document.getElementById('navWalletPill')?.click();
+    return;
+  }
+
+  const loanId = Number(btn.dataset.loanId);
+  const loan = allOnChainLoans.find((l) => l.id === loanId);
+  if (!loan) return;
+
+  if (action === 'fund') {
+    openActionModal({
+      title: `Fund Loan #LK-${loan.id}`,
+      bodyHtml: `
+        ${modalRow('Borrower', shortWallet(loan.borrower))}
+        ${modalRow('Amount to Fund', `${fmtEth(loan.amtEth)} ETH`, true)}
+        ${modalRow('Collateral Locked', `${fmtEth(loan.collateralEth)} ETH`)}
+        ${modalRow('Expected Return', `${fmtEth(loan.totalToRepayEth)} ETH (${loan.interestPercent}% • ${loan.durationDays}d)`)}
+      `,
+      cancelText: 'Cancel',
+      confirmText: `Fund ${fmtEth(loan.amtEth)} ETH`,
+      onConfirm: async () => {
+        actionModalConfirmBtn.textContent = 'Funding...';
+        try {
+          await fundLoanOnChain(loan.id, loan.amtWei);
+          window.LendKaro?.showToast(`Loan #LK-${loan.id} funded on Sepolia!`);
+          await loadOnChainMarketplaceData(window.LendKaro?.wallet);
+        } catch (err) {
+          err.uiMessage = getReadableError(err);
+          actionModalConfirmBtn.textContent = `Fund ${fmtEth(loan.amtEth)} ETH`;
+          throw err;
+        }
+      }
+    });
+  } else if (action === 'cancel') {
+    openActionModal({
+      title: `Cancel Loan Request #LK-${loan.id}?`,
+      bodyHtml: `<p style="margin:0;color:#475569;">Your locked <strong>${fmtEth(loan.collateralEth)} ETH</strong> collateral will be refunded to your wallet.</p>`,
+      cancelText: 'Keep Open',
+      confirmText: 'Cancel & Refund',
+      danger: true,
+      onConfirm: async () => {
+        actionModalConfirmBtn.textContent = 'Cancelling...';
+        try {
+          await cancelLoanOnChain(loan.id);
+          window.LendKaro?.showToast(`Loan #LK-${loan.id} cancelled & collateral refunded`, 'warn');
+          await loadOnChainMarketplaceData(window.LendKaro?.wallet);
+        } catch (err) {
+          err.uiMessage = getReadableError(err);
+          actionModalConfirmBtn.textContent = 'Cancel & Refund';
+          throw err;
+        }
+      }
+    });
+  } else if (action === 'claim') {
+    openActionModal({
+      title: `Claim Collateral — #LK-${loan.id}`,
+      bodyHtml: `<p style="margin:0;color:#475569;">Loan is past grace period. Claim <strong>${fmtEth(loan.collateralEth)} ETH</strong> collateral and mark loan defaulted.</p>`,
+      cancelText: 'Cancel',
+      confirmText: 'Claim Collateral',
+      danger: true,
+      onConfirm: async () => {
+        actionModalConfirmBtn.textContent = 'Claiming...';
+        try {
+          await claimCollateralOnChain(loan.id);
+          window.LendKaro?.showToast(`Collateral claimed for #LK-${loan.id}!`);
+          await loadOnChainMarketplaceData(window.LendKaro?.wallet);
+        } catch (err) {
+          err.uiMessage = getReadableError(err);
+          actionModalConfirmBtn.textContent = 'Claim Collateral';
+          throw err;
+        }
+      }
+    });
+  }
+}
+
+onChainLoansGrid?.addEventListener('click', handleOnChainClick);
+leaderboardBody?.addEventListener('click', handleOnChainClick);
+
+window.addEventListener('lendkaro:walletChanged', (e) => {
+  loadOnChainMarketplaceData(e.detail);
+});
+
+if (window.LendKaro?.wallet) {
+  loadOnChainMarketplaceData(window.LendKaro.wallet);
+}

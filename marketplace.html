@@ -166,8 +166,21 @@
       </div>
     </div>
 
+    <!-- Marketplace View Switcher Tabs -->
+    <div class="mp-view-tabs" id="mpViewTabs" role="tablist" aria-label="Marketplace sections">
+      <button type="button" class="mp-view-tab active" data-view="offers" role="tab" aria-selected="true">
+        Lender Offers
+      </button>
+      <button type="button" class="mp-view-tab" data-view="loans" role="tab" aria-selected="false">
+        All On-Chain Loans <span class="mp-tab-count" id="onChainLoansCount">0</span>
+      </button>
+      <button type="button" class="mp-view-tab" data-view="leaderboard" role="tab" aria-selected="false">
+        Borrower Leaderboard <span class="mp-tab-count" id="leaderboardCount">0</span>
+      </button>
+    </div>
+
     <!-- -Column Layout: 300px Sticky Filters + Fluid Offers Grid -->
-    <div class="mp-layout">
+    <div class="mp-layout" id="offersViewSection">
       <!--  LEFT SIDEBAR: FILTERS  -->
       <aside class="card filters-sidebar" aria-label="Filter loan offers">
         <div class="filters-head">
@@ -280,6 +293,72 @@
         </div>
       </section>
     </div>
+    <!-- VIEW 2: ALL ON-CHAIN LOANS (Search + Amount / Interest / Status Filters) -->
+    <section id="onchainLoansSection" class="mp-section hidden" aria-label="All on-chain loans">
+      <div class="card loans-filter-bar">
+        <div class="loans-filter-top">
+          <div class="loan-search-wrap">
+            <input type="search" id="loanSearchInput" class="loan-filter-input"
+              placeholder="Search by #LK-ID, borrower name, wallet, or purpose..." />
+          </div>
+
+          <div class="loan-num-filters">
+            <input type="number" id="loanMinAmt" class="loan-filter-input" placeholder="Min ETH" step="0.001" min="0" />
+            <input type="number" id="loanMaxAmt" class="loan-filter-input" placeholder="Max ETH" step="0.001" min="0" />
+            <input type="number" id="loanMaxApr" class="loan-filter-input" placeholder="Max APR %" step="1" min="0" max="100" />
+            <select id="sortOnChainLoans" class="sort-select" aria-label="Sort on-chain loans">
+              <option value="newest">Sort: Newest</option>
+              <option value="amount-desc">Sort: Highest Amount</option>
+              <option value="amount-asc">Sort: Lowest Amount</option>
+              <option value="apr-asc">Sort: Lowest Interest</option>
+              <option value="apr-desc">Sort: Highest Interest</option>
+            </select>
+            <button type="button" id="resetLoanFiltersBtn" class="reset-btn">Reset</button>
+          </div>
+        </div>
+
+        <div class="loans-filter-bottom">
+          <div class="status-pill-row" id="loanStatusPills" role="group" aria-label="Filter by loan status">
+            <button type="button" class="status-filter-pill active" data-status="All">All</button>
+            <button type="button" class="status-filter-pill" data-status="Open">Open</button>
+            <button type="button" class="status-filter-pill" data-status="Funded">Funded</button>
+            <button type="button" class="status-filter-pill" data-status="Repaid">Repaid</button>
+            <button type="button" class="status-filter-pill" data-status="Defaulted">Defaulted</button>
+            <button type="button" class="status-filter-pill" data-status="Cancelled">Cancelled</button>
+          </div>
+
+          <div class="loans-stats-wrap">
+            <span class="market-stats" id="onChainLoansStats">Syncing Sepolia loans...</span>
+            <button type="button" id="refreshOnChainBtn" class="btn btn-secondary btn-xs">Refresh</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="onchain-grid" id="onChainLoansGrid">
+        <div class="card mp-empty-state">
+          <p>Connect your wallet to load live Sepolia loans.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 3: BORROWER LEADERBOARD -->
+    <section id="leaderboardSection" class="mp-section hidden" aria-label="Borrower leaderboard">
+      <div class="card lb-card">
+        <div class="lb-head">
+          <div>
+            <h2 class="lb-title">Top Borrowers Leaderboard</h2>
+            <p class="lb-sub">Ranked by on-chain loans repaid on Sepolia (fewest defaults break ties)</p>
+          </div>
+          <button type="button" id="refreshLeaderboardBtn" class="btn btn-secondary btn-xs">Refresh</button>
+        </div>
+
+        <div class="lb-table-wrap" id="leaderboardBody">
+          <div class="mp-empty-state">
+            <p>Connect your wallet to load borrower rankings.</p>
+          </div>
+        </div>
+      </div>
+    </section>
   </main>
   <!-- Create Loan Offer Modal -->
   <div class="lk-modal-overlay" id="createOfferModal" hidden>
