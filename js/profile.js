@@ -273,6 +273,24 @@ if (copyWalletBtn) {
   });
 }
 
+// Connect / Disconnect Wallet Button
+const walletActionBtn = document.getElementById('walletActionBtn');
+
+if (walletActionBtn) {
+  walletActionBtn.addEventListener('click', async function () {
+    walletActionBtn.disabled = true;
+    try {
+      if (activeWallet?.address) {
+        await window.LendKaro?.disconnectWallet?.();
+      } else {
+        await window.LendKaro?.connectMyWallet?.();
+      }
+    } finally {
+      walletActionBtn.disabled = false;
+    }
+  });
+}
+
 // Live Role Switch (Supabase)
 const switchRoleBtn = document.getElementById('switchRoleBtn');
 
@@ -552,12 +570,18 @@ function formatDueDate(dueSec) {
 function paintProfileWalletBox(walletData) {
   const shortEl = document.getElementById('profileWalletShort');
   const copyBtn = document.getElementById('copyWalletBtn');
+  const walletActionBtn = document.getElementById('walletActionBtn');
   const walletDot = shortEl?.previousElementSibling;
   const addr = walletData?.address || null;
 
   if (shortEl) shortEl.textContent = shortenAddress(addr);
   if (copyBtn) copyBtn.style.display = addr ? 'inline-flex' : 'none';
   if (walletDot) walletDot.style.backgroundColor = addr ? '#00D09C' : '#94A3B8';
+
+  if (walletActionBtn) {
+    walletActionBtn.textContent = addr ? 'Disconnect Wallet' : 'Connect Wallet';
+    walletActionBtn.classList.toggle('is-disconnect', Boolean(addr));
+  }
 }
 
 function paintTrustScore(repaid, defaulted, isConnected) {

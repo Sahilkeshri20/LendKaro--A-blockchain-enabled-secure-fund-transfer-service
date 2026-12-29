@@ -365,6 +365,7 @@ function initLogout() {
       localStorage.removeItem('lendkaro_wallet_cache');
       localStorage.removeItem('lendkaro_role');
       localStorage.removeItem('lendkaro_last_active');
+      localStorage.removeItem('lendkaro_wallet_disconnected');
       if (window.supabaseClient) {
         await window.supabaseClient.auth.signOut();
       }
@@ -386,6 +387,7 @@ document.addEventListener('DOMContentLoaded', () => {
 (function initGlobalUserSync() {
   const CACHE_KEY = 'lendkaro_user_cache';
   const WALLET_CACHE_KEY = 'lendkaro_wallet_cache';
+  const WALLET_DISCONNECTED_KEY = 'lendkaro_wallet_disconnected';
   const LAST_ACTIVE_KEY = 'lendkaro_last_active';
   const SESSION_TIMEOUT_MS = 30 * 60 * 1000;
 
@@ -406,6 +408,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     localStorage.removeItem(CACHE_KEY);
     localStorage.removeItem(WALLET_CACHE_KEY);
+    localStorage.removeItem(WALLET_DISCONNECTED_KEY);
     localStorage.removeItem(LAST_ACTIVE_KEY);
     localStorage.removeItem('lendkaro_role');
 
@@ -502,8 +505,10 @@ document.addEventListener('DOMContentLoaded', () => {
       currentUserProfile = cached;
       paintNavbar(cached);
     }
+    const isDisconnected = localStorage.getItem(WALLET_DISCONNECTED_KEY) === '1';
     const cachedWallet = JSON.parse(localStorage.getItem(WALLET_CACHE_KEY));
     const matchesProfile =
+      !isDisconnected &&
       cached?.wallet_address &&
       cachedWallet?.address &&
       cached.wallet_address.toLowerCase() === cachedWallet.address.toLowerCase();
@@ -544,13 +549,39 @@ document.addEventListener('DOMContentLoaded', () => {
     return profile;
   }
 
+  async function revokeMetaMaskPermission() {
+    if (!window.ethereum?.request) return;
+    try {
+      await window.ethereum.request({
+        method: 'wallet_revokePermissions',
+        params: [{ eth_accounts: {} }]
+      });
+    } catch (err) {
+      console.warn('wallet_revokePermissions skipped:', err);
+    }
+  }
+
   async function linkAndPaintWallet(walletData) {
     if (!walletData?.address) {
       paintWalletPill(null);
       return false;
     }
 
-    if (typeof supabaseClient !== 'undefined') {
+    const incomingAddr = walletData.address.toLowerCase();
+    const savedAddr = currentUserProfile?.wallet_address?.toLowerCase() || null;
+
+    // Safety Rule: Once linked, user cannot swap this account to a different wallet
+    if (savedAddr && savedAddr !== incomingAddr) {
+      window.LendKaro?.showToast(
+        `This account is linked to ${shortAddr(savedAddr)}. Switch to your linked wallet in MetaMask.`,
+        'error'
+      );
+      await revokeMetaMaskPermission();
+      paintWalletPill(null);
+      return false;
+    }
+
+    if (!savedAddr && typeof supabaseClient !== 'undefined') {
       const { error } = await supabaseClient.rpc('link_my_wallet', {
         p_wallet: walletData.address
       });
@@ -565,16 +596,18 @@ document.addEventListener('DOMContentLoaded', () => {
         } else {
           window.LendKaro?.showToast('Could not link wallet. Please try again.', 'error');
         }
+        await revokeMetaMaskPermission();
         paintWalletPill(null);
         return false;
       }
 
       if (currentUserProfile) {
-        currentUserProfile.wallet_address = walletData.address.toLowerCase();
+        currentUserProfile.wallet_address = incomingAddr;
         localStorage.setItem(CACHE_KEY, JSON.stringify(currentUserProfile));
       }
     }
 
+    localStorage.removeItem(WALLET_DISCONNECTED_KEY);
     paintWalletPill(walletData);
     return true;
   }
@@ -582,14 +615,27 @@ document.addEventListener('DOMContentLoaded', () => {
   async function initWallet(profile) {
     const navPill = document.getElementById('navWalletPill');
 
-    navPill?.addEventListener('click', async () => {
-      if (window.LendKaro.wallet) return;
+    window.LendKaro.connectMyWallet = async () => {
+      if (window.LendKaro.wallet) return true;
       const data = await connectWallet();
-      if (data) await linkAndPaintWallet(data);
+      if (!data) return false;
+      return await linkAndPaintWallet(data);
+    };
+
+    window.LendKaro.disconnectWallet = async () => {
+      localStorage.setItem(WALLET_DISCONNECTED_KEY, '1');
+      await revokeMetaMaskPermission();
+      paintWalletPill(null);
+      window.LendKaro?.showToast('Wallet disconnected from MetaMask', 'warn');
+    };
+
+    navPill?.addEventListener('click', () => {
+      window.LendKaro.connectMyWallet();
     });
 
-    // Auto-connect SIRF tab jab MetaMask address is user ke saved wallet se match kare
-    const existingWallet = await checkWalletConnection();
+    // Auto-connect SIRF tab jab manually disconnect na kiya ho aur address saved wallet se match kare
+    const isDisconnected = localStorage.getItem(WALLET_DISCONNECTED_KEY) === '1';
+    const existingWallet = isDisconnected ? null : await checkWalletConnection();
     const savedAddr = profile?.wallet_address?.toLowerCase();
     if (existingWallet?.address && savedAddr && existingWallet.address.toLowerCase() === savedAddr) {
       paintWalletPill(existingWallet);
@@ -599,13 +645,23 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // MetaMask mein account switch karne par mismatch handle karo
     listenWalletEvents((updatedWallet) => {
+      const manuallyDisconnected = localStorage.getItem(WALLET_DISCONNECTED_KEY) === '1';
       const activeSaved = currentUserProfile?.wallet_address?.toLowerCase();
-      if (updatedWallet?.address && activeSaved && updatedWallet.address.toLowerCase() === activeSaved) {
+
+      if (
+        !manuallyDisconnected &&
+        updatedWallet?.address &&
+        activeSaved &&
+        updatedWallet.address.toLowerCase() === activeSaved
+      ) {
         paintWalletPill(updatedWallet);
       } else {
         paintWalletPill(null);
         if (updatedWallet?.address) {
-          window.LendKaro?.showToast('MetaMask account changed. Click Connect Wallet to link.', 'warn');
+          const warnMsg = activeSaved
+            ? `MetaMask account changed. Switch back to ${shortAddr(activeSaved)} and reconnect.`
+            : 'MetaMask account changed. Click Connect Wallet to link.';
+          window.LendKaro?.showToast(warnMsg, 'warn');
         }
       }
     });
