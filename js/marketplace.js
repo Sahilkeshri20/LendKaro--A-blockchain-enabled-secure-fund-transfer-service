@@ -1051,25 +1051,46 @@ mpViewTabs?.addEventListener('click', (e) => {
 });
 
 function getFilteredOnChainLoans() {
-  const q = loanFilters.search.trim().toLowerCase();
+  const tokens = loanFilters.search.trim().toLowerCase().split(/\s+/).filter(Boolean);
 
   const list = allOnChainLoans.filter((loan) => {
     const amt = Number(loan.amtEth);
     const apr = Number(loan.interestPercent);
     const meta = loanMetaMap.get(loan.id);
-    const borrowerName =
-      meta?.borrower_name || borrowerNameMap.get(loan.borrower.toLowerCase()) || '';
-    const purpose = meta?.purpose || '';
+    const addrLower = loan.borrower.toLowerCase();
+    const borrowerName = meta?.borrower_name || borrowerNameMap.get(addrLower) || 'Borrower';
+    const purpose = meta?.purpose || 'General peer-to-peer micro-loan';
 
     if (loanFilters.status !== 'All' && loan.status !== loanFilters.status) return false;
     if (loanFilters.minAmt !== null && amt < loanFilters.minAmt) return false;
     if (loanFilters.maxAmt !== null && amt > loanFilters.maxAmt) return false;
     if (loanFilters.maxApr !== null && apr > loanFilters.maxApr) return false;
 
-    if (q) {
-      const hay = `#lk-${loan.id} ${loan.id} ${loan.borrower} ${loan.lender} ${borrowerName} ${purpose}`.toLowerCase();
-      if (!hay.includes(q)) return false;
+    if (tokens.length) {
+      const lenderStr =
+        loan.lender && !/^0x0+$/i.test(loan.lender)
+          ? `${loan.lender} ${shortWallet(loan.lender) || ''}`
+          : '';
+
+      const hay = [
+        `#lk-${loan.id}`,
+        `lk ${loan.id}`,
+        loan.borrower,
+        shortWallet(loan.borrower) || '',
+        lenderStr,
+        borrowerName,
+        purpose,
+        loan.status,
+        fmtEth(loan.amtEth),
+        `${loan.amtEth} eth`,
+        `${loan.interestPercent}%`
+      ]
+        .join(' ')
+        .toLowerCase();
+
+      if (!tokens.every((t) => hay.includes(t))) return false;
     }
+
     return true;
   });
 
@@ -1078,7 +1099,7 @@ function getFilteredOnChainLoans() {
     if (loanFilters.sortBy === 'amount-asc') return Number(a.amtEth) - Number(b.amtEth);
     if (loanFilters.sortBy === 'apr-asc') return a.interestPercent - b.interestPercent;
     if (loanFilters.sortBy === 'apr-desc') return b.interestPercent - a.interestPercent;
-    return b.id - a.id; // newest first
+    return b.id - a.id;
   });
 
   return list;
