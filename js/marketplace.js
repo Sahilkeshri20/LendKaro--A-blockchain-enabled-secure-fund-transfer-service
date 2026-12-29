@@ -1136,12 +1136,21 @@ function renderOnChainLoans() {
   }
 
   if (list.length === 0) {
+    const isInvalidRange =
+      loanFilters.minAmt !== null &&
+      loanFilters.maxAmt !== null &&
+      loanFilters.minAmt > loanFilters.maxAmt;
+
     onChainLoansGrid.innerHTML = `
       <div class="card mp-empty-state">
-        <h3>No matching on-chain loans</h3>
-        <p>${allOnChainLoans.length === 0
-        ? 'No loans have been posted on Sepolia yet. Click "+ Request Loan" to post the first one!'
-        : 'Try clearing or widening your search, amount, interest, or status filters.'}</p>
+        <h3>${isInvalidRange ? 'Invalid ETH range' : 'No matching on-chain loans'}</h3>
+        <p>${
+          isInvalidRange
+            ? `Min ETH (${escapeMpHtml(loanFilters.minAmt)}) cannot be greater than Max ETH (${escapeMpHtml(loanFilters.maxAmt)}).`
+            : allOnChainLoans.length === 0
+              ? 'No loans have been posted on Sepolia yet. Click "+ Request Loan" to post the first one!'
+              : 'Try clearing or widening your search, amount, interest, or status filters.'
+        }</p>
       </div>`;
     return;
   }
@@ -1410,6 +1419,18 @@ document.getElementById('loanMaxApr')?.addEventListener('input', (e) => {
   const v = parseFloat(e.target.value);
   loanFilters.maxApr = !isNaN(v) && v >= 0 ? v : null;
   renderOnChainLoans();
+});
+
+['loanMinAmt', 'loanMaxAmt', 'loanMaxApr'].forEach((id) => {
+  document.getElementById(id)?.addEventListener(
+    'wheel',
+    (e) => {
+      if (document.activeElement === e.currentTarget) {
+        e.currentTarget.blur();
+      }
+    },
+    { passive: true }
+  );
 });
 
 document.getElementById('sortOnChainLoans')?.addEventListener('change', (e) => {
