@@ -701,19 +701,8 @@
   background: #007a5c;
   color: #ffffff;
 }
-
 .mp-tab-count {
-  padding: 1px 7px;
-  border-radius: 999px;
-  font-size: 11px;
-  font-weight: 600;
-  background: #f1f5f9;
-  color: #475569;
-}
-
-.mp-view-tab.active .mp-tab-count {
-  background: rgba(255, 255, 255, 0.22);
-  color: #ffffff;
+  display: none;
 }
 
 .mp-section {
@@ -765,7 +754,18 @@
 }
 
 .loan-num-filters .loan-filter-input {
-  width: 98px;
+  width: 110px;
+}
+
+.loan-num-filters input[type="number"]::-webkit-outer-spin-button,
+.loan-num-filters input[type="number"]::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+.loan-num-filters input[type="number"] {
+  -moz-appearance: textfield;
+  appearance: textfield;
 }
 
 .loan-filter-input:focus {
