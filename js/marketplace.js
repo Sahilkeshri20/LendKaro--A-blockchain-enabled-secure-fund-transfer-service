@@ -91,9 +91,9 @@ function getFilteredOffers() {
     if (filters.collateral === '150' && coll > 150) return false;
 
     // Toggles
-    if (filters.eligibleOnly && USER_TRUST_SCORE < minScore) return false;
-    if (filters.myOffersOnly && offer.lender_id !== currentUserId) return false;
-
+    const isOwn = offer.lender_id === currentUserId;
+    if (filters.eligibleOnly && !isOwn && USER_TRUST_SCORE < minScore) return false;
+    if (filters.myOffersOnly && !isOwn) return false;
     return true;
   });
 
