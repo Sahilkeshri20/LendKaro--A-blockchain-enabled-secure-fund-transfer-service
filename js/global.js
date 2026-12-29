@@ -534,7 +534,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const { data: profile, error } = await supabaseClient
       .from('profiles')
-      .select('id, full_name, email, role, wallet_address')
+      .select('id, full_name, email, role, wallet_address,loan_purpose')
       .eq('id', session.user.id)
       .single();
 

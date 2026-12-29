@@ -245,6 +245,82 @@ async function loadMarketplaceOffers() {
   renderOffers();
 }
 
+async function ensureCurrentUserProfile() {
+  if (typeof supabaseClient === 'undefined') return currentUserProfile;
+
+  if (!currentUserId) {
+    const { data: { session } } = await supabaseClient.auth.getSession();
+    currentUserId = session?.user?.id || null;
+  }
+
+  try {
+    const cached = JSON.parse(localStorage.getItem('lendkaro_user_cache'));
+    if (cached && cached.id === currentUserId) {
+      currentUserProfile = cached;
+    }
+  } catch (e) {
+    // ignore invalid cache
+  }
+
+  if (
+    currentUserId &&
+    (!currentUserProfile || !currentUserProfile.full_name || currentUserProfile.loan_purpose === undefined)
+  ) {
+    const { data } = await supabaseClient
+      .from('profiles')
+      .select('id, full_name, email, role, wallet_address, loan_purpose')
+      .eq('id', currentUserId)
+      .single();
+
+    if (data) {
+      currentUserProfile = data;
+      localStorage.setItem('lendkaro_user_cache', JSON.stringify(data));
+    }
+  }
+
+  return currentUserProfile;
+}
+
+async function saveLoanMetadata(loanId, walletAddress, purposeText) {
+  if (!loanId || !walletAddress || typeof supabaseClient === 'undefined') return;
+
+  const profile = await ensureCurrentUserProfile();
+  if (!currentUserId) return;
+
+  const cleanPurpose = String(purposeText || '').trim();
+  const finalPurpose = cleanPurpose || profile?.loan_purpose || null;
+
+  const { error: metaErr } = await supabaseClient
+    .from('loan_metadata')
+    .upsert(
+      {
+        loan_id: Number(loanId),
+        borrower_id: currentUserId,
+        borrower_wallet: walletAddress.toLowerCase(),
+        borrower_name: profile?.full_name || null,
+        purpose: finalPurpose
+      },
+      { onConflict: 'loan_id' }
+    );
+
+  if (metaErr) {
+    console.warn('Loan metadata save failed:', metaErr);
+  }
+
+  if (cleanPurpose && profile && !profile.loan_purpose) {
+    const { error: profErr } = await supabaseClient
+      .from('profiles')
+      .update({ loan_purpose: cleanPurpose })
+      .eq('id', currentUserId);
+
+    if (!profErr) {
+      profile.loan_purpose = cleanPurpose;
+      currentUserProfile = profile;
+      localStorage.setItem('lendkaro_user_cache', JSON.stringify(profile));
+    }
+  }
+}
+
 // Reusable Action Modal (Terms / Borrow Confirm / Remove Confirm)
 const offerActionModal = document.getElementById('offerActionModal');
 const actionModalTitle = document.getElementById('actionModalTitle');
@@ -427,7 +503,7 @@ function initMarketplaceControls() {
 
   // Card action buttons (Event Delegation)
   const grid = document.getElementById('offersGrid');
-  grid?.addEventListener('click', (e) => {
+  grid?.addEventListener('click', async (e) => {
     const btn = e.target.closest('button[data-action]');
     if (!btn) return;
 
@@ -494,6 +570,9 @@ function initMarketplaceControls() {
         return;
       }
 
+      const profile = await ensureCurrentUserProfile();
+      const defaultPurpose = profile?.loan_purpose || '';
+
       openActionModal({
         title: `Confirm Borrow Request — ${formatOfferId(offer.offer_number)}`,
         bodyHtml: `
@@ -504,16 +583,27 @@ function initMarketplaceControls() {
           ${modalRow('Collateral to Lock Now', `${fmtEth(collateralEth)} ETH (${offer.collateral_ratio}%)`)}
           ${modalRow('Interest & Duration', `${interestInt}% APR • ${durationDays} Days`)}
           ${modalRow('Total Repayment Due', `${fmtEth(totalRepayEth)} ETH`)}
+          <div class="lk-form-group" style="margin-top:6px;">
+            <label for="applyLoanPurpose">Loan Purpose (Shown to Lenders)</label>
+            <textarea id="applyLoanPurpose" rows="2" maxlength="200" placeholder="e.g., Semester tuition fees, laptop upgrade, business inventory">${escapeMpHtml(defaultPurpose)}</textarea>
+          </div>
         `,
         cancelText: 'Cancel',
         confirmText: `Lock ${fmtEth(collateralEth)} ETH`,
         onConfirm: async () => {
+          const typedPurpose = document.getElementById('applyLoanPurpose')?.value.trim() || '';
           actionModalConfirmBtn.textContent = 'Locking Collateral...';
           btn.disabled = true;
           btn.textContent = 'Locking Collateral...';
 
           try {
-            await requestLoanOnChain(amtEth, interestInt, durationDays, collateralEth);
+            const { loanId } = await requestLoanOnChain(amtEth, interestInt, durationDays, collateralEth);
+            await saveLoanMetadata(
+              loanId,
+              connectedWallet,
+              typedPurpose || `Borrow request via Offer ${formatOfferId(offer.offer_number)}`
+            );
+
             window.LendKaro?.showToast('Loan request live on Sepolia! Check Dashboard → Pending');
 
             window.LendKaro?.createNotification({
@@ -526,6 +616,7 @@ function initMarketplaceControls() {
             });
 
             btn.textContent = 'Requested ✓';
+            loadOnChainMarketplaceData(window.LendKaro?.wallet);
           } catch (err) {
             console.error('requestLoanOnChain failed:', err);
             const readable = getReadableError(err);
@@ -882,16 +973,18 @@ function updateRequestPreview() {
   }
 }
 
-function openRequestModal() {
+async function openRequestModal() {
   if (!requestLoanModal) return;
   requestLoanForm?.reset();
   requestLoanError.textContent = '';
   if (reqDurationInput) reqDurationInput.value = '30';
-  if (reqPurposeInput && currentUserProfile?.loan_purpose) {
-    reqPurposeInput.value = currentUserProfile.loan_purpose;
-  }
   updateRequestPreview();
   requestLoanModal.hidden = false;
+
+  const profile = await ensureCurrentUserProfile();
+  if (reqPurposeInput && profile?.loan_purpose && !reqPurposeInput.value.trim()) {
+    reqPurposeInput.value = profile.loan_purpose;
+  }
   reqAmountInput?.focus();
 }
 
@@ -958,28 +1051,9 @@ requestLoanForm?.addEventListener('submit', async (e) => {
   submitRequestLoanBtn.disabled = true;
   submitRequestLoanBtn.textContent = 'Locking Collateral...';
 
-  try {
+ try {
     const { loanId } = await requestLoanOnChain(amount, apr, duration, collateral);
-
-    if (loanId && typeof supabaseClient !== 'undefined') {
-      const { error: metaErr } = await supabaseClient.from('loan_metadata').upsert({
-        loan_id: loanId,
-        borrower_id: currentUserId,
-        borrower_wallet: connectedWallet.toLowerCase(),
-        borrower_name: currentUserProfile?.full_name || null,
-        purpose
-      });
-      if (metaErr) console.warn('Loan metadata save skipped:', metaErr);
-
-      if (currentUserId && currentUserProfile && !currentUserProfile.loan_purpose) {
-        await supabaseClient
-          .from('profiles')
-          .update({ loan_purpose: purpose })
-          .eq('id', currentUserId);
-        currentUserProfile.loan_purpose = purpose;
-        localStorage.setItem('lendkaro_user_cache', JSON.stringify(currentUserProfile));
-      }
-    }
+    await saveLoanMetadata(loanId, connectedWallet, purpose);
 
     closeRequestModal();
     window.LendKaro?.showToast(`Loan #LK-${loanId} requested on Sepolia!`);
@@ -992,6 +1066,8 @@ requestLoanForm?.addEventListener('submit', async (e) => {
       sub_text: `${apr}% Interest • ${duration} Days • ${fmtEth(collateral)} ETH collateral`,
       link_url: 'dashboard.html'
     });
+
+    loadOnChainMarketplaceData(window.LendKaro?.wallet);
   } catch (err) {
     console.error('Custom requestLoan failed:', err);
     requestLoanError.textContent = getReadableError(err);
@@ -1006,6 +1082,7 @@ let allOnChainLoans = [];
 let loanMetaMap = new Map();
 let borrowerRepMap = new Map();
 let borrowerNameMap = new Map();
+let borrowerPurposeMap = new Map();
 let onChainLoading = false;
 
 const loanFilters = {
@@ -1091,7 +1168,7 @@ function getFilteredOnChainLoans() {
     const meta = loanMetaMap.get(loan.id);
     const addrLower = loan.borrower.toLowerCase();
     const borrowerName = meta?.borrower_name || borrowerNameMap.get(addrLower) || 'Borrower';
-    const purpose = meta?.purpose || 'General peer-to-peer micro-loan';
+   const purpose = meta?.purpose || borrowerPurposeMap.get(addrLower) || 'General peer-to-peer micro-loan';
 
     if (loanFilters.status !== 'All' && loan.status !== loanFilters.status) return false;
     if (loanFilters.minAmt !== null && amt < loanFilters.minAmt) return false;
@@ -1191,7 +1268,7 @@ function renderOnChainLoans() {
     const meta = loanMetaMap.get(loan.id);
     const addrLower = loan.borrower.toLowerCase();
     const borrowerName = meta?.borrower_name || borrowerNameMap.get(addrLower) || 'Borrower';
-    const purposeText = meta?.purpose || 'General peer-to-peer micro-loan';
+    const purposeText = meta?.purpose || borrowerPurposeMap.get(addrLower) || 'General peer-to-peer micro-loan';
     const rep = borrowerRepMap.get(addrLower) || { repaid: 0, defaulted: 0 };
 
     const totalPayable = Number(loan.totalToRepayEth) || 0;
@@ -1382,18 +1459,37 @@ async function loadOnChainMarketplaceData(walletData) {
     const loans = await fetchAllLoans();
     allOnChainLoans = loans;
 
-    // Fetch loan purposes & borrower names from Supabase loan_metadata
+    // Fetch loan purposes & borrower names from Supabase loan_metadata + public borrower profiles
     loanMetaMap = new Map();
     borrowerNameMap = new Map();
+    borrowerPurposeMap = new Map();
+    const uniqueBorrowers = [...new Set(loans.map((l) => l.borrower))];
+
     if (typeof supabaseClient !== 'undefined') {
       try {
-        const { data: metaRows } = await supabaseClient
-          .from('loan_metadata')
-          .select('loan_id, borrower_wallet, borrower_name, purpose');
+        const [{ data: metaRows }, { data: publicProfiles, error: rpcErr }] = await Promise.all([
+          supabaseClient
+            .from('loan_metadata')
+            .select('loan_id, borrower_wallet, borrower_name, purpose'),
+          uniqueBorrowers.length
+            ? supabaseClient.rpc('get_public_borrower_info', { p_wallets: uniqueBorrowers })
+            : Promise.resolve({ data: [], error: null })
+        ]);
+
+        if (rpcErr) console.warn('Could not load public borrower profiles:', rpcErr);
+
+        (publicProfiles || []).forEach((p) => {
+          const key = p.wallet_address?.toLowerCase();
+          if (!key) return;
+          if (p.full_name) borrowerNameMap.set(key, p.full_name);
+          if (p.loan_purpose) borrowerPurposeMap.set(key, p.loan_purpose);
+        });
+
         (metaRows || []).forEach((m) => {
           loanMetaMap.set(Number(m.loan_id), m);
-          if (m.borrower_wallet && m.borrower_name) {
-            borrowerNameMap.set(m.borrower_wallet.toLowerCase(), m.borrower_name);
+          const key = m.borrower_wallet?.toLowerCase();
+          if (key && m.borrower_name && !borrowerNameMap.has(key)) {
+            borrowerNameMap.set(key, m.borrower_name);
           }
         });
       } catch (e) {
@@ -1403,10 +1499,12 @@ async function loadOnChainMarketplaceData(walletData) {
       if (currentUserProfile?.full_name && walletData.address) {
         borrowerNameMap.set(walletData.address.toLowerCase(), currentUserProfile.full_name);
       }
+      if (currentUserProfile?.loan_purpose && walletData.address) {
+        borrowerPurposeMap.set(walletData.address.toLowerCase(), currentUserProfile.loan_purpose);
+      }
     }
 
     // Fetch on-chain reputation for every unique borrower
-    const uniqueBorrowers = [...new Set(loans.map((l) => l.borrower))];
     borrowerRepMap = new Map();
     await Promise.all(
       uniqueBorrowers.map(async (addr) => {
